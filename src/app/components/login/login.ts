@@ -44,16 +44,30 @@ export class Login  implements OnInit{
     console.log(this.correovalidado)
     if (this.correovalidado && this.passwordvalidado){
       let resp: any = await this.server.validaLogin(this.correo, this.password)
-        if(resp[0].RESPONSE){
-          console.log(resp)
-          alert('Usuario invalido')
-        }else{
-          console.log('Login exitoso:', resp)
-          this.listaUsuario = resp;
-          this.mostrarMenu = true; //mostrar menu
-        }
+      //MODIFICADO POR ÁNGEL
+      if(resp[0].RESPONSE =='2'){
+        //FIN
+        alert('Usuario invalido')
+      }else{          
+        this.listaUsuario = resp;
+        this.mostrarMenu = true; //mostrar menu
+        //AGREGADO POR ÁNGEL
+        this.server.setUsuarioActual(resp[0]);  
+        //FIN  
+      }
     }else{
       alert("Por favor ingrese un correo y contraseña validos")
     }
   }
+  //AGREGADO POR ÁNGEL
+  cerrarSesion() {
+    this.listaUsuario = [];  
+    this.mostrarMenu = false;  
+    this.correo = "";  
+    this.password = "";
+    this.correovalidado = null;
+    this.passwordvalidado = null;
+  }
+//
 }
+
