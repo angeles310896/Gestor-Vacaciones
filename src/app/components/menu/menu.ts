@@ -1,14 +1,15 @@
 import { CommonModule ,registerLocaleData} from '@angular/common';
-import { Component, Output,EventEmitter, Input, OnInit, LOCALE_ID} from '@angular/core';
+import { Component, Output,EventEmitter, Input, OnInit} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Festivos } from "../festivos/festivos";
 import { Nuevasolicitud } from "../nuevasolicitud/nuevasolicitud";
 import { Historial } from "../historial/historial";
+import { Equipo } from '../equipo/equipo';
 
 
 @Component({
   selector: 'app-menu',
-  imports: [CommonModule, FormsModule, Historial, Nuevasolicitud, Festivos],
+  imports: [CommonModule, FormsModule, Historial, Nuevasolicitud, Festivos, Equipo],
   templateUrl: './menu.html',
   styleUrl: './menu.scss'
 })
@@ -18,6 +19,7 @@ export class Menu implements OnInit {
   constructor() {  }
 
   @Input() arrayUsuario: any[] = [];
+  @Output() cerrar = new EventEmitter<void>();
 
   nombreUsuario = "";
   apellidosUsuario = "";
@@ -28,6 +30,7 @@ export class Menu implements OnInit {
   vacacionesDisfrutadasUsuario = 0;
   vacacionesDisponiblesUsuario = 0;
   id_usuario = 0;
+  tipoUsuario = 0;
   
   fechaActual = new Date();
   rangoTrabajo: any = 0;
@@ -36,7 +39,9 @@ export class Menu implements OnInit {
   mostrarHistorial = false;
   mostrarSolicitud = false;
   mostrarFestivos = true;
-
+  //AGREGADO POR ÁNGEL
+  team = false;
+  //
   ngOnInit(): void {
     console.log('Recibido: ', this.arrayUsuario);
 
@@ -55,25 +60,44 @@ export class Menu implements OnInit {
     this.tiempoTrabajo = `${this.rangoTrabajo.years} años, ${this.rangoTrabajo.months} meses, ${this.rangoTrabajo.days-1} días`;
 
      this.verificarVacacioneTotales()
+     //AGREGADO POR ÁNGEL
+     this.tipoUsuario = Number(this.arrayUsuario[0]?.fk_id_tipo_usuario || 0);
+     //
   }
 
+  //MODIFICADOR POR ÁNGEL
   verHistorial() {
     this.mostrarFestivos = false;
     this.mostrarSolicitud = false;
     this.mostrarHistorial = true;
+    this.team = false;
   }
 
   verNuevaSolicitud() {
     this.mostrarFestivos = false;
     this.mostrarHistorial = false;
     this.mostrarSolicitud = true;
+    this.team = false;
   }
 
   verFestivos() {
     this.mostrarSolicitud = false;
     this.mostrarHistorial = false;
     this.mostrarFestivos = true;
+    this.team = false;
   }
+  Equipo(){
+    this.team = true;
+    this.mostrarSolicitud = false;
+    this.mostrarHistorial = false;
+  }
+  permiso(): boolean {
+    return this.tipoUsuario === 2 || this.tipoUsuario === 3;
+  }
+  cerrarSesion() {
+    this.cerrar.emit();
+  }
+  //////////
 
   verificarVacacioneTotales() {
   const match = this.tiempoTrabajo.match(/(\d+)\s*años?/);
@@ -89,11 +113,7 @@ export class Menu implements OnInit {
     console.log("Vacaciones totales actualizadas: ", this.vacacionesTotalesUsuario);
   }
 
-  @Output() cerrarSesionEvent = new EventEmitter<void>();
 
-  cerrarSesion() {
-    this.cerrarSesionEvent.emit();
-  }
 }
 
 function intervaloDuracion({ start, end }: { start: Date; end: Date; }) {

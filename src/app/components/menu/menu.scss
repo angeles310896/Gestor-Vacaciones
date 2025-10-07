@@ -1,0 +1,27 @@
+.row {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+.sidebar {
+  height: 100%;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: #f8f9fa;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+
+.main-content {
+  height: 100%;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 1rem;
+  background-color: #ffffff;
+}
+.navbar-nav .nav-link,
+.dropdown-menu .dropdown-item {
+  cursor: pointer;
+  user-select: none;
+}
