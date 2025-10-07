@@ -1,0 +1,90 @@
+<div class="container-fluid">
+  <div class="row h-100">
+    <div class="col-3" >
+      <div class="list-group p- shadow-sm rounded bg-light" id="list-tab" role="tablist">
+        <button class="btn btn-primary w-100" (click)="abrirFormulario()">Agregar usuario</button>
+        <div class="mb-5">
+          <div *ngIf="usuarioActual.fk_id_tipo_usuario == 3">
+            <div *ngFor="let area of areasAgrupadas">
+
+  <ng-container *ngIf="area.gerente || area.empleados.length > 0">
+    <button class="btn btn-outline-primary w-100 text-start mb-1" (click)="area.abierto = !area.abierto">
+      {{ area.nombre }} ({{ area.empleados.length }} empleados)
+    </button>
+    <div *ngIf="area.abierto" class="ps-3">
+      <div *ngIf="area.gerente">
+        <strong>{{ area.gerente.nombre }} {{ area.gerente.apellidos }}</strong>
+        <small class="d-block text-muted">{{ area.gerente.correo }}</small>
+      </div>
+      <div *ngFor="let e of area.empleados">
+        <span>👤 {{ e.nombre }} {{ e.apellidos }}</span>
+        <small class="d-block text-muted">{{ e.correo }}</small>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="col-9">
+      <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%; overflow-y: auto;">
+        <div class="row g-3" *ngIf="Formulario; else contenidoVacio">
+          <div class="col-md-6">
+            <label>Nombre</label>
+            <input class="form-control" name="nombre" type="text" [(ngModel)]="usuario.nombre" (ngModelChange)="usuario.nombre = $event.toUpperCase(); generarContrasena()">
+          </div>
+          <div class="col-md-6">
+            <label>Apellidos</label>
+            <input class="form-control" name="apellidos" type="text" [(ngModel)]="usuario.apellidos" (ngModelChange)="usuario.apellidos = $event.toUpperCase(); generarContrasena()"/>
+          </div>
+          <div class="col-md-6">
+            <label>Fecha ingreso</label>
+            <input class="form-control" name="fecha_ingreso" type="date" [(ngModel)]="usuario.fecha_ingreso">
+          </div>
+          <div class="col-md-6">
+            <label>Correo</label>
+            <input class="form-control" name="correo" type="email" [(ngModel)]="usuario.correo" (ngModelChange)="usuario.correo = $event.toUpperCase()">
+          </div>
+          <div class="col-md-6">
+            <label>Tipo de usuario</label>
+            <select class="form-select" name="fk_id_tipo_usuario" [(ngModel)]="usuario.fk_id_tipo_usuario" (change)="onTipoChange()">
+              <option *ngFor="let t of tipos" [value]="t.id_tipo_usuario"> {{ t.tipo_usuario }} </option>
+            </select>
+          </div>
+          <div class="col-md-6" *ngIf="usuario.fk_id_tipo_usuario == 1 || usuario.fk_id_tipo_usuario == 2">
+            <label>Área</label>
+            <select class="form-select" name="fk_id_area" [(ngModel)]="usuario.fk_id_area" (change)="onAreaChange()">
+              <option *ngFor="let a of areas" [value]="a.id_area"> {{ a.area }} </option>
+            </select>
+          </div>
+          <div class="col-md-6" *ngIf="usuario.fk_id_tipo_usuario == 1">
+            <label>Puesto</label>
+            <input class="form-control" type="text" [value]="getNombrePuesto()" readonly>
+          </div>
+
+          <div class="col-md-6">
+            <label>Contraseña generada</label>
+            <div class="input-group">
+              <input class="form-control" type="text" [value]="usuario.contrasena" readonly>
+              <button class="btn btn-outline-secondary" type="button" (click)="copiarContrasena()">Copiar</button>
+            </div>
+          </div>
+          <div class="col-12 text-end">
+            <button class="btn btn-success" (click)="guardar()">Guardar</button>
+            <button class="btn btn-outline-secondary" type="button" (click)="Formulario = false">Cancelar</button>
+          </div>
+        </div>                  
+      </div>
+    </div>
+    <ng-template #contenidoVacio>
+      <div class=" contenidoVacio border border-secondary rounded p-5 text-center" style="min-height: 300px;">
+        <span class="text-muted">Espacio reservado para funcionalidades del equipo</span>
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+ 
