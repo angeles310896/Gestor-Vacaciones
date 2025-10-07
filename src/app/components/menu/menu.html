@@ -1,0 +1,95 @@
+<div class="row">
+<nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top" data-bs-theme="dark">
+  <div class="container-fluid">
+        <a class="navbar-brand">
+            <img src="img/iconPlandi.png" alt="Gestor" width="30" height="24" (click)="verCalendario()" *ngIf="mostrarCalendario">
+        </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNavDropdown">
+      <ul class="navbar-nav">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" role="button" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+            Solicitudes
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" (click)="verNuevaSolicitud()">Nueva</a></li>
+            <li><a class="dropdown-item" (click)="verHistorial()">Historial</a></li>
+          </ul>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#">Mi equipo</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#">X</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+</div>
+<div class="row" style="margin-top: 60px;">
+    <div class="col-3" >
+        <div class="list-group p-3 shadow-sm rounded bg-light" id="list-tab" role="tablist" style="height: 100vh">
+            <img src="img/user.png" alt="Foto" width="100" height="100" class="mx-auto d-block mt-3 mb-3 rounded-circle border border-secondary">
+            
+            <h5 class="text-center fw-bold mb-2 text-primary">Bienvenido: {{nombreUsuario}} {{apellidosUsuario}}</h5>
+
+            <div class="mb-5">
+                <p class="text-start mb-1">Puesto: {{puestoUsuario}}</p>
+                <p class="text-start mb-1">Departamento: {{departamentoUsuario}}</p>
+                <p class="text-start mb-1">Oficina: PLANDI</p>
+                <P class="text-start mb-1">Fecha ingreso: {{fechaIngresoUsuario}}</P>
+            </div>
+            <div class="text-center mb-3">
+                <div class="card">
+                    <div class="card-header badge bg-primary">Tiempo en la empresa:</div>
+                    <div class="card-body">{{rangoTrabajo.years}} años, {{rangoTrabajo.months}} meses</div>
+                </div>
+            </div>
+            <div class="text-center mb-3">
+                <div class="card">
+                    <div class="card-header badge bg-success">Vacaciones totales:</div>
+                    <div class="card-body">{{vacacionesTotalesUsuario}} dias</div>
+                </div>
+            </div>
+            <div class="text-center mb-3">
+                <div class="card">
+                    <div class="card-header badge bg-secondary">Vacaciones disfrutadas:</div>
+                    <div class="card-body">{{vacacionesDisfrutadasUsuario}} dias</div>
+                </div>
+            </div>
+            <div class="text-center mb-3">
+                <div class="card">
+                    <div class="card-header badge bg-warning text-dark">Vacaciones disponibles:</div>
+                    <div class="card-body">{{vacacionesDisponiblesUsuario}} dias</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-9">
+        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100vh; overflow-y: auto;" *ngIf="!mostrarSolicitud && !mostrarHistorial">
+             <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Calendario de Feriados</h2>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3" *ngFor="let dia of diasFestivos">
+                    <div class="card">
+                        <div class="card-header">{{ dia.fecha | date:'MMMM yyyy' }}</div>
+                        <div class="card-body">{{ dia.nombre }} - {{ dia.fecha | date:'fullDate' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100vh; overflow-y: auto;" *ngIf="mostrarHistorial">
+            <h2>Historial de Solicitudes</h2>
+            <app-historial></app-historial>
+        </div>
+        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100vh; overflow-y: auto;" *ngIf="mostrarSolicitud">
+            <h2>Nueva solicitud</h2>
+            <app-nuevasolicitud [idUsuario] = "id_usuario" [arrayDiasFestivos]="diasFestivos"></app-nuevasolicitud>
+        </div>
+    </div>
+</div>

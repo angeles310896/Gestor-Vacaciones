@@ -1,0 +1,49 @@
+ <div class="container mt-5">
+    <mat-date-range-picker #picker></mat-date-range-picker>
+    <div *ngFor="let rango of rangoFechas; let i = index" class="mb-3">
+        <mat-form-field appearance="fill" class="w-100">
+        <mat-label>Fechas {{ i + 1 }}</mat-label>
+        <mat-date-range-input [rangePicker]="picker" [(ngModel)]="rangoFechas[i]">
+            <input matStartDate placeholder="Inicio">
+            <input matEndDate placeholder="Fin">
+        </mat-date-range-input>
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        </mat-form-field>
+        <button class="btn btn-danger btn-sm me-2" *ngIf="rangoFechas.length > 1 && i > 0" (click)="eliminarRango(i)">− Eliminar</button>
+        <button class="btn btn-success btn-sm" *ngIf="i === rangoFechas.length - 1 && rangoFechas.length < 4" (click)="agregarRango()">+ Agregar</button>
+    </div>
+
+
+    <div class="mb-3">
+        <label for="motivo" class="form-label">Motivo</label>
+        <textarea class="form-control" aria-label="With textarea" [(ngModel)]="motivo"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label for="tipoSolicitud" class="form-label">Tipo de Solicitud</label>
+        <select class="form-select" id="tipoSolicitud" [(ngModel)]="idTipoSolicitud">
+          <option value="">Seleccione una opción</option>
+          <option value="1">Vacaciones</option>
+          <option value="2">Permiso</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary" (click)="enviarSolicitud()">Enviar Solicitud</button>
+
+
+    <div class="cajaFceh">
+        <input type="date" [(ngModel)]="diaSelecionadoInpu"(change)="agregaDia()">
+        <button >Agregar</button>
+        <div class="d">Dias</div>
+        <div class="sonLosdi">
+            <div class="" *ngFor="let item of diasSele; let i = index" >
+                {{item}}
+                <button (click)="quitarDia(i)">Eliminar</button>
+            </div>
+        </div> 
+
+    </div>
+
+
+
+  </div>
