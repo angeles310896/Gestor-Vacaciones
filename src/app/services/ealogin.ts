@@ -7,26 +7,55 @@ import { lastValueFrom } from 'rxjs';
 })
 export class EAlogin {
 
-    serverURL = "http://localhost/";
-  
-    constructor(private server : HttpClient){
-    }
-   
+    url = "http://localhost/";
+    //AGREGADO POR ÁNGEL
+    private usuarioActual: any = null;
+    //
+    constructor(private server : HttpClient){}    
     async validaLogin(usuario:string , pass : string){
        let params = new HttpParams();
         params = params
         .append('usuario', usuario)
         .append("pass",pass)
-
-      return await lastValueFrom(this.server.get(this.serverURL+"EAconsultas.php?login",{
-        params:params
-      }))
+      return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?login",{params:params}))
+    }
+    //AGREGADO POR ÁNGEL
+    getTipoUsuario(){
+      return lastValueFrom(this.server.get(this.url+"EAconsultas.php"));
+    }
+    getAreas() {
+      return lastValueFrom(this.server.get(this.url+"EAconsultas.php?getAreas"));
+    }
+    addUsuario(usuario: any) {
+      const formData = new FormData();
+      formData.append('addUsuario', '1');
+      formData.append('nombre', usuario.nombre || '');
+      formData.append('apellidos', usuario.apellidos || '');
+      formData.append('fecha_ingreso', usuario.fecha_ingreso || '');
+      formData.append('correo', usuario.correo || '');
+      formData.append('contrasena', usuario.contrasena || '');
+      formData.append('fk_id_puesto', usuario.fk_id_puesto ? usuario.fk_id_puesto.toString() : '');
+      formData.append('fk_id_area', usuario.fk_id_area ? usuario.fk_id_area.toString() : '');
+      formData.append('fk_id_tipo_usuario', usuario.fk_id_tipo_usuario || '');
+      return lastValueFrom(this.server.post(this.url+"EAconsultas.php", formData));
+    }
+    getJerarquia(id_usuario: number, tipo: number) {
+      return lastValueFrom(this.server.get(this.url + `EAconsultas.php?getJerarquia&id_usuario=${id_usuario}&tipo=${tipo}`));
     }
 
+  // Sesión
+  setUsuarioActual(usuario: any) {
+    this.usuarioActual = usuario;
+  }
+
+  getUsuarioActual() {
+    return this.usuarioActual;
+  }
+    //
     async obtenerHistorial(id_usuario: any) {
       let params = new HttpParams();
       params = params.append('id_usuario', id_usuario);
-      return await lastValueFrom(this.server.get(this.serverURL + "EAconsultas.php?historial", {
+      return await lastValueFrom(this.server.get(this.url + "EAconsultas.php?historial", {
         params: params
       }));
     }
@@ -41,6 +70,6 @@ export class EAlogin {
       //.append('proceso', "Solicitud Enviada")
       .append('fk_id_usuario', id_usuario.toString())
       .append('fk_id_tipo_solicitud', id_tipo_soli.toString());
-      return await lastValueFrom(this.server.post(this.serverURL + "EAconsultas.php?nuevaSolicitud", params));
+      return await lastValueFrom(this.server.post(this.url + "EAconsultas.php?nuevaSolicitud", params));
     } 
 }
