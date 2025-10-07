@@ -3,6 +3,8 @@ import localeEs from '@angular/common/locales/es';
 import { Component, Output,EventEmitter, Input, OnInit, LOCALE_ID} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+registerLocaleData(localeEs);
+
 @Component({
   selector: 'app-festivos',
   imports: [CommonModule, FormsModule],
@@ -11,11 +13,13 @@ import { FormsModule } from '@angular/forms';
   providers: [{ provide: LOCALE_ID, useValue: 'es-MX' }]
 })
 
-export class Festivos {
+export class Festivos implements OnInit{
+  fechaActual = new Date();
   diasFestivos: { mes: number; nombre: string; fecha: Date }[] = [];
 
   ngOnInit(): void {
-
+    this.diasFestivos = obtenerDiasFestivos(this.fechaActual.getFullYear())
+     .sort((a, b) => a.fecha.getTime() - b.fecha.getTime());
   }
 }
 
