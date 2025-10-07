@@ -4,12 +4,13 @@ import { Component, Output,EventEmitter, Input, OnInit, LOCALE_ID} from '@angula
 import { Historial } from "../historial/historial";
 import { FormsModule } from '@angular/forms';
 import { Nuevasolicitud } from "../nuevasolicitud/nuevasolicitud";
+import { Festivos } from "../festivos/festivos";
 
 registerLocaleData(localeEs);
 
 @Component({
   selector: 'app-menu',
-  imports: [CommonModule, FormsModule, Historial, Nuevasolicitud],
+  imports: [CommonModule, FormsModule, Historial, Nuevasolicitud, Festivos],
   templateUrl: './menu.html',
   styleUrl: './menu.scss',
   providers: [{ provide: LOCALE_ID, useValue: 'es-MX' }]
@@ -37,7 +38,7 @@ export class Menu implements OnInit {
 
   mostrarHistorial = false;
   mostrarSolicitud = false;
-  mostrarCalendario = true;
+  mostrarFestivos = true;
 
   diasFestivos: { mes: number; nombre: string; fecha: Date }[] = [];
 
@@ -65,19 +66,21 @@ export class Menu implements OnInit {
   }
 
   verHistorial() {
+    this.mostrarFestivos = false;
     this.mostrarSolicitud = false;
     this.mostrarHistorial = true;
   }
 
   verNuevaSolicitud() {
+    this.mostrarFestivos = false;
     this.mostrarHistorial = false;
     this.mostrarSolicitud = true;
   }
 
-  verCalendario() {
+  verFestivos() {
     this.mostrarSolicitud = false;
     this.mostrarHistorial = false;
-    this.mostrarCalendario = true;
+    this.mostrarFestivos = true;
   }
 
   verificarVacacioneTotales() {

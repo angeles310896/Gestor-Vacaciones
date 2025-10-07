@@ -2,7 +2,7 @@
 <nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top" data-bs-theme="dark">
   <div class="container-fluid">
         <a class="navbar-brand">
-            <img src="img/iconPlandi.png" alt="Gestor" width="30" height="24" (click)="verCalendario()" *ngIf="mostrarCalendario">
+            <img src="img/iconPlandi.png" alt="Gestor" width="30" height="24" (click)="verFestivos()">
         </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -70,18 +70,9 @@
     </div>
 
     <div class="col-9">
-        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100vh; overflow-y: auto;" *ngIf="!mostrarSolicitud && !mostrarHistorial">
-             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2>Calendario de Feriados</h2>
-            </div>
-            <div class="row">
-                <div class="col-md-4 mb-3" *ngFor="let dia of diasFestivos">
-                    <div class="card">
-                        <div class="card-header">{{ dia.fecha | date:'MMMM yyyy' }}</div>
-                        <div class="card-body">{{ dia.nombre }} - {{ dia.fecha | date:'fullDate' }}</div>
-                    </div>
-                </div>
-            </div>
+        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100vh; overflow-y: auto;" *ngIf="mostrarFestivos">
+            <h2>Calendario de Feriados</h2>
+            <app-festivos></app-festivos>
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100vh; overflow-y: auto;" *ngIf="mostrarHistorial">
             <h2>Historial de Solicitudes</h2>
@@ -91,5 +82,5 @@
             <h2>Nueva solicitud</h2>
             <app-nuevasolicitud [idUsuario] = "id_usuario" [arrayDiasFestivos]="diasFestivos"></app-nuevasolicitud>
         </div>
-    </div>
+    </div>   
 </div>

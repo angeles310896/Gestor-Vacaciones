@@ -1,1 +1,9 @@
 <p>festivos works!</p>
+<div class="row">
+    <div class="col-md-4 mb-3" *ngFor="let dia of diasFestivos">
+        <div class="card">
+            <div class="card-header">{{ dia.fecha | date:'MMMM yyyy' }}</div>
+            <div class="card-body">{{ dia.nombre }} - {{ dia.fecha | date:'fullDate' }}</div>
+        </div>
+    </div>
+</div>
