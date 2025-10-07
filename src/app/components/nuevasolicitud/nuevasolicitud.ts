@@ -1,28 +1,19 @@
-import { ChangeDetectionStrategy, Component, Input,ViewChild, OnInit} from '@angular/core';
-import { EAlogin } from '../../services/ealogin';
+import { Component, Input, ViewChild } from '@angular/core';
 import { FormsModule } from "@angular/forms";
+import { EAlogin } from '../../services/ealogin';
 import { CommonModule } from '@angular/common';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatDatepickerModule, MatDateRangePicker } from '@angular/material/datepicker';
-
-import { MatInputModule } from '@angular/material/input';
-import { MatNativeDateModule } from '@angular/material/core';
 
 
 @Component({
   selector: 'app-nuevasolicitud',
-  imports: [MatFormFieldModule, MatDatepickerModule, MatInputModule, MatNativeDateModule, FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule],
   templateUrl: './nuevasolicitud.html',
-  styleUrl: './nuevasolicitud.scss'
+  styleUrl: './nuevasolicitud.scss',
 })
-export class Nuevasolicitud implements OnInit {
+
+export class Nuevasolicitud{
 
   constructor(private server: EAlogin) {}
-
-  ngOnInit(): void {
-  }
-
-  @ViewChild('picker') picker!: MatDateRangePicker<Date>;
 
   @Input() idUsuario = 0; // Recibir el ID del usuario logueado desde el componente padre
   rangoFechas: { start: Date | null; end: Date | null }[] = [{ start: null, end: null }];
@@ -34,8 +25,8 @@ export class Nuevasolicitud implements OnInit {
   @Input() arrayDiasFestivos: { mes: number; nombre: string; fecha: Date }[] = [];
   contDiasSolicitados = 0;
 
-  diasSele :any=[];
-  diaSelecionadoInpu = ""
+  diasSele: any = [];
+  diaSelecionadoInpu = ''
 
 
   async enviarSolicitud() {
@@ -92,45 +83,13 @@ export class Nuevasolicitud implements OnInit {
     } 
   }
 
-  agregarRango() {
-    if (this.rangoFechas.length < 4) {
-      this.rangoFechas.push({ start: null, end: null });
-    }
-  }
-
-  agregarRango2() {
-    if (this.rangoFechas.length < 4) {
-      this.rangoFechas.push({ start: null, end: null });
-
-      // Esperar a que Angular renderice el nuevo campo
-      setTimeout(() => {
-        // Forzar foco en el nuevo input (opcional)
-        const inputs = document.querySelectorAll('input[matStartDate]');
-        const ultimoInput = inputs[inputs.length - 1] as HTMLInputElement;
-        if (ultimoInput) {
-          ultimoInput.focus();
-        }
-      }, 100);
-    }
-  }
-  
-  eliminarRango(index: number) {
-    this.rangoFechas.splice(index, 1);
-  }
-
-  llenarTipoSolicitud(valor: number) {
-    this.idTipoSolicitud = [];
-    console.log(this.idTipoSolicitud);
-  }
-
   agregaDia(){
-
-    console.log(this.diaSelecionadoInpu)
-    this.diasSele.push(this.diaSelecionadoInpu
-    )
-    this.diaSelecionadoInpu=""
-    console.log(this.diasSele)
-
+    if (this.diaSelecionadoInpu) {
+      console.log(this.diaSelecionadoInpu)
+      this.diasSele.push(this.diaSelecionadoInpu);
+      this.diaSelecionadoInpu = '';
+      console.log(this.diasSele)
+    }
   }
 
   quitarDia(i:number){
