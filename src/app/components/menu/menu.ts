@@ -99,7 +99,9 @@ export class Menu implements OnInit {
     this.team = true;
     this.mostrarSolicitud = false;
     this.mostrarHistorial = false;
+    this.mostrarFestivos = false;
   }
+
   permiso(): boolean {
     return this.tipoUsuario === 2 || this.tipoUsuario === 3;
   }
