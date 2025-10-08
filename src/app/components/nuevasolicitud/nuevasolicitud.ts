@@ -18,27 +18,27 @@ export class Nuevasolicitud implements OnInit{
   constructor(private server: EAlogin) {}
 
   @Input() idUsuario = 0; // Recibir el ID del usuario logueado desde el componente padre
-  rangoFechas: { start: Date | null; end: Date | null }[] = [{ start: null, end: null }];
   motivo = "";
   idTipoSolicitud = []; // 1 para vacaciones, 2 para permiso, 3 para incapacidad
+
   @Input() arrayDiasFestivos: { mes: number; nombre: string; fecha: Date }[] = [];
   contDiasSolicitados = 0;
 
-  arrayDiasSelec: any = [];
-  diaSelecionadoInput = ''
-  diasSolicitados = '';
+  moment = moment;
+  arrayDiasSelec: string[] = [];
+  diaSelecionadoInput = ""
+  diasSolicitados = "";
 
   hoy = "";
+
+  firmaUsuario: string | ArrayBuffer | null = null;
 
   ngOnInit(): void {
     this.hoy = new Date().toISOString().split('T')[0];
   }
 
   async enviarSolicitud() {
-    if (!this.rangoFechas) {
-      alert("Por favor complete todos los campos");
-      return;
-    }else if (this.idTipoSolicitud.length == 0) {
+    if (this.idTipoSolicitud.length == 0) {
       alert("Por favor seleccione un tipo de solicitud");
     }else{
       // Calcular los días solicitados
@@ -56,6 +56,7 @@ export class Nuevasolicitud implements OnInit{
         confirm("Estas solicitando: " + this.contDiasSolicitados + " dias");
         var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0]);
         this.arrayDiasSelec = [];
+
         this.motivo = "";
         this.idTipoSolicitud = [];
         alert("Solicitud enviada con exito");
@@ -67,19 +68,25 @@ export class Nuevasolicitud implements OnInit{
     const diaSemana = new Date(this.diaSelecionadoInput).getDay();
     if (this.diaSelecionadoInput == this.hoy) {
       console.log("La fecha no puede ser igual al dia de hoy");
+      this.diaSelecionadoInput = ""
     }else if(this.arrayDiasSelec.includes(this.diaSelecionadoInput)){
       console.log("La fecha ya ha sido seleccionada previamente");
+      this.diaSelecionadoInput = ""
     }else if(diaSemana === 5 || diaSemana === 6){
       console.log("No se pueden agregar sábados ni domingos");
+      this.diaSelecionadoInput = "";
     }
     else{
       if (this.arrayDiasSelec.length == 12) {
         console.log("No puedes solicitar mas de 12 dias de vacaciones")
+        this.diaSelecionadoInput = "";
       }else{
-        console.log(diaSemana)
+        //console.log(diaSemana)
         console.log(this.diaSelecionadoInput)
-        this.arrayDiasSelec.push(moment(this.diaSelecionadoInput).format('L'));
-        this.diaSelecionadoInput = '';
+        this.arrayDiasSelec.push(this.diaSelecionadoInput);
+        this.arrayDiasSelec.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+        //this.arrayMostrardias.push(moment(this.diaSelecionadoInput).format('LL'));
+        this.diaSelecionadoInput = "";
         console.log("Fechas seleccionadas: ", this.arrayDiasSelec)
       }
     }
@@ -89,5 +96,17 @@ export class Nuevasolicitud implements OnInit{
     console.log(i)
     this.arrayDiasSelec.splice(i,1)
     console.log(this.arrayDiasSelec.join())
+  }
+
+  firmaCargada(event: Event) {
+    const archivo = (event.target as HTMLInputElement).files?.[0];
+    if (archivo) {
+      const lector = new FileReader();
+      lector.onload = () => {
+        this.firmaUsuario = lector.result;
+      };
+      lector.readAsDataURL(archivo);
+      console.log('Firma:', archivo.name);
+    }
   }
 }
