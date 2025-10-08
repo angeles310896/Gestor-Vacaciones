@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EAlogin } from '../../services/ealogin';
+import { AMservicio } from '../../services/amservicio';
 
 @Component({
   selector: 'app-equipo',
@@ -30,7 +31,7 @@ export class Equipo implements OnInit {
   jerarquia: any[] = [];
   areasAgrupadas: any[] = [];
 
-  constructor(private server: EAlogin) {}
+  constructor(private server: AMservicio) {}
 
   async ngOnInit() {
     this.usuarioActual = this.server.getUsuarioActual();
