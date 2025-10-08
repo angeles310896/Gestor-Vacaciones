@@ -38,8 +38,12 @@ export class Nuevasolicitud implements OnInit{
   }
 
   async enviarSolicitud() {
-    if (this.idTipoSolicitud.length == 0) {
+    if (this.arrayDiasSelec.length < 1) {
+      alert("Por favor seleccione al menos un dia de vacaciones");
+    }else if (this.idTipoSolicitud.length == 0) {
       alert("Por favor seleccione un tipo de solicitud");
+    }else if (this.firmaUsuario == null) {
+      alert("Por favor cargue su firma");
     }else{
       // Calcular los días solicitados
       this.contDiasSolicitados = this.arrayDiasSelec.length;
@@ -85,7 +89,6 @@ export class Nuevasolicitud implements OnInit{
         console.log(this.diaSelecionadoInput)
         this.arrayDiasSelec.push(this.diaSelecionadoInput);
         this.arrayDiasSelec.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
-        //this.arrayMostrardias.push(moment(this.diaSelecionadoInput).format('LL'));
         this.diaSelecionadoInput = "";
         console.log("Fechas seleccionadas: ", this.arrayDiasSelec)
       }
