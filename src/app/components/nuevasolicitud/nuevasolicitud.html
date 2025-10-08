@@ -2,15 +2,24 @@
     <div class="row mb-3">
         <div class="col-4">
             <label for="dias" class="form-label">Seleccionar dias</label>
-            <input id="dias" type="date" class="form-control" [(ngModel)]="diaSelecionadoInput" (change)="agregaDia()">
+            <input id="dias" type="date" class="form-control" min={{hoy}} [(ngModel)]="diaSelecionadoInput"
+                (change)="agregaDia()">
             <!-- <button >Agregar</button> -->
         </div>
         <div class="col-8">
-            <div class="d">Dias</div>
-            <div class="sonLosdi">
-                <div class="mb-2" *ngFor="let item of arrayDiasSelec; let i = index">
-                    {{item}}
-                    <button (click)="quitarDia(i)" class="btn btn-danger">Eliminar</button>
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    Días seleccionados
+                </div>
+                <div class="card-body p-3">
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="badge bg-light text-dark border d-flex align-items-center justify-content-between px-3 py-2"
+                            *ngFor="let item of arrayDiasSelec; let i = index">
+                            <span>{{ item }}</span>
+                            <i class="bi bi-trash3 ms-2 text-danger cursor-pointer" (click)="quitarDia(i)"
+                                title="Eliminar"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

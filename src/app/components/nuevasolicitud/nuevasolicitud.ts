@@ -1,7 +1,9 @@
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from "@angular/forms";
 import { EAlogin } from '../../services/ealogin';
 import { CommonModule } from '@angular/common';
+import moment from 'moment';
+import "moment/locale/es";
 
 
 @Component({
@@ -11,16 +13,13 @@ import { CommonModule } from '@angular/common';
   styleUrl: './nuevasolicitud.scss',
 })
 
-export class Nuevasolicitud{
+export class Nuevasolicitud implements OnInit{
 
   constructor(private server: EAlogin) {}
 
   @Input() idUsuario = 0; // Recibir el ID del usuario logueado desde el componente padre
   rangoFechas: { start: Date | null; end: Date | null }[] = [{ start: null, end: null }];
-  fechaInicio = ""
-  fechaFin = ""
   motivo = "";
-  //idUsuario = 1; // Cambiar por el usuario logueado
   idTipoSolicitud = []; // 1 para vacaciones, 2 para permiso, 3 para incapacidad
   @Input() arrayDiasFestivos: { mes: number; nombre: string; fecha: Date }[] = [];
   contDiasSolicitados = 0;
@@ -29,6 +28,11 @@ export class Nuevasolicitud{
   diaSelecionadoInput = ''
   diasSolicitados = '';
 
+  hoy = "";
+
+  ngOnInit(): void {
+    this.hoy = new Date().toISOString().split('T')[0];
+  }
 
   async enviarSolicitud() {
     if (!this.rangoFechas) {
@@ -40,11 +44,7 @@ export class Nuevasolicitud{
       // Calcular los días solicitados
       this.contDiasSolicitados = this.arrayDiasSelec.length;
       console.log(this.contDiasSolicitados)
-      if (this.idTipoSolicitud[0] == 1 && this.contDiasSolicitados > 12) {
-        alert("No puede solicitar mas de 12 dias de vacaciones consecutivos");
-        this.contDiasSolicitados = 0;
-        return;
-      } else if (this.idTipoSolicitud[0] == 2 && this.contDiasSolicitados > 3) {
+      if (this.idTipoSolicitud[0] == 2 && this.contDiasSolicitados > 3) {
         alert("No puede solicitar mas de 3 dias de permiso");
         this.contDiasSolicitados = 0;
         console.log(this.contDiasSolicitados);
@@ -64,21 +64,24 @@ export class Nuevasolicitud{
   }
 
   agregaDia(){
-    const hoy = new Date().toISOString().split('T')[0];
     const diaSemana = new Date(this.diaSelecionadoInput).getDay();
-    if (this.diaSelecionadoInput <= hoy) {
-      console.log("La fecha no puede ser menor o igual al dia de hoy");
+    if (this.diaSelecionadoInput == this.hoy) {
+      console.log("La fecha no puede ser igual al dia de hoy");
     }else if(this.arrayDiasSelec.includes(this.diaSelecionadoInput)){
       console.log("La fecha ya ha sido seleccionada previamente");
     }else if(diaSemana === 5 || diaSemana === 6){
       console.log("No se pueden agregar sábados ni domingos");
     }
     else{
-      console.log(diaSemana)
-      console.log(this.diaSelecionadoInput)
-      this.arrayDiasSelec.push(this.diaSelecionadoInput);
-      this.diaSelecionadoInput = '';
-      console.log("Fechas seleccionadas: ", this.arrayDiasSelec)
+      if (this.arrayDiasSelec.length == 12) {
+        console.log("No puedes solicitar mas de 12 dias de vacaciones")
+      }else{
+        console.log(diaSemana)
+        console.log(this.diaSelecionadoInput)
+        this.arrayDiasSelec.push(moment(this.diaSelecionadoInput).format('L'));
+        this.diaSelecionadoInput = '';
+        console.log("Fechas seleccionadas: ", this.arrayDiasSelec)
+      }
     }
   }
 
