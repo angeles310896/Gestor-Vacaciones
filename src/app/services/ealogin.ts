@@ -20,6 +20,9 @@ export class EAlogin {
       return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?login",{params:params}))
     }
     //AGREGADO POR ÁNGEL
+    getFestivos(year: number) {
+      return this.server.get(this.url + `EAconsultas.php?getFestivos&year=${year}`);
+    }
     getTipoUsuario(){
       return lastValueFrom(this.server.get(this.url+"EAconsultas.php"));
     }
