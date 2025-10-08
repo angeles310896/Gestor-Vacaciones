@@ -60,12 +60,11 @@ export class EAlogin {
       }));
     }
 
-    async nuevaSolicitud(fecha_inicio: string, fecha_fin: string, diasSolicitados: number, motivo:string, id_usuario: number, id_tipo_soli: string) {
-      let params = new HttpParams()//.append('fecha_solicitud', fecha_solicitud)
-      .append('fecha_inicio', fecha_inicio)
-      .append('fecha_fin', fecha_fin)
-      .append('dias_solicitados', diasSolicitados)
+    async nuevaSolicitud(motivo:string, diasSolicitados: string, contadorDias: number, id_usuario: number, id_tipo_soli: string) {
+      let params = new HttpParams()
       .append('motivo', motivo)
+      .append('dias_solicitados', diasSolicitados)
+      .append('contador_dias', contadorDias)
       //.append('estatus', "Pendiente")
       //.append('proceso', "Solicitud Enviada")
       .append('fk_id_usuario', id_usuario.toString())

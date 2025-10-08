@@ -1,18 +1,18 @@
- <div class="container mt-5">
+<div class="container mt-5">
     <div class="row mb-3">
         <div class="col-4">
             <label for="dias" class="form-label">Seleccionar dias</label>
-            <input id="dias" type="date" class="form-control" [(ngModel)]="diaSelecionadoInpu" (change)="agregaDia()">
+            <input id="dias" type="date" class="form-control" [(ngModel)]="diaSelecionadoInput" (change)="agregaDia()">
             <!-- <button >Agregar</button> -->
         </div>
         <div class="col-8">
             <div class="d">Dias</div>
             <div class="sonLosdi">
-                <div class="mb-2" *ngFor="let item of diasSele; let i = index" >
+                <div class="mb-2" *ngFor="let item of arrayDiasSelec; let i = index">
                     {{item}}
                     <button (click)="quitarDia(i)" class="btn btn-danger">Eliminar</button>
                 </div>
-            </div> 
+            </div>
         </div>
     </div>
 
@@ -25,12 +25,12 @@
     <div class="mb-3">
         <label for="tipoSolicitud" class="form-label">Tipo de Solicitud</label>
         <select class="form-select" id="tipoSolicitud" [(ngModel)]="idTipoSolicitud">
-          <option value="">Seleccione una opción</option>
-          <option value="1">Vacaciones</option>
-          <option value="2">Permiso</option>
+            <option value="">Seleccione una opción</option>
+            <option value="1">Vacaciones</option>
+            <option value="2">Permiso</option>
         </select>
     </div>
 
     <button type="submit" class="btn btn-primary" (click)="enviarSolicitud()">Enviar Solicitud</button>
 
-  </div>
+</div>
