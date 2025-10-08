@@ -27,7 +27,7 @@ export class Menu implements OnInit {
   apellidosUsuario = "";
   puestoUsuario = "";
   departamentoUsuario = "";
-  fechaIngresoUsuario: any = "";
+  fechaIngresoUsuario  = "";
   vacacionesTotalesUsuario = 0;
   vacacionesDisfrutadasUsuario = 0;
   vacacionesDisponiblesUsuario = 0;
@@ -59,12 +59,12 @@ export class Menu implements OnInit {
     this.apellidosUsuario = this.arrayUsuario[0]?.apellidos;
     this.puestoUsuario = this.arrayUsuario[0]?.puesto;
     this.departamentoUsuario = this.arrayUsuario[0]?.area;
-    this.fechaIngresoUsuario = this.arrayUsuario[0]?.fecha_ingreso;
+    this.fechaIngresoUsuario = moment(this.arrayUsuario[0]?.fecha_ingreso).format('LL');
     this.vacacionesTotalesUsuario = 0;
     this.vacacionesDisfrutadasUsuario = Number(this.arrayUsuario[0]?.dias_usados || 0);
     this.vacacionesDisponiblesUsuario = Number(this.arrayUsuario[0]?.dias_disponibles || 0);
 
-    var ingreso = new Date(this.fechaIngresoUsuario);
+    var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso);
     this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
     this.tiempoTrabajo = `${this.rangoTrabajo.years} años, ${this.rangoTrabajo.months} meses, ${this.rangoTrabajo.days-1} días`;
 
