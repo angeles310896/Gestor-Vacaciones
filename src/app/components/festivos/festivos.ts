@@ -3,6 +3,7 @@ import { Component, LOCALE_ID, OnInit} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EAlogin } from "../../services/ealogin";
 import localeEs from '@angular/common/locales/es';
+import { AMservicio } from '../../services/amservicio';
 registerLocaleData(localeEs); 
 
 @Component({
@@ -16,7 +17,7 @@ registerLocaleData(localeEs);
 export class Festivos implements OnInit{
   fechaActual = new Date();
   diasFestivos: { nombre: string; fecha: Date }[] = [];
-  constructor(private server: EAlogin){}
+  constructor(private server: AMservicio){}
 
   async ngOnInit() {
     const year = this.fechaActual.getFullYear();
