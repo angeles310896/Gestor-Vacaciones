@@ -5,6 +5,8 @@ import { Festivos } from "../festivos/festivos";
 import { Nuevasolicitud } from "../nuevasolicitud/nuevasolicitud";
 import { Historial } from "../historial/historial";
 import { Equipo } from '../equipo/equipo';
+import  moment from "moment"
+import "moment/locale/es";
 
 
 @Component({
@@ -43,6 +45,13 @@ export class Menu implements OnInit {
   team = false;
   //
   ngOnInit(): void {
+
+    moment.locale("es"); 
+    const fecha = moment("09-10-2026","DD-MM-YYYY")
+    console.log(fecha);
+    console.log(fecha.format("LL"));
+
+
     console.log('Recibido: ', this.arrayUsuario);
 
     this.id_usuario = this.arrayUsuario[0]?.id_usuario;
