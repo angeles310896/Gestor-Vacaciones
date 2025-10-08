@@ -5,7 +5,7 @@ import { lastValueFrom } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-export class AMservicio {
+export class amservicio {
 
     url = "http://localhost/";
     //AGREGADO POR ÁNGEL
@@ -46,6 +46,24 @@ export class AMservicio {
       return lastValueFrom(this.server.get(this.url + `AMconsultas.php?getJerarquia&id_usuario=${id_usuario}&tipo=${tipo}`));
     }
 
+    
+    addFestivo(data: { nombre: string; fecha: string }) {
+  const formData = new FormData();
+  formData.append('addFestivo', '1');
+  formData.append('nombre', data.nombre);
+  formData.append('fecha', data.fecha);
+  return this.server.post(this.url + 'AMconsultas.php', formData);
+}
+
+deleteFestivo(data: { nombre: string; fecha: string }) {
+  const formData = new FormData();
+  formData.append('deleteFestivo', '1');
+  formData.append('nombre', data.nombre);
+  formData.append('fecha', data.fecha);
+  return this.server.post(this.url + 'AMconsultas.php', formData);
+}
+
+
   // Sesión
   setUsuarioActual(usuario: any) {
     this.usuarioActual = usuario;
@@ -75,4 +93,5 @@ export class AMservicio {
       .append('fk_id_tipo_solicitud', id_tipo_soli.toString());
       return await lastValueFrom(this.server.post(this.url + "AMconsultas.php?nuevaSolicitud", params));
     } 
+
 }
