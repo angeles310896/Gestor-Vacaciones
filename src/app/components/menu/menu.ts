@@ -7,11 +7,12 @@ import { Historial } from "../historial/historial";
 import { Equipo } from '../equipo/equipo';
 import  moment from "moment"
 import "moment/locale/es";
+import { Perfil } from "../perfil/perfil";
 
 
 @Component({
   selector: 'app-menu',
-  imports: [CommonModule, FormsModule, Historial, Nuevasolicitud, Festivos, Equipo],
+  imports: [CommonModule, FormsModule, Historial, Nuevasolicitud, Festivos, Equipo, Perfil],
   templateUrl: './menu.html',
   styleUrl: './menu.scss'
 })
@@ -38,8 +39,9 @@ export class Menu implements OnInit {
   rangoTrabajo: any = 0;
   tiempoTrabajo = "";
 
-  mostrarHistorial = false;
   mostrarSolicitud = false;
+  mostrarHistorial = false;
+  mostrarPerfil = false;
   mostrarFestivos = true;
   //AGREGADO POR ÁNGEL
   team = false;
@@ -75,13 +77,6 @@ export class Menu implements OnInit {
   }
 
   //MODIFICADOR POR ÁNGEL
-  verHistorial() {
-    this.mostrarFestivos = false;
-    this.mostrarSolicitud = false;
-    this.mostrarHistorial = true;
-    this.team = false;
-  }
-
   verNuevaSolicitud() {
     this.mostrarFestivos = false;
     this.mostrarHistorial = false;
@@ -89,12 +84,29 @@ export class Menu implements OnInit {
     this.team = false;
   }
 
-  verFestivos() {
+  verHistorial() {
+    this.mostrarFestivos = false;
     this.mostrarSolicitud = false;
-    this.mostrarHistorial = false;
-    this.mostrarFestivos = true;
+    this.mostrarHistorial = true;
     this.team = false;
   }
+
+  verFestivos() {
+    this.mostrarFestivos = true;
+    this.mostrarSolicitud = false;
+    this.mostrarHistorial = false;
+    this.mostrarPerfil = false;
+    this.team = false;
+  }
+
+  verPerfil() {
+    this.mostrarPerfil = true;
+    this.mostrarSolicitud = false;
+    this.mostrarHistorial = false;
+    this.mostrarFestivos = false;
+    this.team = false;
+  }
+
   Equipo(){
     this.team = true;
     this.mostrarSolicitud = false;
@@ -124,7 +136,19 @@ export class Menu implements OnInit {
     console.log("Vacaciones totales actualizadas: ", this.vacacionesTotalesUsuario);
   }
 
+  imagenPerfilUrl: string = '';
 
+  subirImagen(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.imagenPerfilUrl = reader.result as string;
+        // Aquí puedes agregar lógica para subir al servidor o guardar en localStorage
+      };
+      reader.readAsDataURL(file);
+    }
+  }
 }
 
 function intervaloDuracion({ start, end }: { start: Date; end: Date; }) {

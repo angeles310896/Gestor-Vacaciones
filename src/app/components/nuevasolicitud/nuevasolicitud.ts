@@ -4,6 +4,7 @@ import { EAlogin } from '../../services/ealogin';
 import { CommonModule } from '@angular/common';
 import moment from 'moment';
 import "moment/locale/es";
+import Swal from 'sweetalert2'
 
 
 @Component({
@@ -39,11 +40,23 @@ export class Nuevasolicitud implements OnInit{
 
   async enviarSolicitud() {
     if (this.arrayDiasSelec.length < 1) {
-      alert("Por favor seleccione al menos un dia de vacaciones");
+      Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: "Por favor selecciona al menos un dia de vacaciones",
+      });
     }else if (this.idTipoSolicitud.length == 0) {
-      alert("Por favor seleccione un tipo de solicitud");
+      Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: "Por favor selecciona un tipo de solicitud",
+      });
     }else if (this.firmaUsuario == null) {
-      alert("Por favor cargue su firma");
+      Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: "Por favor carga tu firma",
+      });
     }else{
       // Calcular los días solicitados
       this.contDiasSolicitados = this.arrayDiasSelec.length;
@@ -57,13 +70,29 @@ export class Nuevasolicitud implements OnInit{
       else{
         this.diasSolicitados = this.arrayDiasSelec.join();
         console.log( this.diasSolicitados)
-        confirm("Estas solicitando: " + this.contDiasSolicitados + " dias");
-        var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0]);
-        this.arrayDiasSelec = [];
-
-        this.motivo = "";
-        this.idTipoSolicitud = [];
-        alert("Solicitud enviada con exito");
+        Swal.fire({
+          title: "¿Confirmar solicitud?",
+          text: "Estás solicitando: " + this.contDiasSolicitados + " días",
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+          confirmButtonText: "Sí, continuar",
+          cancelButtonText: "Cancelar"
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            // Aquí puedes colocar la lógica que sigue tras confirmar
+            var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0]);
+            this.arrayDiasSelec = [];
+            this.motivo = "";
+            this.idTipoSolicitud = [];
+            Swal.fire({
+              title: "Solicitud registrada",
+              text: "Tu solicitud de " + this.contDiasSolicitados + " días ha sido enviada.",
+              icon: "success"
+            });
+          }
+        });
       }
     } 
   }
