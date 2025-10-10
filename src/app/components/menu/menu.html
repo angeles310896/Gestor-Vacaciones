@@ -89,7 +89,7 @@
             *ngIf="!mostrarSolicitud && !mostrarHistorial &&!team" style="height: 100%; overflow-y: auto;">
             <!--FIN MODIFICADO-->
             <h2>Calendario de Feriados</h2>
-            <app-festivos></app-festivos>
+            <app-festivos *ngIf="mostrarFestivos" [tipoUsuario]="tipoUsuario"></app-festivos>
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent"
             style="height: 100vh; overflow-y: auto;" *ngIf="mostrarSolicitud">
