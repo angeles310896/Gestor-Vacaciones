@@ -1,4 +1,4 @@
-import { CommonModule ,registerLocaleData} from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, Output,EventEmitter, Input, OnInit} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Festivos } from "../festivos/festivos";
@@ -8,6 +8,9 @@ import { Equipo } from '../equipo/equipo';
 import  moment from "moment"
 import "moment/locale/es";
 import { Perfil } from "../perfil/perfil";
+import Swal from 'sweetalert2';
+import { EAlogin } from '../../services/ealogin';
+import 'animate.css';
 
 
 @Component({
@@ -19,9 +22,10 @@ import { Perfil } from "../perfil/perfil";
 
 export class Menu implements OnInit {
 
-  constructor() {  }
+  constructor(private server: EAlogin) {}
 
   @Input() arrayUsuario: any[] = [];
+  arrayPerfil: any[] = [];
   @Output() cerrar = new EventEmitter<void>();
 
   nombreUsuario = "";
@@ -33,7 +37,8 @@ export class Menu implements OnInit {
   vacacionesDisfrutadasUsuario = 0;
   vacacionesDisponiblesUsuario = 0;
   id_usuario = 0;
-  tipoUsuario = 0;
+  id_tipoUsuario = 0;
+  fotoUsuario: string = "";
   
   fechaActual = new Date();
   rangoTrabajo: any = 0;
@@ -47,13 +52,7 @@ export class Menu implements OnInit {
   team = false;
   //
   ngOnInit(): void {
-
-    moment.locale("es"); 
-    const fecha = moment("09-10-2026","DD-MM-YYYY")
-    console.log(fecha);
-    console.log(fecha.format("LL"));
-
-
+    this.arrayPerfil = this.arrayUsuario;
     console.log('Recibido: ', this.arrayUsuario);
 
     this.id_usuario = this.arrayUsuario[0]?.id_usuario;
@@ -65,6 +64,7 @@ export class Menu implements OnInit {
     this.vacacionesTotalesUsuario = 0;
     this.vacacionesDisfrutadasUsuario = Number(this.arrayUsuario[0]?.dias_usados || 0);
     this.vacacionesDisponiblesUsuario = Number(this.arrayUsuario[0]?.dias_disponibles || 0);
+    this.fotoUsuario = this.arrayUsuario[0]?.foto;
 
     var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso);
     this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
@@ -72,7 +72,7 @@ export class Menu implements OnInit {
 
      this.verificarVacacioneTotales()
      //AGREGADO POR ÁNGEL
-     this.tipoUsuario = Number(this.arrayUsuario[0]?.fk_id_tipo_usuario || 0);
+     this.id_tipoUsuario = Number(this.arrayUsuario[0]?.fk_id_tipo_usuario || 0);
      //
   }
 
@@ -99,14 +99,6 @@ export class Menu implements OnInit {
     this.team = false;
   }
 
-  verPerfil() {
-    this.mostrarPerfil = true;
-    this.mostrarSolicitud = false;
-    this.mostrarHistorial = false;
-    this.mostrarFestivos = false;
-    this.team = false;
-  }
-
   Equipo(){
     this.team = true;
     this.mostrarSolicitud = false;
@@ -115,7 +107,7 @@ export class Menu implements OnInit {
   }
 
   permiso(): boolean {
-    return this.tipoUsuario === 2 || this.tipoUsuario === 3;
+    return this.id_tipoUsuario === 2 || this.id_tipoUsuario === 3;
   }
   cerrarSesion() {
     this.cerrar.emit();
@@ -136,15 +128,18 @@ export class Menu implements OnInit {
     console.log("Vacaciones totales actualizadas: ", this.vacacionesTotalesUsuario);
   }
 
-  imagenPerfilUrl: string = '';
-
   subirImagen(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
+      if (file.size > 1024 * 1024) {
+        Swal.fire("Imagen muy grande", "El tamaño máximo permitido es 1 MB", "warning");
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
-        this.imagenPerfilUrl = reader.result as string;
-        // Aquí puedes agregar lógica para subir al servidor o guardar en localStorage
+        this.fotoUsuario = reader.result as string;
+        const base64String = reader.result as string;
+        this.server.guardarImagen(base64String, this.id_usuario)
       };
       reader.readAsDataURL(file);
     }

@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
+import Swal from 'sweetalert2';
 
 @Injectable({
   providedIn: 'root'
@@ -8,10 +9,13 @@ import { lastValueFrom } from 'rxjs';
 export class EAlogin {
 
     url = "http://localhost/";
+    id_usuario: any;
+
     //AGREGADO POR ÁNGEL
-    private usuarioActual: any = null;
-    //
-    constructor(private server : HttpClient){}    
+    private usuarioActual: any = null;//
+
+    constructor(private server : HttpClient){}   
+
     async validaLogin(usuario:string , pass : string){
        let params = new HttpParams();
         params = params
@@ -73,5 +77,23 @@ export class EAlogin {
       .append('fk_id_usuario', id_usuario.toString())
       .append('fk_id_tipo_solicitud', id_tipo_soli.toString());
       return await lastValueFrom(this.server.post(this.url + "EAconsultas.php?nuevaSolicitud", params));
-    } 
+    }
+
+    async guardarImagen(base64: string, id_usuario: number) {
+      let params = new HttpParams().append('guardarFoto', '1')
+      .append('foto', base64)
+      .append('id_usuario', id_usuario.toString());
+      return await lastValueFrom(this.server.post(this.url + 'EAconsultas.php', params));
+    }
+
+    async guardarPerfil(nombre: string, apellidos: string, correo: string, pass: string, id_usuario: number) {
+      let params = new HttpParams()
+      params = params
+      .append("nombre", nombre)
+      .append("apellidos", apellidos)
+      .append("correo",  correo)
+      .append("contrasena", pass)
+      .append('id_usuario', id_usuario.toString());
+      return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?editarPerfil",{params:params}))
+    }
 }

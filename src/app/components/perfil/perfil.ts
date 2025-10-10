@@ -1,11 +1,64 @@
-import { Component } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { EAlogin } from '../../services/ealogin';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-perfil',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss'
 })
-export class Perfil {
 
+export class Perfil implements OnInit {
+
+  constructor(private server: EAlogin) {}
+
+  @Input() arrayPerfil: any[] = [];
+  nombre = "";
+  apellidos = "";
+  correo = "";
+  password = "";
+  mostrarPassword = false;
+
+  ngOnInit(): void {
+    this.nombre = this.arrayPerfil[0].nombre
+    this.apellidos = this.arrayPerfil[0].apellidos
+    this.correo = this.arrayPerfil[0].correo
+    this.password = this.arrayPerfil[0].contrasena
+  }
+
+  @Output() cerrar = new EventEmitter<void>();
+  cerrarModal() {
+    this.cerrar.emit();
+  }
+
+  verPassword() {
+    this.mostrarPassword = !this.mostrarPassword;
+  }
+
+  esCorreoValido(correo: string): boolean {
+  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return regex.test(correo.trim());
+}
+
+soloLetras(event: KeyboardEvent) {
+  const regex = /^[a-zA-ZÁÉÍÓÚÑñ\s]$/;
+  if (!regex.test(event.key)) {
+    event.preventDefault();
+  }
+}
+
+  editarPerfil(){
+    if (this.nombre.trim() ==="" || this.apellidos.trim() === "" || this.correo.trim() === "" || this.password.trim() === "") {
+      Swal.fire({
+        title: "Todos los campos son obligatorios",
+        icon: "warning",
+        draggable: true
+      });
+    }
+
+  }
 }

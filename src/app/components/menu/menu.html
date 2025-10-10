@@ -20,8 +20,9 @@
                         </ul>
                     </li>
                     <li class="nav-item" *ngIf="permiso()"><a class="nav-link" (click)="Equipo()">Mi equipo</a></li>
-                    <li class="nav-item ms-auto"><a class="nav-link text-danger fw-bold" (click)="cerrarSesion()">Cerrar
-                            sesión</a></li>
+                    <li class="nav-item ms-auto">
+                        <a class="nav-link text-danger fw-bold" (click)="cerrarSesion()">Cerrar sesión</a>
+                    </li>
                 </ul>
                 <!---->
             </div>
@@ -32,21 +33,24 @@
 <div class="row" style="margin-top: 60px;">
     <div *ngIf="!team" class="col-3">
         <div class="list-group p-3 shadow-sm rounded bg-light" id="list-tab" role="tablist" style="height: 100vh">
-            <div class="perfil-container mb-5"><!-- Apregado por Emilio -->
+            <div class="perfil-container mb-4"><!-- Apregado por Emilio -->
                 <div class="perfil-boton">
-                    <label for="fileInput" class="perfil-boton">
-                        <img id="ImagenPerfilM2" class="perfil-imagen" [src]="imagenPerfilUrl || 'img/user.png'"
-                            title="Editar perfil" />
+                    <label for="fotoInput" class="perfil-boton">
+                        <img id="ImagenPerfilM2" class="perfil-imagen" [src]="fotoUsuario || 'img/user.png'"
+                            title="Editar foto" />
                     </label>
                     <div class="overlay-icon">
-                        <i class="bi bi-pencil-fill" (click)="verPerfil()"></i>
+                        <i class="bi bi-pencil-fill" (click)="mostrarPerfil = true" title="Editar perfil"></i>
                     </div>
-                    <input id="fileInput" type="file" accept="image/*" (change)="subirImagen($event)" hidden />
+                    <input id="fotoInput" type="file" accept="image/*" (change)="subirImagen($event)" hidden />
                 </div>
             </div>
 
-            <h5 class="text-center fw-bold mb-2 text-primary">Bienvenido: {{nombreUsuario}} {{apellidosUsuario}}</h5>
-            <div class="mb-5">
+            <div class="mb-3">
+                <h5 class="text-center fw-bold mb-2 text-primary">Bienvenido: {{nombreUsuario}} {{apellidosUsuario}}
+                </h5>
+            </div>
+            <div class="mb-4">
                 <p class="text-start mb-1">Puesto: {{puestoUsuario}}</p>
                 <p class="text-start mb-1">Departamento: {{departamentoUsuario}}</p>
                 <p class="text-start mb-1">Oficina: PLANDI</p>
@@ -82,8 +86,7 @@
     <div class="col-9">
         <!--MODIFICADO POR ÁNGEL-->
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent"
-            *ngIf="!mostrarSolicitud && !mostrarHistorial &&!team && !mostrarPerfil"
-            style="height: 100%; overflow-y: auto;">
+            *ngIf="!mostrarSolicitud && !mostrarHistorial &&!team" style="height: 100%; overflow-y: auto;">
             <!--FIN MODIFICADO-->
             <h2>Calendario de Feriados</h2>
             <app-festivos></app-festivos>
@@ -98,10 +101,8 @@
             <h2>Historial de Solicitudes</h2>
             <app-historial></app-historial>
         </div>
-        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent"
-            style="height: 100vh; overflow-y: auto;" *ngIf="mostrarPerfil">
-            <h2>Mi perfil</h2>
-            <app-perfil></app-perfil>
+        <div class="perfil-modal" *ngIf="mostrarPerfil">
+            <app-perfil (cerrar)="mostrarPerfil = false" [arrayPerfil]="arrayPerfil"></app-perfil>
         </div>
     </div>
     <div><app-equipo *ngIf="team && permiso()"></app-equipo></div>
