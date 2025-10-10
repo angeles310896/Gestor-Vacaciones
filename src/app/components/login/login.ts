@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EAlogin } from '../../services/ealogin';
 import { Menu} from '../menu/menu';
+import { amservicio } from '../../services/amservicio';
 
 @Component({
   selector: 'app-login',
@@ -19,7 +20,7 @@ export class Login  implements OnInit{
   listaUsuario = [];
   mostrarMenu = false  //cambiar a false para ocultar menu al iniciar;
 
-  constructor(private server : EAlogin){}
+  constructor(private server : EAlogin, private server2: amservicio ){}
 
   ngOnInit(): void {
   }
@@ -52,7 +53,7 @@ export class Login  implements OnInit{
         this.listaUsuario = resp;
         this.mostrarMenu = true; //mostrar menu
         //AGREGADO POR ÁNGEL
-        this.server.setUsuarioActual(resp[0]);  
+        this.server2.setUsuarioActual(resp[0]);  
         //FIN  
       }
     }else{

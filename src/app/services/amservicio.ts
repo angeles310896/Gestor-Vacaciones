@@ -20,15 +20,13 @@ export class amservicio {
       return await lastValueFrom(this.server.get(this.url+"AMconsultas.php?login",{params:params}))
     }
     //AGREGADO POR ÁNGEL
-    getFestivos(year: number) {
-      return this.server.get(this.url + `AMconsultas.php?getFestivos&year=${year}`);
-    }
-    getTipoUsuario(){
-      return lastValueFrom(this.server.get(this.url+"AMconsultas.php"));
-    }
-    getAreas() {
-      return lastValueFrom(this.server.get(this.url+"AMconsultas.php?getAreas"));
-    }
+    
+   async getTipoUsuario() {
+  return await lastValueFrom(this.server.get(this.url + "AMconsultas.php?getTipoUsuario"));
+}
+    async getAreas() {
+  return await lastValueFrom(this.server.get(this.url + "AMconsultas.php?getAreas"));
+}
     addUsuario(usuario: any) {
       const formData = new FormData();
       formData.append('addUsuario', '1');
@@ -42,46 +40,56 @@ export class amservicio {
       formData.append('fk_id_tipo_usuario', usuario.fk_id_tipo_usuario || '');
       return lastValueFrom(this.server.post(this.url+"AMconsultas.php", formData));
     }
-    getJerarquia(id_usuario: number, tipo: number) {
-      return lastValueFrom(this.server.get(this.url + `AMconsultas.php?getJerarquia&id_usuario=${id_usuario}&tipo=${tipo}`));
-    }
+    updateUsuario(usuario: any) {
+  const formData = new FormData();
+  formData.append('updateUsuario', '1');
+  formData.append('id_usuario', usuario.id_usuario);
+  formData.append('nombre', usuario.nombre || '');
+  formData.append('apellidos', usuario.apellidos || '');
+  formData.append('fecha_ingreso', usuario.fecha_ingreso || '');
+  formData.append('correo', usuario.correo || '');
+  formData.append('contrasena', usuario.contrasena || '');
+  formData.append('fk_id_puesto', usuario.fk_id_puesto ? usuario.fk_id_puesto.toString() : '');
+  formData.append('fk_id_area', usuario.fk_id_area ? usuario.fk_id_area.toString() : '');
+  formData.append('fk_id_tipo_usuario', usuario.fk_id_tipo_usuario || '');
+  return lastValueFrom(this.server.post(this.url + "AMconsultas.php", formData));
+}
 
-    
+    async getJerarquia(id_usuario: number, tipo: number) {
+  return await lastValueFrom(this.server.get(this.url + `AMconsultas.php?getJerarquia&id_usuario=${id_usuario}&tipo=${tipo}`));
+}
+    // Sesión
+    setUsuarioActual(usuario: any) {
+      this.usuarioActual = usuario;
+    }  
+    getUsuarioActual() {    
+      return this.usuarioActual;
+    }  
+    getFestivos(year: number) {
+      return this.server.get(this.url + `AMconsultas.php?getFestivos&year=${year}`);    
+    }
     addFestivo(data: { nombre: string; fecha: string }) {
-  const formData = new FormData();
-  formData.append('addFestivo', '1');
-  formData.append('nombre', data.nombre);
-  formData.append('fecha', data.fecha);
-  return this.server.post(this.url + 'AMconsultas.php', formData);
-}
-
-deleteFestivo(data: { nombre: string; fecha: string }) {
-  const formData = new FormData();
-  formData.append('deleteFestivo', '1');
-  formData.append('nombre', data.nombre);
-  formData.append('fecha', data.fecha);
-  return this.server.post(this.url + 'AMconsultas.php', formData);
-}
-
-
-  // Sesión
-  setUsuarioActual(usuario: any) {
-    this.usuarioActual = usuario;
-  }
-
-  getUsuarioActual() {
-    return this.usuarioActual;
-  }
-    //
-    async obtenerHistorial(id_usuario: any) {
-      let params = new HttpParams();
-      params = params.append('id_usuario', id_usuario);
-      return await lastValueFrom(this.server.get(this.url + "AMconsultas.php?historial", {
-        params: params
-      }));
+      const formData = new FormData();
+      formData.append('addFestivo', '1');
+      formData.append('nombre', data.nombre);
+      formData.append('fecha', data.fecha);
+      return this.server.post(this.url + 'AMconsultas.php', formData);
     }
+    deleteFestivo(data: { nombre: string; fecha: string }) {
+      const formData = new FormData();
+      formData.append('deleteFestivo', '1');
+      formData.append('nombre', data.nombre);
+      formData.append('fecha', data.fecha);
+      return this.server.post(this.url + 'AMconsultas.php', formData);
+    }
+    //    
+    async obtenerHistorial(id_usuario: any) {    
+  let params = new HttpParams();    
+  params = params.append('id_usuario', id_usuario);    
+  return await lastValueFrom(this.server.get(this.url + "AMconsultas.php?historial", { params: params }));
+}
 
-    async nuevaSolicitud(fecha_inicio: string, fecha_fin: string, diasSolicitados: number, motivo:string, id_usuario: number, id_tipo_soli: string) {
+    async nuevaSolicitud(fecha_inicio: string, fecha_fin: string, diasSolicitados: number, motivo:string, id_usuario: number, id_tipo_soli: string) {    
       let params = new HttpParams()//.append('fecha_solicitud', fecha_solicitud)
       .append('fecha_inicio', fecha_inicio)
       .append('fecha_fin', fecha_fin)
@@ -93,5 +101,4 @@ deleteFestivo(data: { nombre: string; fecha: string }) {
       .append('fk_id_tipo_solicitud', id_tipo_soli.toString());
       return await lastValueFrom(this.server.post(this.url + "AMconsultas.php?nuevaSolicitud", params));
     } 
-
 }
