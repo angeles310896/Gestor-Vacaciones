@@ -3,6 +3,7 @@ import { Component, LOCALE_ID, OnInit, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { amservicio } from '../../services/amservicio';
 import localeEs from '@angular/common/locales/es';
+import Swal from 'sweetalert2';
 registerLocaleData(localeEs);
 
 @Component({
@@ -47,7 +48,6 @@ export class Festivos implements OnInit {
   }
   async agregarFestivo() {  
     if (this.tipoUsuario === 1) {    
-      alert('No tienes permisos para agregar festivos.');    
       return;
     }
     const res: any = await this.server.addFestivo(this.festivo).toPromise();
@@ -55,16 +55,47 @@ export class Festivos implements OnInit {
       this.formulario = false;    
       this.ngOnInit();
     } else {
-      alert('Error al agregar: ' + (res?.msg || 'Sin respuesta del servidor'));
+
     }
   }
   async eliminarFestivo(dia: { nombre: string; fecha: Date }) {
-    const fecha = dia.fecha.toISOString().split('T')[0];
-    const res: any = await this.server.deleteFestivo({ nombre: dia.nombre, fecha }).toPromise();    
-    if (res?.status === 'ok') {      
-      await this.cargarFestivos();    
-    } else {      
-      alert('Error al eliminar: ' + (res?.msg || 'Sin respuesta del servidor'));    
-    }
+  const fecha = dia.fecha.toISOString().split('T')[0];
+
+  const result = await Swal.fire({
+    title: '¿Estás seguro?',
+    text: `Se eliminará la fecha "${dia.nombre}"`,
+    icon: 'warning',
+    showCancelButton: true,
+    color: '#fff',        
+    confirmButtonColor: '#A1C63A',    
+    background: '#041620',  
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Sí, eliminar',
+    cancelButtonText: 'Cancelar',
+    showClass: {
+      popup: `animate__animated animate__shakeX`
+    },
+    hideClass: {
+      popup: `animate__animated animate__bounceOut`
+    },  
+  });
+
+  if (result.isConfirmed) {
+    const res: any = await this.server.deleteFestivo({ nombre: dia.nombre, fecha }).toPromise();
+
+    if (res?.status === 'ok') {
+      await this.cargarFestivos();
+      Swal.fire({
+        title: 'Eliminado',
+        text: 'El festivo ha sido eliminado correctamente.',
+        icon: 'success',
+        color: '#fff',            
+        background: '#041620',  
+        timer: 2000,
+        showConfirmButton: false
+      });
+    } 
   }
+}
+
 }
