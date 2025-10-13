@@ -1,4 +1,4 @@
-/* Contenedor principal Agregado por Emilio */
+/* Contenedor izquierdo Agregado por Emilio */
 .col-3 .list-group {
   background-color: #041423;
   color: #F0F4F8;
@@ -10,29 +10,54 @@
 
 /* Imagen de perfil */
 .perfil-imagen {
-  width: 100px;
-  height: 100px;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   border: 2px solid #07a59b;
   object-fit: cover;
   transition: transform 0.3s ease;
 }
 
+/* Hover de Imagen de perfil */
 .perfil-imagen:hover {
-  transform: scale(1.05);
+  transform: scale(1.10);
 }
 
-/* Ícono de edición */
+/* Ícono de edicion del perfil*/
 .overlay-icon {
   position: absolute;
-  bottom: 0;
+  bottom: 5px;
   right: 0;
-  background-color: #07a59b;
-  border-radius: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(7, 165, 155, 0.85);
+  color: white;
   padding: 6px;
-  color: #041423;
+  border-radius: 50%;
+  font-size: 16px;
+}
+
+/* Hover icono de edicion del perfil*/
+.overlay-icon:hover {
+  background-color: rgba(89, 29, 108, 0.85);
+}
+
+/* Contenedor de la imagen del perfil*/
+.perfil-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+}
+
+/* Botón de la imagen del perfil*/
+.imagen-boton {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 0 6px rgba(7, 165, 155, 0.6);
 }
 
 /* Título de bienvenida */
@@ -42,11 +67,11 @@
 
 /* Información del usuario */
 .mb-4 p {
-  color: #84848c;
+  color: #041423;
   font-size: 0.95rem;
 }
 
-/* Tarjetas de métricas */
+/* Tarjetas de informacion de vacaciones */
 .card {
   background-color: #213449;
   border-left: 4px solid #237354;
@@ -69,13 +94,13 @@
 
 /* Colores específicos por tipo de tarjeta */
 .bg-primary {
-  background-color: #07a59b !important;
-  color: #041423 !important;
+  background-color: #237354 !important;
+  color: #ffffff !important;
 }
 
 .bg-success {
-  background-color: #a9cb54 !important;
-  color: #041423 !important;
+  background-color: #07a59b !important;
+  color: #ffffff !important;
 }
 
 .bg-secondary {
@@ -83,14 +108,16 @@
 }
 
 .bg-warning {
-  background-color: #f4a261 !important;
-  color: #041423 !important;
+  background-color: #5b923a !important;
+  color: #ffffff !important;
 }
 
 .bg-danger {
   background-color: #591d6c !important;
   color: #F0F4F8 !important;
 }
+
+/* fin del contenedor izquierdo*/
 
 /*Estilos para el menu de navegacion*/
 /* Navbar general */
@@ -102,22 +129,24 @@
   font-weight: 500;
 }
 
-/* Marca / logo */
+/* logo PLANDI*/
 .custom-navbar .navbar-brand img {
   cursor: pointer;
   transition: transform 0.3s ease;
 }
 
+/*Efecto hover Logo PLANDI*/
 .custom-navbar .navbar-brand img:hover {
   transform: scale(1.1);
 }
 
-/* Links principales */
+/* Links principales del menu */
 .custom-navbar .nav-link {
   color: #F0F4F8 !important;
   transition: color 0.3s ease;
 }
 
+/* Hover links del menu */
 .custom-navbar .nav-link:hover {
   color: #a9cb54 !important;
 }
@@ -128,11 +157,13 @@
   border: 1px solid #07a59b;
 }
 
+/* Textos Dropdown */
 .custom-navbar .dropdown-item {
   color: #F0F4F8;
   transition: background-color 0.3s ease;
 }
 
+/* Hover textos Dropdown */
 .custom-navbar .dropdown-item:hover {
   background-color: #237354;
   color: #a9cb54;
@@ -143,6 +174,7 @@
   color: #e76f51 !important;
 }
 
+/* Hover botón salir */
 .custom-navbar .nav-link.text-danger:hover {
   color: #a9cb54 !important;
 }
@@ -153,13 +185,12 @@
   color: inherit;
 }
 
-/* Toggle icon (hamburguesa) */
+/* Toggle icon (Menu hamburguesa) */
 .custom-navbar .navbar-toggler {
-  border: 1px solid #07a59b;
+  border: 1px solid #2fd0e1;
 }
 
-/*fin estilos barra de navegacion/
-
+/* Fin de estilos barra de navegacion/
 /*Fin de agregado por Emilio*/
 
 .row {
@@ -189,62 +220,4 @@
 .dropdown-menu .dropdown-item {
   cursor: pointer;
   user-select: none;
-}
-
-.perfil-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 20px;
-}
-
-.perfil-boton {
-  position: relative;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.perfil-imagen {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 2px solid #3085d6;
-}
-
-.overlay-icon {
-  position: absolute;
-  bottom: 5px;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: rgba(48, 133, 214, 0.85);
-  color: white;
-  padding: 6px;
-  border-radius: 50%;
-  font-size: 16px;
-  //box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
-}
-
-.overlay-icon:hover {
-  background-color: red;
-}
-
-.perfil-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5);
-  z-index: 999;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.custom-navbar {
-  background-color: #591d6c !important;
 }
