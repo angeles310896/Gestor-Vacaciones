@@ -1,3 +1,167 @@
+/* Contenedor principal Agregado por Emilio */
+.col-3 .list-group {
+  background-color: #041423;
+  color: #F0F4F8;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
+  height: 100vh;
+  overflow-y: auto;
+}
+
+/* Imagen de perfil */
+.perfil-imagen {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 2px solid #07a59b;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.perfil-imagen:hover {
+  transform: scale(1.05);
+}
+
+/* Ícono de edición */
+.overlay-icon {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background-color: #07a59b;
+  border-radius: 50%;
+  padding: 6px;
+  color: #041423;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(7, 165, 155, 0.6);
+}
+
+/* Título de bienvenida */
+.text-primary {
+  color: #a9cb54 !important;
+}
+
+/* Información del usuario */
+.mb-4 p {
+  color: #84848c;
+  font-size: 0.95rem;
+}
+
+/* Tarjetas de métricas */
+.card {
+  background-color: #213449;
+  border-left: 4px solid #237354;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.card-header {
+  font-weight: bold;
+  font-size: 0.9rem;
+  padding: 0.5rem;
+  border-radius: 6px 6px 0 0;
+}
+
+.card-body {
+  font-size: 0.95rem;
+  padding: 0.6rem;
+  color: #F0F4F8;
+}
+
+/* Colores específicos por tipo de tarjeta */
+.bg-primary {
+  background-color: #07a59b !important;
+  color: #041423 !important;
+}
+
+.bg-success {
+  background-color: #a9cb54 !important;
+  color: #041423 !important;
+}
+
+.bg-secondary {
+  background-color: #65848c !important;
+}
+
+.bg-warning {
+  background-color: #f4a261 !important;
+  color: #041423 !important;
+}
+
+.bg-danger {
+  background-color: #591d6c !important;
+  color: #F0F4F8 !important;
+}
+
+/*Estilos para el menu de navegacion*/
+/* Navbar general */
+.custom-navbar {
+  background: linear-gradient(135deg, #041423, #213449, #237354);
+  box-shadow: 0 2px 8px rgba(7, 165, 155, 0.3);
+  border-bottom: 1px solid #07a59b;
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+}
+
+/* Marca / logo */
+.custom-navbar .navbar-brand img {
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.custom-navbar .navbar-brand img:hover {
+  transform: scale(1.1);
+}
+
+/* Links principales */
+.custom-navbar .nav-link {
+  color: #F0F4F8 !important;
+  transition: color 0.3s ease;
+}
+
+.custom-navbar .nav-link:hover {
+  color: #a9cb54 !important;
+}
+
+/* Dropdown */
+.custom-navbar .dropdown-menu {
+  background-color: #213449;
+  border: 1px solid #07a59b;
+}
+
+.custom-navbar .dropdown-item {
+  color: #F0F4F8;
+  transition: background-color 0.3s ease;
+}
+
+.custom-navbar .dropdown-item:hover {
+  background-color: #237354;
+  color: #a9cb54;
+}
+
+/* Botón salir */
+.custom-navbar .nav-link.text-danger {
+  color: #e76f51 !important;
+}
+
+.custom-navbar .nav-link.text-danger:hover {
+  color: #a9cb54 !important;
+}
+
+/* Ícono salir */
+.custom-navbar .bi-box-arrow-right {
+  font-size: 1rem;
+  color: inherit;
+}
+
+/* Toggle icon (hamburguesa) */
+.custom-navbar .navbar-toggler {
+  border: 1px solid #07a59b;
+}
+
+/*fin estilos barra de navegacion/
+
+/*Fin de agregado por Emilio*/
+
 .row {
   margin: 0;
   padding: 0;
@@ -79,4 +243,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.custom-navbar {
+  background-color: #591d6c !important;
 }

@@ -1,8 +1,8 @@
 <div class="row">
-    <nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top" data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg fixed-top custom-navbar" data-bs-theme="dark">
         <div class="container-fluid">
-            <a class="navbar-brand" href="#">
-                <img src="img/iconPlandi.png" alt="Gestor" width="30" height="24" (click)="verFestivos()">
+            <a class="navbar-brand">
+                <img src="img/iconPlandi.png" alt="Gestor" width="40" height="40" (click)="verFestivos()">
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
                 aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
@@ -10,18 +10,30 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNavDropdown">
                 <!--MODIFICADO POR ÁNGEL-->
+                <!-- Menú principal -->
                 <ul class="navbar-nav">
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">Solicitudes</a>
+                            aria-expanded="false">
+                            Solicitudes
+                        </a>
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" (click)="verNuevaSolicitud()">Nueva solicitud</a></li>
                             <li><a class="dropdown-item" (click)="verHistorial()">Historial</a></li>
                         </ul>
                     </li>
-                    <li class="nav-item" *ngIf="permiso()"><a class="nav-link" (click)="Equipo()">Mi equipo</a></li>
-                    <li class="nav-item ms-auto">
-                        <a class="nav-link text-danger fw-bold" (click)="cerrarSesion()">Cerrar sesión</a>
+                    <li class="nav-item" *ngIf="permiso()">
+                        <a class="nav-link" (click)="Equipo()">Mi equipo</a>
+                    </li>
+                </ul>
+
+                <!-- Botón salir alineado a la derecha -->
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-danger fw-bold d-flex align-items-center gap-2"
+                            (click)="cerrarSesion()">
+                            <i class="bi bi-box-arrow-right"></i> Salir
+                        </a>
                     </li>
                 </ul>
                 <!---->
@@ -33,55 +45,75 @@
 <div class="row" style="margin-top: 60px;">
     <div *ngIf="!team" class="col-3">
         <div class="list-group p-3 shadow-sm rounded bg-light" id="list-tab" role="tablist" style="height: 100vh">
-            <div class="perfil-container mb-4"><!-- Apregado por Emilio -->
-                <div class="perfil-boton">
+
+            <!-- Perfil -->
+            <div class="perfil-container mb-4">
+                <div class="perfil-boton position-relative text-center">
                     <label for="fotoInput" class="perfil-boton">
                         <img id="ImagenPerfilM2" class="perfil-imagen" [src]="fotoUsuario || 'img/user.png'"
                             title="Editar foto" />
+                        <div class="overlay-icon">
+                            <i class="bi bi-pencil-fill" (click)="mostrarPerfil = true" title="Editar perfil"></i>
+                        </div>
                     </label>
-                    <div class="overlay-icon">
-                        <i class="bi bi-pencil-fill" (click)="mostrarPerfil = true" title="Editar perfil"></i>
-                    </div>
                     <input id="fotoInput" type="file" accept="image/*" (change)="subirImagen($event)" hidden />
                 </div>
             </div>
 
+            <!-- Bienvenida -->
             <div class="mb-3">
-                <h5 class="text-center fw-bold mb-2 text-primary">Bienvenido: {{nombreUsuario}} {{apellidosUsuario}}
+                <h5 class="text-center fw-bold mb-2 text-primary">
+                    Bienvenido: {{nombreUsuario}} {{apellidosUsuario}}
                 </h5>
             </div>
+
+            <!-- Datos del usuario -->
             <div class="mb-4">
                 <p class="text-start mb-1">Puesto: {{puestoUsuario}}</p>
                 <p class="text-start mb-1">Departamento: {{departamentoUsuario}}</p>
                 <p class="text-start mb-1">Oficina: PLANDI</p>
-                <P class="text-start mb-1">Fecha ingreso: {{fechaIngresoUsuario}}</P>
+                <p class="text-start mb-1">Fecha ingreso: {{fechaIngresoUsuario}}</p>
             </div>
+
+            <!-- Métricas -->
             <div class="text-center mb-3">
                 <div class="card">
                     <div class="card-header badge bg-primary">Tiempo en la empresa:</div>
                     <div class="card-body">{{rangoTrabajo.years}} años, {{rangoTrabajo.months}} meses</div>
                 </div>
             </div>
+
             <div class="text-center mb-3">
                 <div class="card">
-                    <div class="card-header badge bg-success">Vacaciones totales:</div>
-                    <div class="card-body">{{vacacionesTotalesUsuario}} dias</div>
+                    <div class="card-header badge bg-success">Vacaciones correspondientes:</div>
+                    <div class="card-body">{{vacacionesTotalesUsuario}} días</div>
                 </div>
             </div>
+
             <div class="text-center mb-3">
                 <div class="card">
                     <div class="card-header badge bg-secondary">Vacaciones disfrutadas:</div>
-                    <div class="card-body">{{vacacionesDisfrutadasUsuario}} dias</div>
+                    <div class="card-body">{{vacacionesDisfrutadasUsuario}} días</div>
                 </div>
             </div>
+
             <div class="text-center mb-3">
                 <div class="card">
                     <div class="card-header badge bg-warning text-dark">Vacaciones disponibles:</div>
-                    <div class="card-body">{{vacacionesDisponiblesUsuario}} dias</div>
+                    <div class="card-body">{{vacacionesDisponiblesUsuario}} días</div>
                 </div>
             </div>
+
+            <div class="text-center mb-3">
+                <div class="card">
+                    <div class="card-header badge bg-danger text-dark">Vacaciones no disfrutadas:</div>
+                    <div class="card-body">0 días</div>
+                </div>
+            </div>
+
         </div>
     </div>
+
 
     <div class="col-9">
         <!--MODIFICADO POR ÁNGEL-->

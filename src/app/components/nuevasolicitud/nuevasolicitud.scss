@@ -1,3 +1,142 @@
 .cursor-pointer {
     cursor: pointer;
 }
+
+/* Fondo general */
+body {
+    background-color: #041423;
+    color: #F0F4F8;
+}
+
+/* Inputs y selects */
+.form-control,
+.form-select {
+    background-color: #213449;
+    border: 1px solid #444351;
+    color: #F0F4F8;
+    border-radius: 8px;
+    transition: border-color 0.3s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #07a59b;
+    box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
+}
+
+/* Etiquetas */
+.form-label {
+    font-weight: bold;
+    color: #a9cb54;
+}
+
+/* Tarjetas */
+.card {
+    background-color: #213449;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
+}
+
+.card-header {
+    background-color: #07a59b;
+    color: #041423;
+    font-weight: bold;
+}
+
+/* Badge de días seleccionados */
+.badge {
+    background-color: #F0F4F8;
+    color: #213449;
+    border: 1px solid #237354;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+/* Botón subir firma */
+.btn.btn-primary {
+    background-color: #07a59b;
+    border: none;
+    color: #041423;
+}
+
+.btn.btn-primary:hover {
+    background-color: #237354;
+    color: #F0F4F8;
+}
+
+/* Botón enviar */
+.btn.btn-success {
+    background-color: #a9cb54;
+    border: none;
+    color: #041423;
+    font-weight: bold;
+}
+
+.btn.btn-success:hover {
+    background-color: #07a59b;
+    color: #F0F4F8;
+}
+
+/* Vista previa firma */
+img.img-fluid {
+    border: 2px solid #07a59b;
+    background-color: #213449;
+}
+
+/* Validaciones */
+.is-valid {
+    border-color: #a9cb54 !important;
+}
+
+.is-invalid {
+    border-color: #e76f51 !important;
+}
+
+.text-success {
+    color: #a9cb54 !important;
+}
+
+.text-danger {
+    color: #e76f51 !important;
+}
+
+input[type="date"] {
+    background-color: #213449;
+    color: #F0F4F8;
+    border: 1px solid #444351;
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Hover y focus */
+input[type="date"]:hover {
+    border-color: #07a59b;
+}
+
+input[type="date"]:focus {
+    border-color: #07a59b;
+    box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
+    outline: none;
+}
+
+/* Placeholder y texto interno (si aplica) */
+input[type="date"]::placeholder {
+    color: #84848c;
+}
+
+/* Icono del calendario (solo en navegadores compatibles) */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(60%) sepia(80%) saturate(300%) hue-rotate(120deg);
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+.input-wrapper {
+    background-color: #213449;
+    padding: 0.8rem;
+    border-radius: 10px;
+    box-shadow: 0 0 6px rgba(7, 165, 155, 0.3);
+}

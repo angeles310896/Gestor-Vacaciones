@@ -23,6 +23,8 @@ export class Perfil implements OnInit {
   correo = "";
   password = "";
   mostrarPassword = false;
+  efectoGenerar = false;
+  efectoCopiar = false;
 
   ngOnInit(): void {
     this.idUsuario = this.arrayPerfil[0].id_usuario
@@ -43,6 +45,31 @@ export class Perfil implements OnInit {
   verPassword() {
     this.mostrarPassword = !this.mostrarPassword;
   }
+
+  generarPassword() {
+  const longitud = 12;
+  //const userHash = btoa(this.idUsuario.toString()).slice(0, 4);
+  const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{}|;:,.<>?';
+  let nuevaPassword = '';
+
+  for (let i = 0; i < longitud; i++) {
+    const randomIndex = Math.floor(Math.random() * caracteres.length);
+    nuevaPassword += caracteres[randomIndex];
+  }
+  //nuevaPassword = userHash + '-' + nuevaPassword;
+  this.password = nuevaPassword;
+
+  this.efectoGenerar = true;
+  setTimeout(() => this.efectoGenerar = false, 300);
+}
+
+copiarPassword() {
+  navigator.clipboard.writeText(this.password).then(() => {
+    console.log('Contraseña copiada');
+    this.efectoCopiar = true;
+    setTimeout(() => this.efectoCopiar = false, 300);
+  });
+}
 
   esCorreoValido(correo: string): boolean {
   const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

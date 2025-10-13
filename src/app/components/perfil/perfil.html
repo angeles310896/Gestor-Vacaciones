@@ -16,17 +16,29 @@
         <input id="correo" type="email" class="form-control mb-2" [(ngModel)]="correo"
             [ngClass]="{'is-invalid': !esCorreoValido(correo), 'is-valid': esCorreoValido(correo)}">
 
-        <label for="correo">Contraseña</label>
-        <div class="position-relative mb-2">
-            <input [type]="mostrarPassword ? 'text' : 'password'" class="form-control pr-5" [(ngModel)]="password"
-                id="contraseña"
-                [ngClass]="{'is-invalid': password.trim() === '', 'is-valid': password.trim() !== ''}" />
-            <i class="bi" [ngClass]="mostrarPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'" (click)="verPassword()"
-                style="position: absolute; top: 50%; right: 20px; transform: translateY(-50%); cursor: pointer;"></i>
+        <label for="contraseña">Contraseña</label>
+        <div class="input-group">
+            <div class="position-relative flex-grow-1">
+                <input [type]="mostrarPassword ? 'text' : 'password'" class="form-control" [(ngModel)]="password"
+                    id="contraseña" name="new-password" autocomplete="new-password"
+                    [ngClass]="{'is-invalid': password.trim() === '', 'is-valid': password.trim() !== ''}" />
+                <i class="bi icono-visibility" [ngClass]="mostrarPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'"
+                    (click)="verPassword()" title="Mostrar/Ocultar contraseña"></i>
+            </div>
+
+            <button type="button" class="btn-icono" [ngClass]="{'btn-icono-clicked': efectoGenerar}"
+                (click)="generarPassword()" title="Generar contraseña segura">
+                <i class="bi bi-arrow-repeat"></i>
+            </button>
+
+            <button type="button" class="btn-icono" [ngClass]="{'btn-icono-clicked': efectoCopiar}"
+                (click)="copiarPassword()" title="Copiar contraseña">
+                <i class="bi" [ngClass]="efectoCopiar ? 'bi-clipboard2-check' : 'bi-clipboard'"></i>
+            </button>
         </div>
 
-        <div class="mb-3 text-end">
-            <button class="btn btn-success me-2" (click)=" editarPerfil()">Guardar</button>
+        <div class="mt-4 text-end">
+            <button class="btn btn-success me-2" (click)="editarPerfil()">Guardar</button>
             <button class="btn btn-secondary" (click)="cerrarModal()">Cancelar</button>
         </div>
     </div>
