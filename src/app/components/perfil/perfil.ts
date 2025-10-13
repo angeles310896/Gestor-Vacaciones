@@ -63,26 +63,45 @@ export class Perfil implements OnInit {
         icon: "warning",
         draggable: true
       });
-    }else{
-      var update: any = await this.server.guardarPerfil(this.nombre, this.apellidos, this.correo, this.password, this.idUsuario);
-      if (update && update[0]?.RESPONSE === '1') {
-        Swal.fire({
-          title: 'Perfil actualizado correctamente',
-          icon: 'success',
-          timer: 1500,
-        });
-        this.perfilActualizado.emit({
-          idusuario: this.idUsuario,
-          nombre: this.nombre,
-          apellidos: this.apellidos,
-          correo: this.correo,
-          password: this.password
-        });
-      this.cerrarModal();
-      }
+    }else {
+      Swal.fire({
+        title: '¿Deseas guardar los cambios en tu perfil?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, guardar',
+        cancelButtonText: 'Cancelar',
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          const update: any = await this.server.guardarPerfil(
+            this.nombre,
+            this.apellidos,
+            this.correo,
+            this.password,
+            this.idUsuario
+          );
+          if (update && update[0]?.RESPONSE === '1') {
+            Swal.fire({
+              title: 'Perfil actualizado correctamente',
+              icon: 'success',
+              timer: 1500,
+            });
+            this.perfilActualizado.emit({
+              idusuario: this.idUsuario,
+              nombre: this.nombre,
+              apellidos: this.apellidos,
+              correo: this.correo,
+              password: this.password
+            });
+            this.cerrarModal();
+          } else {
+            Swal.fire({
+              title: 'Error al actualizar el perfil',
+              icon: 'error',
+              text: 'Intenta nuevamente más tarde.',
+            });
+          }
+        }
+      });
     }
   }
-
-  
-  
 }
