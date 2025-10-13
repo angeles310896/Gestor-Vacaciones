@@ -94,7 +94,8 @@
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent"
             style="height: 100vh; overflow-y: auto;" *ngIf="mostrarSolicitud">
             <h2>Nueva solicitud</h2>
-            <app-nuevasolicitud [idUsuario]="id_usuario"></app-nuevasolicitud>
+            <app-nuevasolicitud [idUsuario]="id_usuario"
+                (vacacionesActualizadas)="actualizarVacaciones($event)"></app-nuevasolicitud>
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent"
             style="height: 100vh; overflow-y: auto;" *ngIf="mostrarHistorial">
@@ -102,7 +103,8 @@
             <app-historial></app-historial>
         </div>
         <div class="perfil-modal" *ngIf="mostrarPerfil">
-            <app-perfil (cerrar)="mostrarPerfil = false" [arrayPerfil]="arrayPerfil"></app-perfil>
+            <app-perfil (cerrar)="mostrarPerfil = false" [arrayPerfil]="arrayPerfil"
+                (perfilActualizado)="cargarDatosUsuario($event)"></app-perfil>
         </div>
     </div>
     <div><app-equipo *ngIf="team && permiso()"></app-equipo></div>

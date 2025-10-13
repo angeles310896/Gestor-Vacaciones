@@ -3,13 +3,13 @@
         <h5 class="mb-3">Mi perfil</h5>
 
         <label for="nombre">Nombre</label>
-        <input id="nombre" type="text" class="form-control mb-2 text-uppercase" [(ngModel)]="nombre"
-            (keypress)="soloLetras($event)"
+        <input id="nombre" type="text" class="form-control mb-2" [(ngModel)]="nombre" (keypress)="soloLetras($event)"
+            (ngModelChange)="nombre = nombre.toUpperCase()"
             [ngClass]="{'is-invalid': nombre.trim() === '', 'is-valid': nombre.trim() !== ''}">
 
         <label for="apellidos">Apellidos</label>
-        <input id="apellidos" type="text" class="form-control mb-2 text-uppercase" [(ngModel)]="apellidos"
-            (keypress)="soloLetras($event)"
+        <input id="apellidos" type="text" class="form-control mb-2" [(ngModel)]="apellidos"
+            (keypress)="soloLetras($event)" (ngModelChange)="apellidos = apellidos.toUpperCase()"
             [ngClass]="{'is-invalid': apellidos.trim() === '', 'is-valid': apellidos.trim() !== ''}">
 
         <label for="correo">Correo</label>

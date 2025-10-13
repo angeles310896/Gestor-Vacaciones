@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from "@angular/forms";
 import { EAlogin } from '../../services/ealogin';
 import { CommonModule } from '@angular/common';
@@ -34,7 +34,10 @@ export class Nuevasolicitud implements OnInit{
 
   firmaUsuario: string | ArrayBuffer | null = null;
 
+  @Output() vacacionesActualizadas = new EventEmitter<number>();
+
   ngOnInit(): void {
+    console.log(this.idUsuario)
     this.hoy = new Date().toISOString().split('T')[0];
   }
 
@@ -43,33 +46,33 @@ export class Nuevasolicitud implements OnInit{
       Swal.fire({
         icon: "error",
         title: "Oops...",
-        text: "Por favor selecciona al menos un dia de vacaciones",
+        text: "Por favor selecciona al menos un día de vacaciones",
       });
-    }else if (this.idTipoSolicitud.length == 0) {
+    } else if (this.idTipoSolicitud.length == 0) {
       Swal.fire({
         icon: "error",
         title: "Oops...",
         text: "Por favor selecciona un tipo de solicitud",
       });
-    }else if (this.firmaUsuario == null) {
+    } else if (this.firmaUsuario == null) {
       Swal.fire({
         icon: "error",
         title: "Oops...",
         text: "Por favor carga tu firma",
       });
-    }else{
+    } else {
       // Calcular los días solicitados
       this.contDiasSolicitados = this.arrayDiasSelec.length;
-      console.log(this.contDiasSolicitados)
+      console.log(this.contDiasSolicitados);
+      this.diasSolicitados = this.arrayDiasSelec.join();
+      console.log(this.diasSolicitados);
+
       if (this.idTipoSolicitud[0] == 2 && this.contDiasSolicitados > 3) {
-        alert("No puede solicitar mas de 3 dias de permiso");
+        alert("No puede solicitar más de 3 días de permiso");
         this.contDiasSolicitados = 0;
         console.log(this.contDiasSolicitados);
         return;
-      }
-      else{
-        this.diasSolicitados = this.arrayDiasSelec.join();
-        console.log( this.diasSolicitados)
+      }else if (this.idTipoSolicitud[0] == 1) {
         Swal.fire({
           title: "¿Confirmar solicitud?",
           text: "Estás solicitando: " + this.contDiasSolicitados + " días",
@@ -82,10 +85,25 @@ export class Nuevasolicitud implements OnInit{
         }).then(async (result) => {
           if (result.isConfirmed) {
             // Aquí puedes colocar la lógica que sigue tras confirmar
-            var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0]);
+            var envio: any = await this.server.nuevaSolicitud(
+              this.motivo,
+              this.diasSolicitados,
+              this.contDiasSolicitados,
+              this.idUsuario,
+              this.idTipoSolicitud[0]
+            );
+
+            this.vacacionesActualizadas.emit(this.contDiasSolicitados);
+
+            //console.log(this.idUsuario);
+            //console.log(envio);
+            //console.log(this.server);
+
+            this.diaSelecionadoInput = "";
             this.arrayDiasSelec = [];
             this.motivo = "";
             this.idTipoSolicitud = [];
+
             Swal.fire({
               title: "Solicitud registrada",
               text: "Tu solicitud de " + this.contDiasSolicitados + " días ha sido enviada.",
@@ -94,7 +112,8 @@ export class Nuevasolicitud implements OnInit{
           }
         });
       }
-    } 
+
+    }
   }
 
   agregaDia(){
@@ -142,3 +161,4 @@ export class Nuevasolicitud implements OnInit{
     }
   }
 }
+

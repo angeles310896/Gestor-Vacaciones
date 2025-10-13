@@ -53,18 +53,7 @@ export class Menu implements OnInit {
   //
   ngOnInit(): void {
     this.arrayPerfil = this.arrayUsuario;
-    console.log('Recibido: ', this.arrayUsuario);
-
-    this.id_usuario = this.arrayUsuario[0]?.id_usuario;
-    this.nombreUsuario = this.arrayUsuario[0]?.nombre;
-    this.apellidosUsuario = this.arrayUsuario[0]?.apellidos;
-    this.puestoUsuario = this.arrayUsuario[0]?.puesto;
-    this.departamentoUsuario = this.arrayUsuario[0]?.area;
-    this.fechaIngresoUsuario = moment(this.arrayUsuario[0]?.fecha_ingreso).format('LL');
-    this.vacacionesTotalesUsuario = 0;
-    this.vacacionesDisfrutadasUsuario = Number(this.arrayUsuario[0]?.dias_usados || 0);
-    this.vacacionesDisponiblesUsuario = Number(this.arrayUsuario[0]?.dias_disponibles || 0);
-    this.fotoUsuario = this.arrayUsuario[0]?.foto;
+    this.cargarDatosUsuario();
 
     var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso);
     this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
@@ -75,6 +64,37 @@ export class Menu implements OnInit {
      this.id_tipoUsuario = Number(this.arrayUsuario[0]?.fk_id_tipo_usuario || 0);
      //
   }
+
+  cargarDatosUsuario(usuarioActualizado?: any) {
+    if (usuarioActualizado) {
+      // 🔹 Sobrescribe los valores en memoria con los nuevos
+      this.arrayUsuario[0].nombre = usuarioActualizado.nombre;
+      this.arrayUsuario[0].apellidos = usuarioActualizado.apellidos;
+      this.arrayUsuario[0].correo = usuarioActualizado.correo;
+    }
+
+    // 🔹 Actualiza las variables que se muestran en el HTML
+    this.id_usuario = this.arrayUsuario[0]?.id_usuario;
+    this.nombreUsuario = this.arrayUsuario[0]?.nombre;
+    this.apellidosUsuario = this.arrayUsuario[0]?.apellidos;
+    this.puestoUsuario = this.arrayUsuario[0]?.puesto;
+    this.departamentoUsuario = this.arrayUsuario[0]?.area;
+    this.fechaIngresoUsuario = moment(this.arrayUsuario[0]?.fecha_ingreso).format('LL');
+    this.vacacionesTotalesUsuario = 0;
+    this.vacacionesDisfrutadasUsuario = Number(this.arrayUsuario[0]?.dias_usados || 0);
+    this.vacacionesDisponiblesUsuario = Number(this.arrayUsuario[0]?.dias_disponibles || 0);
+    this.fotoUsuario = this.arrayUsuario[0]?.foto;
+  }
+
+  actualizarVacaciones(diasUsados: number) {
+    // Sumar los días nuevos a los ya usados
+    this.vacacionesDisfrutadasUsuario += diasUsados;
+
+    // Recalcular días disponibles
+    this.vacacionesDisponiblesUsuario -= diasUsados;
+  }
+
+
 
   //MODIFICADOR POR ÁNGEL
   verNuevaSolicitud() {

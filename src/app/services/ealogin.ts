@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import Swal from 'sweetalert2';
@@ -23,6 +23,7 @@ export class EAlogin {
         .append("pass",pass)
       return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?login",{params:params}))
     }
+    
     //AGREGADO POR ÁNGEL
     getFestivos(year: number) {
       return this.server.get(this.url + `EAconsultas.php?getFestivos&year=${year}`);
@@ -72,11 +73,10 @@ export class EAlogin {
       .append('motivo', motivo)
       .append('dias_solicitados', diasSolicitados)
       .append('contador_dias', contadorDias)
-      //.append('estatus', "Pendiente")
-      //.append('proceso', "Solicitud Enviada")
       .append('fk_id_usuario', id_usuario.toString())
       .append('fk_id_tipo_solicitud', id_tipo_soli.toString());
       return await lastValueFrom(this.server.post(this.url + "EAconsultas.php?nuevaSolicitud", params));
+
     }
 
     async guardarImagen(base64: string, id_usuario: number) {
@@ -88,12 +88,11 @@ export class EAlogin {
 
     async guardarPerfil(nombre: string, apellidos: string, correo: string, pass: string, id_usuario: number) {
       let params = new HttpParams()
-      params = params
       .append("nombre", nombre)
       .append("apellidos", apellidos)
       .append("correo",  correo)
       .append("contrasena", pass)
-      .append('id_usuario', id_usuario.toString());
-      return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?editarPerfil",{params:params}))
+      .append('id_usuario', id_usuario);
+      return await lastValueFrom(this.server.post(this.url+"EAconsultas.php?editarPerfil", params))
     }
 }

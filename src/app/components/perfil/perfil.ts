@@ -17,6 +17,7 @@ export class Perfil implements OnInit {
   constructor(private server: EAlogin) {}
 
   @Input() arrayPerfil: any[] = [];
+  idUsuario = 0;
   nombre = "";
   apellidos = "";
   correo = "";
@@ -24,11 +25,15 @@ export class Perfil implements OnInit {
   mostrarPassword = false;
 
   ngOnInit(): void {
+    this.idUsuario = this.arrayPerfil[0].id_usuario
     this.nombre = this.arrayPerfil[0].nombre
     this.apellidos = this.arrayPerfil[0].apellidos
     this.correo = this.arrayPerfil[0].correo
     this.password = this.arrayPerfil[0].contrasena
+    console.log(this.arrayPerfil)
   }
+
+  @Output() perfilActualizado = new EventEmitter<any>();
 
   @Output() cerrar = new EventEmitter<void>();
   cerrarModal() {
@@ -42,23 +47,42 @@ export class Perfil implements OnInit {
   esCorreoValido(correo: string): boolean {
   const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return regex.test(correo.trim());
-}
-
-soloLetras(event: KeyboardEvent) {
-  const regex = /^[a-zA-ZÁÉÍÓÚÑñ\s]$/;
-  if (!regex.test(event.key)) {
-    event.preventDefault();
   }
-}
 
-  editarPerfil(){
+  soloLetras(event: KeyboardEvent) {
+    const regex = /^[a-zA-ZÁÉÍÓÚÑñ\s]$/;
+    if (!regex.test(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  async editarPerfil(){
     if (this.nombre.trim() ==="" || this.apellidos.trim() === "" || this.correo.trim() === "" || this.password.trim() === "") {
       Swal.fire({
         title: "Todos los campos son obligatorios",
         icon: "warning",
         draggable: true
       });
+    }else{
+      var update: any = await this.server.guardarPerfil(this.nombre, this.apellidos, this.correo, this.password, this.idUsuario);
+      if (update && update[0]?.RESPONSE === '1') {
+        Swal.fire({
+          title: 'Perfil actualizado correctamente',
+          icon: 'success',
+          timer: 1500,
+        });
+        this.perfilActualizado.emit({
+          idusuario: this.idUsuario,
+          nombre: this.nombre,
+          apellidos: this.apellidos,
+          correo: this.correo,
+          password: this.password
+        });
+      this.cerrarModal();
+      }
     }
-
   }
+
+  
+  
 }
