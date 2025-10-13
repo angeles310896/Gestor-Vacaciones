@@ -1,7 +1,31 @@
-form {
-  max-width: 100%;
+html, body {
+  height: 100%;
   margin: 0;
+  padding: 0;
 }
 .text-uppercase {
   text-transform: uppercase;
+}
+.spopup {
+  border-radius: 35px;
+}
+
+.sbutton {
+  background-color: red !important;
+  border-radius: 10px !important;
+  height: 70px !important;
+  width: 190px !important;
+  font-size: 1.5rem !important;
+}
+
+
+.volver {
+  background-color: red;
+  color: white;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;             
+}
+.volver:hover {
+  background-color: darkred;  
 }

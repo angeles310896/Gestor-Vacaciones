@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { amservicio } from '../../services/amservicio';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-equipo',
@@ -10,7 +11,7 @@ import { amservicio } from '../../services/amservicio';
   templateUrl: './equipo.html',
   styleUrl: './equipo.scss'
 })
-export class Equipo implements OnInit {
+export class Equipo implements OnInit {  
   Formulario = false;
   tipos: any[] = [];
   areas: any[] = [];
@@ -27,27 +28,22 @@ export class Equipo implements OnInit {
   usuarioActual: any = null;
   jerarquia: any[] = [];
   areasAgrupadas: any[] = [];
-usuarioSeleccionado: any = null;
-historialUsuario: any[] = [];
+  usuarioSeleccionado: any = null;
+  historialUsuario: any[] = [];
+  
   constructor(private server: amservicio) {}
-
+  
   async ngOnInit() {
     this.usuarioActual = this.server.getUsuarioActual();
     this.tipos = await this.server.getTipoUsuario() as any[] || [];
-    this.areas = await this.server.getAreas() as any[] || [];
-
-    if (this.usuarioActual) {
-      try {
-        const jerarquia = await this.server.getJerarquia(
-          Number(this.usuarioActual.id_usuario),
-          this.usuarioActual.fk_id_tipo_usuario
-        ) as any[] || [];
-        this.jerarquia = jerarquia;
-        this.areasAgrupadas = this.agruparPorArea(jerarquia);
-      } catch (err) {
-        console.error('Error al cargar jerarquía', err);
-        this.areasAgrupadas = [];
-      }
+    this.areas = await this.server.getAreas() as any[] || [];  
+    if (this.usuarioActual) {  
+      const jerarquia = await this.server.getJerarquia(  
+        Number(this.usuarioActual.id_usuario),  
+        this.usuarioActual.fk_id_tipo_usuario
+      ) as any[] || [];
+      this.jerarquia = jerarquia;
+      this.areasAgrupadas = this.agruparPorArea(jerarquia);
     } else {
       this.areasAgrupadas = [];
     }
@@ -98,29 +94,38 @@ historialUsuario: any[] = [];
       this.usuario.fk_id_puesto = this.mapAreaToPuesto(Number(this.usuario.fk_id_area));
     }
   }
-
-  copiarContrasena() {
+ 
+  copiarContrasena() {  
     navigator.clipboard.writeText(this.usuario.contrasena).then(() => {
-      alert("Contraseña copiada al portapapeles");
-    }).catch(() => {
-      alert("No se pudo copiar la contraseña");
-    });
+      Swal.fire({
+        title: 'Contraseña copiada',
+        icon: 'success',
+        color: '#fff',
+          confirmButtonColor: '#A1C63A',
+          background: '#041620',
+        showClass: {
+          popup: `animate__animated animate__bounceIn`        
+        },    
+        hideClass: {          
+          popup: `animate__animated animate__bounceOut`          
+        }          
+      });    
+    });    
   }
-
-  generarContrasena() {
-    const n = (this.usuario.nombre || '').trim().toUpperCase();
-    const a = (this.usuario.apellidos || '').trim().toUpperCase();
-    const letraNombre = n.charAt(0) || 'X';
-    const letraApellido = a.charAt(0) || 'X';
-    const iniciales = `${letraNombre}${letraApellido}`;
-    const randomNum = Math.floor(100 + Math.random() * 900);
-    this.usuario.contrasena = `PLAD@${iniciales}${randomNum}`;
+        
+    
+  generarContrasena() {  
+    const n = (this.usuario.nombre || '').trim().toUpperCase();  
+    const a = (this.usuario.apellidos || '').trim().toUpperCase();  
+    const letraNombre = n.charAt(0) || 'X';  
+    const letraApellido = a.charAt(0) || 'X';  
+    const iniciales = `${letraNombre}${letraApellido}`;    
+    const randomNum = Math.floor(100 + Math.random() * 900);  
+    this.usuario.contrasena = `PLAD@${iniciales}${randomNum}`;  
   }
-
-  async guardar() {
   
-    if (!this.usuario.id_usuario) this.generarContrasena();
-
+  async guardar() {    
+    if (!this.usuario.id_usuario) this.generarContrasena();    
     if (this.usuarioActual && Number(this.usuarioActual.fk_id_tipo_usuario) === 2) {
       this.usuario.fk_id_tipo_usuario = 1;
       this.usuario.fk_id_area = this.usuarioActual.fk_id_area;
@@ -128,66 +133,76 @@ historialUsuario: any[] = [];
     }
 
     if (!this.camposValidos()) {
-      alert("Faltan campos obligatorios. Verifica antes de guardar.");
+      Swal.fire({
+          title: 'Faltan datos por llenar',          
+          icon: 'warning',
+          color: '#fff',
+          confirmButtonColor: '#A1C63A',
+          background: '#041620',
+          showConfirmButton: true,
+          showClass: {
+            popup: `animate__animated animate__shakeX`
+          },
+          hideClass: {
+            popup: `animate__animated animate__bounceOut`
+          },
+        });
       return;
     }
-
-    if (this.usuario.fk_id_tipo_usuario == 2) {
-      this.usuario.fk_id_puesto = 4;
-    } else if (this.usuario.fk_id_tipo_usuario == 3) {
+    if (this.usuario.fk_id_tipo_usuario == 2) {    
+      this.usuario.fk_id_puesto = 4;    
+    } else if (this.usuario.fk_id_tipo_usuario == 3) {    
       this.usuario.fk_id_area = 5;
       this.usuario.fk_id_puesto = 5;
     }
-
-    try {
-      let res: any;
-      if (this.usuario.id_usuario) {
-        
-        res = await this.server.updateUsuario(this.usuario);
-        alert("Usuario actualizado correctamente");
-      } else {
-        
-        res = await this.server.addUsuario(this.usuario);
-        alert("Usuario guardado con contraseña: " + this.usuario.contrasena);
-      }
-
-      this.Formulario = false;
-
-      if (this.usuarioActual) {
-        const jerarquia = await this.server.getJerarquia(
-          Number(this.usuarioActual.id_usuario),
-          this.usuarioActual.fk_id_tipo_usuario
-        ) as any[] || [];
-        this.jerarquia = jerarquia;
-        this.areasAgrupadas = this.agruparPorArea(jerarquia);
-      }
-    } catch (err) {
-      console.error("Error al guardar usuario:", err);
-      alert("Error al conectar con el servidor.");
-    }
-  }
-
-  async verHistorial(id_usuario: number, usuario?: any) {
-  this.usuarioSeleccionado = usuario || null;
-  try {
+          
+    let res: any;    
+    if (this.usuario.id_usuario) {                      
+      res = await this.server.updateUsuario(this.usuario);          
+      Swal.fire({
+        title: 'Se edito el usuario correctamente',      
+        icon: 'success',      
+        showConfirmButton: true,    
+        color: '#fff',
+          confirmButtonColor: '#A1C63A',
+          background: '#041620',  
+        showClass: {                
+          popup: `animate__animated animate__bounceIn`      
+        },          
+        hideClass: {        
+          popup: `animate__animated animate__bounceOut`        
+        },        
+      });     
+    } else {            
+      res = await this.server.addUsuario(this.usuario);    
+    }    
+    this.Formulario = false;    
+    if (this.usuarioActual) {        
+      const jerarquia = await this.server.getJerarquia(          
+        Number(this.usuarioActual.id_usuario),            
+        this.usuarioActual.fk_id_tipo_usuario                
+      ) as any[] || [];      
+      this.jerarquia = jerarquia;      
+      this.areasAgrupadas = this.agruparPorArea(jerarquia);      
+    }    
+  }  
+  async verHistorial(id_usuario: number) {  
+    this.Formulario = false;   
+    const usuario = this.jerarquia.find(u => u.id_usuario == id_usuario);  
+    this.usuarioSeleccionado = usuario;  
     this.historialUsuario = await this.server.obtenerHistorial(id_usuario) as any[];
-  } catch (err) {
-    console.error("Error al obtener historial:", err);
-    alert("No se pudo cargar el historial.");
-    this.historialUsuario = [];
+  }  
+  
+  editarUsuario(usuario: any) {  
+    this.usuario = { ...usuario };  
+    this.Formulario = true;  
   }
-}
-
-  editarUsuario(usuario: any) {
-    this.usuario = { ...usuario };
-    this.Formulario = true;
-  }
-
-  getNombrePuesto(): string {
+  
+  getNombrePuesto(): string {  
     switch (Number(this.usuario.fk_id_puesto)) {
       case 1: return 'Programador';
-      case 2: return 'Diseñador';
-      case 3: return 'Técnico';
+      case 2: return 'Diseñador';  
+      case 3: return 'Técnico';    
       case 4: return 'Gerente';
       case 5: return 'Director';
       default: return '';
@@ -204,23 +219,24 @@ historialUsuario: any[] = [];
     }
   }
 
-  agruparPorArea(lista: any[]) {
-    const agrupado: any[] = [];
-    const porArea = new Map<number, any>();
-    for (const u of lista) {
-      const id = Number(u.fk_id_area || 0);
+  
+  agruparPorArea(lista: any[]) {  
+    const agrupado: any[] = [];  
+    const porArea = new Map<number, any>();  
+    for (const u of lista) {  
+      const id = Number(u.fk_id_area || 0);    
       if (id === 5) continue;
-      if (!porArea.has(id)) {
-        porArea.set(id, {
+      if (!porArea.has(id)) {    
+        porArea.set(id, {  
           nombre: u.area || 'Sin área',
-          id_area: id,
-          abierto: false,
-          gerente: null,
+          id_area: id,    
+          abierto: false,  
+          gerente: null,  
           empleados: []
         });
-      }
-      const grupo = porArea.get(id);
-      if (Number(u.fk_id_tipo_usuario) === 2) {
+      }      
+      const grupo = porArea.get(id);      
+      if (Number(u.fk_id_tipo_usuario) === 2) {      
         grupo.gerente = u;
       } else if (Number(u.fk_id_tipo_usuario) === 1) {
         grupo.empleados.push(u);
