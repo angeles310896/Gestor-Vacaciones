@@ -82,6 +82,23 @@ export class amservicio {
       formData.append('fecha', data.fecha);
       return this.server.post(this.url + 'AMconsultas.php', formData);
     }
+
+    async getSolicitudesPendientes(id_usuario: number, tipo_usuario: number) {
+  return await lastValueFrom(
+    this.server.get(`${this.url}AMconsultas.php?getSolicitudesPendientes&id_usuario=${id_usuario}&tipo_usuario=${tipo_usuario}`)
+  );
+}
+
+async actualizarSolicitud(id_solicitud: number, accion: 'aprobar' | 'rechazar', rol: 'gerente' | 'director') {
+  const formData = new FormData();
+  formData.append('actualizarSolicitud', '1');
+  formData.append('id_solicitud', id_solicitud.toString());
+  formData.append('accion', accion);
+  formData.append('rol', rol);
+  return await lastValueFrom(this.server.post(this.url + 'AMconsultas.php', formData));
+}
+
+
     //    
     async obtenerHistorial(id_usuario: any) {    
   let params = new HttpParams();    

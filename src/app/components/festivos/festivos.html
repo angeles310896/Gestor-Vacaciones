@@ -1,29 +1,58 @@
 <div class="row">
   <div class="col-md-4 mb-3" *ngFor="let dia of diasFestivos">
-    <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center" [ngClass]="{ 'bg-success text-white': dia.fijo === '2' }">
-        <span>{{ dia.nombre }}</span>           
-        <button *ngIf="dia.fijo === '2' && puedeEliminar()" class="btn btn-danger" (click)="eliminarFestivo(dia)">  
-          <i class="bi bi-trash3"></i>  
-        </button>
-      </div>  
-      <div class="card-body">        
-        {{ dia.fecha | date:'fullDate' }}        
-      </div>      
-    </div>  
+    <div class="card festivo-card">
+      <div
+        class="card-header d-flex justify-content-between align-items-center"
+        [ngClass]="{
+          'card-header-fijo': dia.fijo === '2',
+          'card-header-nofijo': dia.fijo !== '2'
+        }"
+      >
+        <span>{{ dia.nombre }}</span>
+        <i
+          class="bi bi-trash3 btn btn-eliminar"
+          *ngIf="dia.fijo === '2' && puedeEliminar()"
+          (click)="eliminarFestivo(dia)"
+        ></i>
+      </div>
+      <div class="card-body">
+        {{ dia.fecha | date: 'fullDate' }}
+      </div>
+    </div>
   </div>
 </div>
-<div class="text-end mb-3">  
-  <button *ngIf="tipoUsuario !== 1" (click)="formulario = true" class="btn btn-primary">Añadir fecha</button>  
-</div>  
-<div class="modal-overlay" *ngIf="formulario">  
-  <div class="modal-box animate__animated animate__bounceIn">    
-    <h5 class="mb-3">Nuevo festivo</h5>        
-    <input class="form-control mb-2" [(ngModel)]="festivo.nombre" placeholder="Nombre">    
-    <input type="date" class="form-control mb-2" [(ngModel)]="festivo.fecha">    
-    <div class="text-end">      
-      <button class="btn btn-success me-2" (click)="agregarFestivo()">Guardar</button>        
-      <button class="btn btn-secondary" (click)="formulario = false">Cancelar</button>      
-    </div>    
-  </div>  
+
+<div class="text-end mb-3">
+  <button
+    *ngIf="tipoUsuario !== 1"
+    (click)="formulario = true"
+    class="btn btn-agregar-festivo"
+  >
+    Añadir fecha
+  </button>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="formulario">
+  <div class="modal-box animate__animated animate__bounceIn">
+    <h5 class="mb-3">Nuevo festivo</h5>
+    <input
+      class="form-control mb-2"
+      [(ngModel)]="festivo.nombre"
+      placeholder="Nombre"
+    />
+    <input
+      type="date"
+      class="form-control mb-2"
+      [(ngModel)]="festivo.fecha"
+    />
+    <div class="text-end">
+      <button class="btn btn-guardar-festivo me-2" (click)="agregarFestivo()">
+        Guardar
+      </button>
+      <button class="btn btn-cancelar" (click)="formulario = false">
+        Cancelar
+      </button>
+    </div>
+  </div>
 </div>
