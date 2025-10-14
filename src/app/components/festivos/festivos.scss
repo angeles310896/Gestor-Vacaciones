@@ -1,3 +1,45 @@
+.festivo-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+.festivo-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+.card-header-fijo {
+  background-color: #618c35;
+  color: white;
+  border-radius: 10px 10px 0 0;
+}
+.card-header-nofijo {
+  background-color: #03a696;
+  color: white;
+  border-radius: 10px 10px 0 0;
+}.btn-eliminar {
+  background-color: #5a1f73;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  padding: 6px 8px;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+.btn-eliminar:hover {
+  background-color: #4b1761;
+  transform: scale(1.1);
+}
+.btn-agregar-festivo {
+  background-color: #03a696;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem 1.2rem;
+  transition: background-color 0.3s ease;
+}
+.btn-agregar-festivo:hover {
+  background-color: #028c81;
+}
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -10,22 +52,43 @@
   justify-content: center;
   align-items: center;
 }
-
 .modal-box {
-  background-color: #fff;
+  background-color: #051d26;
+  color: white;
   width: 100%;
   max-width: 500px;
   padding: 2rem;
   border-radius: 1rem;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
 }
-
+.btn-guardar-festivo {
+  background-color: #9dbf21;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1.2rem;
+  transition: background-color 0.3s ease;
+}
+.btn-guardar-festivo:hover {
+  background-color: #86a41a;
+}
+.btn-cancelar {
+  background-color: #03a696;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1.2rem;
+  transition: background-color 0.3s ease;
+}
+.btn-cancelar:hover {
+  background-color: #028c81;
+}
 .card {
   height: 100%;
   display: flex;
   flex-direction: column;
 }
-
 .card-body {
   flex-grow: 1;
+  color: #333;
 }

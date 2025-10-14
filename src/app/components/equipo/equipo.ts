@@ -30,24 +30,45 @@ export class Equipo implements OnInit {
   areasAgrupadas: any[] = [];
   usuarioSeleccionado: any = null;
   historialUsuario: any[] = [];
-  
+  solicitudesPendientes: any[] = [];
+
+
   constructor(private server: amservicio) {}
   
-  async ngOnInit() {
-    this.usuarioActual = this.server.getUsuarioActual();
-    this.tipos = await this.server.getTipoUsuario() as any[] || [];
-    this.areas = await this.server.getAreas() as any[] || [];  
-    if (this.usuarioActual) {  
-      const jerarquia = await this.server.getJerarquia(  
-        Number(this.usuarioActual.id_usuario),  
+ async ngOnInit() {
+  this.usuarioActual = this.server.getUsuarioActual();
+  this.tipos = await this.server.getTipoUsuario() as any[] || [];
+  this.areas = await this.server.getAreas() as any[] || [];
+
+  if (this.usuarioActual) {
+    const jerarquia = await this.server.getJerarquia(
+      Number(this.usuarioActual.id_usuario),
+      this.usuarioActual.fk_id_tipo_usuario
+    ) as any[] || [];
+
+    this.jerarquia = jerarquia;
+    this.areasAgrupadas = this.agruparPorArea(jerarquia);
+
+    
+    if (this.usuarioActual.fk_id_tipo_usuario == 2 || this.usuarioActual.fk_id_tipo_usuario == 3) {
+      this.solicitudesPendientes = await this.server.getSolicitudesPendientes(
+        this.usuarioActual.id_usuario,
         this.usuarioActual.fk_id_tipo_usuario
-      ) as any[] || [];
-      this.jerarquia = jerarquia;
-      this.areasAgrupadas = this.agruparPorArea(jerarquia);
-    } else {
-      this.areasAgrupadas = [];
+      ) as any[];
     }
+  } else {
+    this.areasAgrupadas = [];
   }
+}
+async responderSolicitud(id_solicitud: number, accion: 'aprobar' | 'rechazar') {
+  const rol = (this.usuarioActual.fk_id_tipo_usuario == 2) ? 'gerente' : 'director';
+  const res: any = await this.server.actualizarSolicitud(id_solicitud, accion, rol);
+  Swal.fire(res[0].MESSAGE, '', 'success');
+  this.solicitudesPendientes = await this.server.getSolicitudesPendientes(
+    this.usuarioActual.id_usuario,
+    this.usuarioActual.fk_id_tipo_usuario
+  ) as any[];
+}
 
   abrirFormulario() {
     this.usuario = {
@@ -100,9 +121,9 @@ export class Equipo implements OnInit {
       Swal.fire({
         title: 'Contraseña copiada',
         icon: 'success',
-        color: '#fff',
-          confirmButtonColor: '#A1C63A',
-          background: '#041620',
+        color: '#fff',          
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',        
         showClass: {
           popup: `animate__animated animate__bounceIn`        
         },    
@@ -122,6 +143,7 @@ export class Equipo implements OnInit {
     const iniciales = `${letraNombre}${letraApellido}`;    
     const randomNum = Math.floor(100 + Math.random() * 900);  
     this.usuario.contrasena = `PLAD@${iniciales}${randomNum}`;  
+    
   }
   
   async guardar() {    
@@ -245,4 +267,5 @@ export class Equipo implements OnInit {
     porArea.forEach(v => agrupado.push(v));
     return agrupado;
   }
+ 
 }
