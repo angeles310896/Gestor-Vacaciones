@@ -110,7 +110,6 @@
                     <div class="card-body">0 días</div>
                 </div>
             </div>
-
         </div>
     </div>
 
@@ -139,5 +138,6 @@
                 (perfilActualizado)="cargarDatosUsuario($event)"></app-perfil>
         </div>
     </div>
-    <div><app-equipo *ngIf="team && permiso()"></app-equipo></div>
+    <div class="tab-content p-3 shadow-sm rounded bg-light" style="height: 100%;"><app-equipo
+            *ngIf="team && permiso()"></app-equipo></div>
 </div>

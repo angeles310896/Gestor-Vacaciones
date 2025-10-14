@@ -1,7 +1,12 @@
 /* Contenedor izquierdo Agregado por Emilio */
 .col-3 .list-group {
-  background-color: #041423;
-  color: #F0F4F8;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
+  overflow-y: auto;
+  height: 100%;
+}
+
+.col-9 .tab-content {
   border-radius: 12px;
   box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
   overflow-y: auto;
