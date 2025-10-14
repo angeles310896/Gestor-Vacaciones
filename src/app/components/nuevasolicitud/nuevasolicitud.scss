@@ -2,12 +2,6 @@
     cursor: pointer;
 }
 
-/* Fondo general */
-body {
-    background-color: #041423;
-    color: #F0F4F8;
-}
-
 /* Inputs y selects */
 .form-control,
 .form-select {
@@ -30,20 +24,20 @@ body {
     color: #a9cb54;
 }
 
-/* Tarjetas */
+/* Tarjeta dias seleccionados */
 .card {
     background-color: #213449;
-    border-radius: 10px;
+    border-radius: 15px;
     box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
 }
 
 .card-header {
     background-color: #07a59b;
-    color: #041423;
+    color: #F0F4F8;
     font-weight: bold;
 }
 
-/* Badge de días seleccionados */
+/* Caja de día seleccionados */
 .badge {
     background-color: #F0F4F8;
     color: #213449;
@@ -59,6 +53,7 @@ body {
     color: #041423;
 }
 
+/* Hover del botón subir firma */
 .btn.btn-primary:hover {
     background-color: #237354;
     color: #F0F4F8;
@@ -72,6 +67,7 @@ body {
     font-weight: bold;
 }
 
+/* Hover del botón enviar */
 .btn.btn-success:hover {
     background-color: #07a59b;
     color: #F0F4F8;
@@ -100,6 +96,7 @@ img.img-fluid {
     color: #e76f51 !important;
 }
 
+/* Estilos para el input de tipo date */
 input[type="date"] {
     background-color: #213449;
     color: #F0F4F8;
@@ -111,7 +108,7 @@ input[type="date"] {
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* Hover y focus */
+/* Hover y focus del input date*/
 input[type="date"]:hover {
     border-color: #07a59b;
 }
@@ -124,7 +121,7 @@ input[type="date"]:focus {
 
 /* Placeholder y texto interno (si aplica) */
 input[type="date"]::placeholder {
-    color: #84848c;
+    color: #84848c
 }
 
 /* Icono del calendario (solo en navegadores compatibles) */
@@ -134,6 +131,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     opacity: 0.8;
 }
 
+/* Estilos para que el contenedor de input date se ajuste al tamaño del contenedor dias seleccionados*/
 .input-wrapper {
     background-color: #213449;
     padding: 0.8rem;

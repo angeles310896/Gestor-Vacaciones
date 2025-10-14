@@ -26,7 +26,7 @@
 /* Ícono de edicion del perfil*/
 .overlay-icon {
   position: absolute;
-  bottom: 5px;
+  bottom: 15px;
   right: 0;
   left: 50%;
   transform: translateX(-50%);
@@ -220,4 +220,18 @@
 .dropdown-menu .dropdown-item {
   cursor: pointer;
   user-select: none;
+}
+
+/* Estilos del modal del perfil Agregado por Emilio */
+.perfil-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }

@@ -52,19 +52,19 @@
                     <label for="fotoInput" class="imagen-boton">
                         <img id="ImagenPerfilM2" class="perfil-imagen" [src]="fotoUsuario || 'img/user.png'"
                             title="Editar foto" />
-                        <div class="overlay-icon">
-                            <i class="bi bi-pencil-fill" (click)="mostrarPerfil = true" title="Editar perfil"></i>
-                        </div>
                     </label>
                     <input id="fotoInput" type="file" accept="image/*" (change)="subirImagen($event)" hidden />
+                    <div class="overlay-icon" (click)="mostrarPerfil = true" title="Editar perfil">
+                        <i class="bi bi-pencil-fill"></i>
+                    </div>
                 </div>
             </div>
 
             <!-- Bienvenida -->
             <div class="mb-3">
-                <h5 class="text-center fw-bold mb-2 text-primary">
-                    Bienvenido: {{nombreUsuario}} {{apellidosUsuario}}
-                </h5>
+                <h3 class="text-center fw-bold mb-2 text-primary">
+                    ¡Hola! {{nombreUsuario}} {{apellidosUsuario}}
+                </h3>
             </div>
 
             <!-- Datos del usuario -->

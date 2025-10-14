@@ -1,6 +1,6 @@
 /* Fondo animado */
 .login-bgimg {
-    background: linear-gradient(135deg, #041423, #213449, #237354);
+    background: linear-gradient(135deg, #058f95, #213449, #237354);
     background-size: 400% 400%;
     animation: fondoAnimado 12s ease infinite;
     color: #F0F4F8;
@@ -33,12 +33,12 @@
 
 /* Icono de usuario */
 .login-icon {
-    width: 64px;
+    width: 86px;
     border-radius: 50%;
     border: 2px solid #07a59b;
 }
 
-/* Títulos */
+/* Título Login */
 .login-title {
     font-weight: bold;
     color: #a9cb54;
@@ -48,15 +48,16 @@
     color: #84848c;
 }
 
-/* Botón personalizado */
-.btn-acento {
+/* Botón de ingresar personalizado */
+.btn-ingreso {
     background-color: #07a59b;
     color: #041423;
     font-weight: bold;
     border: none;
 }
 
-.btn-acento:hover {
+/* Hover del botón de ingresar */
+.btn-ingreso:hover {
     background-color: #237354;
     color: #F0F4F8;
 }
