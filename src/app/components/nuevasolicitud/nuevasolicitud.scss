@@ -4,18 +4,34 @@
 
 /* Inputs y selects */
 .form-control,
-.form-select {
+.form-select,
+input[type="date"] {
     background-color: #213449;
     border: 1px solid #444351;
     color: #F0F4F8;
     border-radius: 8px;
-    transition: border-color 0.3s ease;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
 }
 
 .form-control:focus,
-.form-select:focus {
+.form-select:focus,
+input[type="date"]:focus {
     border-color: #07a59b;
     box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
+    outline: none;
+}
+
+.form-control::placeholder,
+input[type="date"]::placeholder {
+    color: #84848c;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(60%) sepia(80%) saturate(300%) hue-rotate(120deg);
+    cursor: pointer;
+    opacity: 0.8;
 }
 
 /* Etiquetas */
@@ -24,7 +40,7 @@
     color: #a9cb54;
 }
 
-/* Tarjeta dias seleccionados */
+/* Tarjeta días seleccionados */
 .card {
     background-color: #213449;
     border-radius: 15px;
@@ -37,7 +53,11 @@
     font-weight: bold;
 }
 
-/* Caja de día seleccionados */
+.card-body {
+    padding: 1rem;
+}
+
+/* Badges */
 .badge {
     background-color: #F0F4F8;
     color: #213449;
@@ -46,20 +66,18 @@
     font-size: 0.9rem;
 }
 
-/* Botón subir firma */
+/* Botones */
 .btn.btn-primary {
     background-color: #07a59b;
     border: none;
     color: #041423;
 }
 
-/* Hover del botón subir firma */
 .btn.btn-primary:hover {
     background-color: #237354;
     color: #F0F4F8;
 }
 
-/* Botón enviar */
 .btn.btn-success {
     background-color: #a9cb54;
     border: none;
@@ -67,16 +85,17 @@
     font-weight: bold;
 }
 
-/* Hover del botón enviar */
 .btn.btn-success:hover {
     background-color: #07a59b;
     color: #F0F4F8;
 }
 
 /* Vista previa firma */
-img.img-fluid {
-    border: 2px solid #07a59b;
-    background-color: #213449;
+.firma-preview {
+    max-height: 200px;
+    width: auto;
+    display: block;
+    margin-top: 0.5rem;
 }
 
 /* Validaciones */
@@ -94,47 +113,4 @@ img.img-fluid {
 
 .text-danger {
     color: #e76f51 !important;
-}
-
-/* Estilos para el input de tipo date */
-input[type="date"] {
-    background-color: #213449;
-    color: #F0F4F8;
-    border: 1px solid #444351;
-    border-radius: 8px;
-    padding: 0.6rem 1rem;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-/* Hover y focus del input date*/
-input[type="date"]:hover {
-    border-color: #07a59b;
-}
-
-input[type="date"]:focus {
-    border-color: #07a59b;
-    box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
-    outline: none;
-}
-
-/* Placeholder y texto interno (si aplica) */
-input[type="date"]::placeholder {
-    color: #84848c
-}
-
-/* Icono del calendario (solo en navegadores compatibles) */
-input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(60%) sepia(80%) saturate(300%) hue-rotate(120deg);
-    cursor: pointer;
-    opacity: 0.8;
-}
-
-/* Estilos para que el contenedor de input date se ajuste al tamaño del contenedor dias seleccionados*/
-.input-wrapper {
-    background-color: #213449;
-    padding: 0.8rem;
-    border-radius: 10px;
-    box-shadow: 0 0 6px rgba(7, 165, 155, 0.3);
 }

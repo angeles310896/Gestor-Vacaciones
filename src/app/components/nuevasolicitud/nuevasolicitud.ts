@@ -118,7 +118,8 @@ export class Nuevasolicitud implements OnInit{
 
   agregaDia(){
     const diaSemana = new Date(this.diaSelecionadoInput).getDay();
-    if (this.diaSelecionadoInput == this.hoy) {
+
+    if (this.diaSelecionadoInput === this.hoy) {
       console.log("La fecha no puede ser igual al dia de hoy");
       this.diaSelecionadoInput = ""
     }else if(this.arrayDiasSelec.includes(this.diaSelecionadoInput)){
@@ -133,12 +134,11 @@ export class Nuevasolicitud implements OnInit{
         console.log("No puedes solicitar mas de 12 dias de vacaciones")
         this.diaSelecionadoInput = "";
       }else{
-        //console.log(diaSemana)
-        console.log(this.diaSelecionadoInput)
         this.arrayDiasSelec.push(this.diaSelecionadoInput);
         this.arrayDiasSelec.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
         this.diaSelecionadoInput = "";
         console.log("Fechas seleccionadas: ", this.arrayDiasSelec)
+        this.diaSelecionadoInput = "";
       }
     }
   }

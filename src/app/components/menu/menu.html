@@ -44,7 +44,7 @@
 
 <div class="row" style="margin-top: 60px;">
     <div *ngIf="!team" class="col-3">
-        <div class="list-group p-3 shadow-sm rounded bg-light" id="list-tab" role="tablist" style="height: 100vh">
+        <div class="list-group p-3 shadow-sm rounded bg-light" id="list-tab" role="tablist">
 
             <!-- Perfil -->
             <div class="perfil-container mb-4">
@@ -117,20 +117,20 @@
 
     <div class="col-9">
         <!--MODIFICADO POR ÁNGEL-->
-        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent"
-            *ngIf="!mostrarSolicitud && !mostrarHistorial &&!team" style="height: 100%; overflow-y: auto;">
+        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
+            *ngIf="!mostrarSolicitud && !mostrarHistorial &&!team">
             <!--FIN MODIFICADO-->
             <h2>Calendario de Feriados</h2>
             <app-festivos *ngIf="mostrarFestivos" [tipoUsuario]="id_tipoUsuario"></app-festivos>
         </div>
-        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent"
-            style="height: 100vh; overflow-y: auto;" *ngIf="mostrarSolicitud">
+        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
+            *ngIf="mostrarSolicitud">
             <h2>Nueva solicitud</h2>
             <app-nuevasolicitud [idUsuario]="id_usuario"
                 (vacacionesActualizadas)="actualizarVacaciones($event)"></app-nuevasolicitud>
         </div>
-        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent"
-            style="height: 100vh; overflow-y: auto;" *ngIf="mostrarHistorial">
+        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
+            *ngIf="mostrarHistorial">
             <h2>Historial de Solicitudes</h2>
             <app-historial></app-historial>
         </div>

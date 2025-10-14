@@ -1,7 +1,7 @@
 <div class="container mt-5 text-light">
     <!-- Selección de días -->
     <div class="row mb-4">
-        <div class="col-md-4 ">
+        <div class="col-md-4">
             <label for="dias" class="form-label">Seleccionar días</label>
             <input id="dias" type="date" class="form-control cursor-pointer" [min]="hoy"
                 [(ngModel)]="diaSelecionadoInput" (change)="agregaDia()" />
@@ -47,10 +47,10 @@
                 <i class="bi bi-pen"></i> Subir
                 <input type="file" (change)="firmaCargada($event)" accept="image/*" hidden />
             </label>
-            <div *ngIf="firmaUsuario" class="mt-3">
+            <div *ngIf="firmaUsuario" class="mt-2">
                 <div class="fw-bold mb-2">Vista previa de la firma:</div>
-                <img [src]="firmaUsuario" alt="Firma seleccionada" class="img-fluid border rounded shadow-sm"
-                    style="max-height: 200px;" />
+                <img [src]="firmaUsuario" alt="Firma seleccionada"
+                    class="img-fluid border rounded shadow-sm firma-preview" />
             </div>
         </div>
     </div>
