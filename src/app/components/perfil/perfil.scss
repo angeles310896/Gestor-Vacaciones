@@ -1,8 +1,8 @@
 .modal-box {
-    background-color: #051D26;
+    background-color: #051d26;
     padding: 2rem;
     border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(7, 165, 155, 0.3);
+    box-shadow: 0 8px 24px rgba(7, 165, 155);
     width: 100%;
     max-width: 450px;
     animation-duration: 0.4s;
@@ -23,7 +23,7 @@
 
 .modal-box input.form-control {
     border-radius: 8px;
-    border: 1px solid #444351;
+    //border: 1px solid #444351;
     background-color: #213449;
     color: #F0F4F8;
     padding: 0.5rem 0.75rem;
@@ -74,13 +74,15 @@ input.form-control.is-invalid {
 
 .btn-icono {
     width: 40px;
-    padding: 0 0.5rem;
-    background-color: #07a59b;
-    border: 1px solid #444351;
-    border-radius: 0.25rem;
+    height: 40px;
+    padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    background-color: #07a59b;
+    border-color: #a9cb54;
+    //border: 1px solid #444351;
+    border-radius: 0.25rem;
     transition: background-color 0.3s ease;
 }
 

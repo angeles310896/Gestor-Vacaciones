@@ -23,6 +23,13 @@ export class EAlogin {
         .append("pass",pass)
       return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?login",{params:params}))
     }
+
+    async validaSolicitudes(id_usuario: number){
+       let params = new HttpParams();
+        params = params
+        .append('id_usuario', id_usuario)
+      return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?solicitudesUsuario",{params:params}))
+    }
     
     //AGREGADO POR ÁNGEL
     getFestivos(year: number) {

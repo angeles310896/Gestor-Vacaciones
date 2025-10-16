@@ -54,6 +54,7 @@ export class Menu implements OnInit {
   ngOnInit(): void {
     this.arrayPerfil = this.arrayUsuario;
     this.cargarDatosUsuario();
+    this.verificarVacacionesDisponibles();
 
     var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso);
     this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
@@ -81,8 +82,6 @@ export class Menu implements OnInit {
     this.departamentoUsuario = this.arrayUsuario[0]?.area;
     this.fechaIngresoUsuario = moment(this.arrayUsuario[0]?.fecha_ingreso).format('LL');
     this.vacacionesTotalesUsuario = 0;
-    this.vacacionesDisfrutadasUsuario = Number(this.arrayUsuario[0]?.dias_usados || 0);
-    this.vacacionesDisponiblesUsuario = Number(this.arrayUsuario[0]?.dias_disponibles || 0);
     this.fotoUsuario = this.arrayUsuario[0]?.foto;
   }
 
@@ -93,8 +92,6 @@ export class Menu implements OnInit {
     // Recalcular días disponibles
     this.vacacionesDisponiblesUsuario -= diasUsados;
   }
-
-
 
   //MODIFICADOR POR ÁNGEL
   verNuevaSolicitud() {
@@ -146,6 +143,23 @@ export class Menu implements OnInit {
       this.vacacionesTotalesUsuario = 22 + bloquesExtra * 2;
     }
     console.log("Vacaciones totales actualizadas: ", this.vacacionesTotalesUsuario);
+  }
+
+  async verificarVacacionesDisponibles(){
+    console.log(this.id_usuario)
+    let resp: any = await this.server.validaSolicitudes(this.id_usuario)
+    console.log(resp)
+
+    let sumaDias: number = 0;
+
+    for (let index = 0; index < resp.length; index++) {
+      const dias = Number(resp[index].contador_dias) || 0;
+      console.log("Dias individuales ",dias)
+      sumaDias += dias;
+    }
+    console.log("Total de días solicitados:", sumaDias);
+    this.vacacionesDisfrutadasUsuario = sumaDias || 0;
+    this.vacacionesDisponiblesUsuario = (this.vacacionesTotalesUsuario - this.vacacionesDisfrutadasUsuario) || 0;
   }
 
   subirImagen(event: Event): void {

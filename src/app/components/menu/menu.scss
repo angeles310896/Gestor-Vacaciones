@@ -35,16 +35,17 @@
   right: 0;
   left: 50%;
   transform: translateX(-50%);
-  background-color: rgba(7, 165, 155, 0.85);
+  background-color: rgba(3, 166, 150, 0.8);
   color: white;
   padding: 6px;
   border-radius: 50%;
   font-size: 16px;
+  cursor: pointer;
 }
 
 /* Hover icono de edicion del perfil*/
 .overlay-icon:hover {
-  background-color: rgba(89, 29, 108, 0.85);
+  background-color: rgba(2, 140, 129, 0.8);
 }
 
 /* Contenedor de la imagen del perfil*/
@@ -79,16 +80,16 @@
 /* Tarjetas de informacion de vacaciones */
 .card {
   background-color: #213449;
-  border-left: 4px solid #237354;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  //border-left: 4px solid #237354;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 .card-header {
   font-weight: bold;
-  font-size: 0.9rem;
+  font-size: 1rem;
   padding: 0.5rem;
-  border-radius: 6px 6px 0 0;
+  border-radius: 10px 10px 0 0;
 }
 
 .card-body {
@@ -137,12 +138,12 @@
 /* logo PLANDI*/
 .custom-navbar .navbar-brand img {
   cursor: pointer;
-  transition: transform 0.3s ease;
+  transition: transform 0.6s ease-out;
 }
 
 /*Efecto hover Logo PLANDI*/
 .custom-navbar .navbar-brand img:hover {
-  transform: scale(1.1);
+  transform: rotate(-360deg) scale(1.2);
 }
 
 /* Links principales del menu */

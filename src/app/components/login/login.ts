@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { EAlogin } from '../../services/ealogin';
 import { Menu} from '../menu/menu';
 import { amservicio } from '../../services/amservicio';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-login',
@@ -48,7 +49,21 @@ export class Login  implements OnInit{
       //MODIFICADO POR ÁNGEL
       if(resp[0].RESPONSE =='2'){
         //FIN
-        alert('Usuario invalido')
+        Swal.fire({
+                title: 'Usuario invalido',          
+                icon: 'warning',
+                color: '#fff',
+                confirmButtonColor: '#A1C63A',
+                background: '#041620',
+                showConfirmButton: true,
+                showClass: {
+                  popup: `animate__animated animate__shakeX`
+                },
+                hideClass: {
+                  popup: `animate__animated animate__bounceOut`
+                },
+              });
+            return;
       }else{          
         this.listaUsuario = resp;
         this.mostrarMenu = true; //mostrar menu
@@ -57,7 +72,21 @@ export class Login  implements OnInit{
         //FIN  
       }
     }else{
-      alert("Por favor ingrese un correo y contraseña validos")
+      Swal.fire({
+                title: 'Ingresa un correo y contraseña validos',          
+                icon: 'warning',
+                color: '#fff',
+                confirmButtonColor: '#A1C63A',
+                background: '#041620',
+                showConfirmButton: true,
+                showClass: {
+                  popup: `animate__animated animate__shakeX`
+                },
+                hideClass: {
+                  popup: `animate__animated animate__bounceOut`
+                },
+              });
+            return;
     }
   }
   //AGREGADO POR ÁNGEL

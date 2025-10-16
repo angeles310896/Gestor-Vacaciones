@@ -32,7 +32,7 @@ export class Perfil implements OnInit {
     this.apellidos = this.arrayPerfil[0].apellidos
     this.correo = this.arrayPerfil[0].correo
     this.password = this.arrayPerfil[0].contrasena
-    console.log(this.arrayPerfil)
+    //console.log(this.arrayPerfil)
   }
 
   @Output() perfilActualizado = new EventEmitter<any>();
@@ -65,7 +65,6 @@ export class Perfil implements OnInit {
 
 copiarPassword() {
   navigator.clipboard.writeText(this.password).then(() => {
-    console.log('Contraseña copiada');
     this.efectoCopiar = true;
     setTimeout(() => this.efectoCopiar = false, 300);
   });
@@ -86,10 +85,20 @@ copiarPassword() {
   async editarPerfil(){
     if (this.nombre.trim() ==="" || this.apellidos.trim() === "" || this.correo.trim() === "" || this.password.trim() === "") {
       Swal.fire({
-        title: "Todos los campos son obligatorios",
-        icon: "warning",
-        draggable: true
+        title: 'Todos los campos son obligatorios',          
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+        hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
       });
+        return;
     }else {
       Swal.fire({
         title: '¿Deseas guardar los cambios en tu perfil?',

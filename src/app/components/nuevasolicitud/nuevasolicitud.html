@@ -14,8 +14,7 @@
                         <div class="badge d-flex align-items-center justify-content-between px-3 py-2"
                             *ngFor="let item of arrayDiasSelec; let i = index">
                             <span>{{ moment(item).format('LL') }}</span>
-                            <i class="bi bi-trash3 ms-2 text-danger cursor-pointer" (click)="quitarDia(i)"
-                                title="Eliminar"></i>
+                            <i class="bi bi-trash3 btn icono-eliminar" (click)="quitarDia(i)" title="Eliminar"></i>
                         </div>
                     </div>
                 </div>

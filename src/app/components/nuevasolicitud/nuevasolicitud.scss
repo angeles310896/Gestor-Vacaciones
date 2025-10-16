@@ -1,15 +1,17 @@
-.cursor-pointer {
-    cursor: pointer;
+/* Etiquetas */
+.form-label {
+    font-weight: bold;
+    color: #213449;
 }
 
 /* Inputs y selects */
 .form-control,
 .form-select,
 input[type="date"] {
-    background-color: #213449;
+    //background-color: #213449;
     border: 1px solid #444351;
-    color: #F0F4F8;
-    border-radius: 8px;
+    color: #213449;
+    border-radius: 10px;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
     padding: 0.6rem 1rem;
     font-size: 1rem;
@@ -34,27 +36,22 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     opacity: 0.8;
 }
 
-/* Etiquetas */
-.form-label {
-    font-weight: bold;
-    color: #a9cb54;
-}
-
 /* Tarjeta días seleccionados */
-.card {
-    background-color: #213449;
-    border-radius: 15px;
-    box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
-}
-
 .card-header {
-    background-color: #07a59b;
-    color: #F0F4F8;
+    //background-color: #07a59b;
+    color: #213449;
+    border: 1px solid #444351;
     font-weight: bold;
+    border-radius: 10px 10px 0 0;
 }
 
 .card-body {
     padding: 1rem;
+    border-top: none;
+    border-right: 1px solid #444351;
+    border-bottom: 1px solid #444351;
+    border-left: 1px solid #444351;
+    border-radius: 0px 0px 10px 10px;
 }
 
 /* Badges */
@@ -62,8 +59,25 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     background-color: #F0F4F8;
     color: #213449;
     border: 1px solid #237354;
-    border-radius: 20px;
+    border-radius: 10px;
     font-size: 0.9rem;
+}
+
+/*icono eliminar badge */
+
+.icono-eliminar {
+    background-color: #5a1f73;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    padding: 3px 5px;
+    margin-left: 0.5rem;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.icono-eliminar:hover {
+    background-color: #4b1761;
+    transform: scale(1.1);
 }
 
 /* Botones */

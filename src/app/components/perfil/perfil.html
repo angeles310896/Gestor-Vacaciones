@@ -3,38 +3,39 @@
         <h5 class="mb-3">Mi perfil</h5>
 
         <label for="nombre">Nombre</label>
-        <input id="nombre" type="text" class="form-control mb-2" [(ngModel)]="nombre" (keypress)="soloLetras($event)"
+        <input id="nombre" type="text" class="form-control mb-3" [(ngModel)]="nombre" (keypress)="soloLetras($event)"
             (ngModelChange)="nombre = nombre.toUpperCase()"
             [ngClass]="{'is-invalid': nombre.trim() === '', 'is-valid': nombre.trim() !== ''}">
 
         <label for="apellidos">Apellidos</label>
-        <input id="apellidos" type="text" class="form-control mb-2" [(ngModel)]="apellidos"
+        <input id="apellidos" type="text" class="form-control mb-3" [(ngModel)]="apellidos"
             (keypress)="soloLetras($event)" (ngModelChange)="apellidos = apellidos.toUpperCase()"
             [ngClass]="{'is-invalid': apellidos.trim() === '', 'is-valid': apellidos.trim() !== ''}">
 
         <label for="correo">Correo</label>
-        <input id="correo" type="email" class="form-control mb-2" [(ngModel)]="correo"
+        <input id="correo" type="email" class="form-control mb-3" disabled [(ngModel)]="correo"
             [ngClass]="{'is-invalid': !esCorreoValido(correo), 'is-valid': esCorreoValido(correo)}">
 
-        <label for="contraseña">Contraseña</label>
+        <label>Contraseña</label>
         <div class="input-group">
-            <div class="position-relative flex-grow-1">
+            <div class="col-8 position-relative flex-grow-1">
                 <input [type]="mostrarPassword ? 'text' : 'password'" class="form-control" [(ngModel)]="password"
-                    id="contraseña" name="new-password" autocomplete="new-password"
                     [ngClass]="{'is-invalid': password.trim() === '', 'is-valid': password.trim() !== ''}" />
                 <i class="bi icono-visibility" [ngClass]="mostrarPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'"
                     (click)="verPassword()" title="Mostrar/Ocultar contraseña"></i>
             </div>
 
-            <button type="button" class="btn-icono" [ngClass]="{'btn-icono-clicked': efectoGenerar}"
-                (click)="generarPassword()" title="Generar contraseña segura">
-                <i class="bi bi-arrow-repeat"></i>
-            </button>
+            <div class="col-4 d-flex">
+                <button type="button" class="btn-icono ms-2 me-1" [ngClass]="{'btn-icono-clicked': efectoGenerar}"
+                    (click)="generarPassword()" title="Generar contraseña segura">
+                    <i class="bi bi-arrow-repeat"></i>
+                </button>
 
-            <button type="button" class="btn-icono" [ngClass]="{'btn-icono-clicked': efectoCopiar}"
-                (click)="copiarPassword()" title="Copiar contraseña">
-                <i class="bi" [ngClass]="efectoCopiar ? 'bi-clipboard2-check' : 'bi-clipboard'"></i>
-            </button>
+                <button type="button" class="btn-icono" [ngClass]="{'btn-icono-clicked': efectoCopiar}"
+                    [disabled]="password.trim() === ''" (click)="copiarPassword()" title="Copiar contraseña">
+                    <i class="bi" [ngClass]="efectoCopiar ? 'bi-clipboard2-check' : 'bi-clipboard'"></i>
+                </button>
+            </div>
         </div>
 
         <div class="mt-4 text-end">
