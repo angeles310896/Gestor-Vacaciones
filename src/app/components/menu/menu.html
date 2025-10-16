@@ -70,7 +70,7 @@
             <!-- Datos del usuario -->
             <div class="mb-4">
                 <p class="text-start mb-1">Puesto: {{puestoUsuario}}</p>
-                <p class="text-start mb-1">Departamento: {{departamentoUsuario}}</p>
+                <p class="text-start mb-1">Area: {{departamentoUsuario}}</p>
                 <p class="text-start mb-1">Oficina: PLANDI</p>
                 <p class="text-start mb-1">Fecha ingreso: {{fechaIngresoUsuario}}</p>
             </div>
@@ -79,7 +79,7 @@
             <div class="text-center mb-3">
                 <div class="card">
                     <div class="card-header badge bg-primary">Tiempo en la empresa:</div>
-                    <div class="card-body">{{rangoTrabajo.years}} años, {{rangoTrabajo.months}} meses</div>
+                    <div class="card-body">{{getAntiguedad}}</div>
                 </div>
             </div>
 
@@ -125,7 +125,7 @@
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="mostrarSolicitud">
             <h2>Nueva solicitud</h2>
-            <app-nuevasolicitud [idUsuario]="id_usuario"
+            <app-nuevasolicitud [idUsuario]="id_usuario" [diasDiponibles]="vacacionesDisponiblesUsuario"
                 (vacacionesActualizadas)="actualizarVacaciones($event)"></app-nuevasolicitud>
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"

@@ -42,7 +42,7 @@ export class Menu implements OnInit {
   
   fechaActual = new Date();
   rangoTrabajo: any = 0;
-  tiempoTrabajo = "";
+  getAntiguedad = "";
 
   mostrarSolicitud = false;
   mostrarHistorial = false;
@@ -56,9 +56,13 @@ export class Menu implements OnInit {
     this.cargarDatosUsuario();
     this.verificarVacacionesDisponibles();
 
-    var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso);
+    var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso + "T00:00:00");
+    console.log(this.arrayUsuario[0]?.fecha_ingreso)
+    console.log(ingreso);
     this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
-    this.tiempoTrabajo = `${this.rangoTrabajo.years} años, ${this.rangoTrabajo.months} meses, ${this.rangoTrabajo.days-1} días`;
+    console.log(this.rangoTrabajo);
+    this.getAntiguedad = `${this.rangoTrabajo.years} años, ${this.rangoTrabajo.months} meses, ${this.rangoTrabajo.days} días`;
+    console.log(this.getAntiguedad);
 
      this.verificarVacacioneTotales()
      //AGREGADO POR ÁNGEL
@@ -132,7 +136,7 @@ export class Menu implements OnInit {
   //////////
 
   verificarVacacioneTotales() {
-  const match = this.tiempoTrabajo.match(/(\d+)\s*años?/);
+  const match = this.getAntiguedad.match(/(\d+)\s*años?/);
   const años = match ? parseInt(match[1]) : 0;
     if (años < 1) {
       this.vacacionesTotalesUsuario = 0;
@@ -140,7 +144,7 @@ export class Menu implements OnInit {
       this.vacacionesTotalesUsuario = 12 + (años - 1) * 2;
     } else {
       const bloquesExtra = Math.floor((años - 6) / 5) + 1;
-      this.vacacionesTotalesUsuario = 22 + bloquesExtra * 2;
+      this.vacacionesTotalesUsuario = 20 + bloquesExtra * 2;
     }
     console.log("Vacaciones totales actualizadas: ", this.vacacionesTotalesUsuario);
   }
@@ -154,10 +158,8 @@ export class Menu implements OnInit {
 
     for (let index = 0; index < resp.length; index++) {
       const dias = Number(resp[index].contador_dias) || 0;
-      console.log("Dias individuales ",dias)
       sumaDias += dias;
     }
-    console.log("Total de días solicitados:", sumaDias);
     this.vacacionesDisfrutadasUsuario = sumaDias || 0;
     this.vacacionesDisponiblesUsuario = (this.vacacionesTotalesUsuario - this.vacacionesDisfrutadasUsuario) || 0;
   }
@@ -185,9 +187,14 @@ function intervaloDuracion({ start, end }: { start: Date; end: Date; }) {
   let months = end.getMonth() - start.getMonth();
   let days = end.getDate() - start.getDate();
 
+  console.log(end.getDate());
+  console.log(start.getDate());
+  console.log(years);
+  console.log(months);
+  console.log(days);
+
   if (days < 0) {
     months -= 1;
-    // Obtener días del mes anterior
     const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
     days += prevMonth.getDate();
   }
@@ -196,6 +203,8 @@ function intervaloDuracion({ start, end }: { start: Date; end: Date; }) {
     years -= 1;
     months += 12;
   }
-  return { years, months, days};
+
+  return { years, months, days };
 }
+
 

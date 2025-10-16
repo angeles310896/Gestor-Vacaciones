@@ -18,7 +18,8 @@ export class Nuevasolicitud implements OnInit{
 
   constructor(private server: EAlogin) {}
 
-  @Input() idUsuario = 0; // Recibir el ID del usuario logueado desde el componente padre
+  @Input() idUsuario = 0;
+  @Input() diasDiponibles = 0; // Recibir el ID del usuario logueado desde el componente padre
   motivo = "";
   idTipoSolicitud = []; // 1 para vacaciones, 2 para permiso, 3 para incapacidad
 
@@ -38,11 +39,45 @@ export class Nuevasolicitud implements OnInit{
 
   ngOnInit(): void {
     console.log(this.idUsuario)
+    console.log(this.diasDiponibles)
     this.hoy = new Date().toISOString().split('T')[0];
   }
 
   async enviarSolicitud() {
-    if (this.arrayDiasSelec.length < 1) {
+    if (this.diasDiponibles === 0) {
+      Swal.fire({
+              title: 'No tienes dias disponibles para solicitar vacaciones',          
+              icon: 'warning',
+              color: '#fff',
+              confirmButtonColor: '#A1C63A',
+              background: '#041620',
+              showConfirmButton: true,
+              showClass: {
+                popup: `animate__animated animate__shakeX`
+              },
+              hideClass: {
+                popup: `animate__animated animate__bounceOut`
+              },
+            });
+              return;
+    }else if (this.arrayDiasSelec.length >= this.diasDiponibles) {
+      Swal.fire({
+        title: 'No puedes solicitar más días de los disponibles',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+        hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      return;
+    }else{
+      if (this.arrayDiasSelec.length < 1) {
       Swal.fire({
         icon: "error",
         title: "Oops...",
@@ -112,7 +147,7 @@ export class Nuevasolicitud implements OnInit{
           }
         });
       }
-
+    }
     }
   }
 
