@@ -82,6 +82,14 @@ copiarPassword() {
     }
   }
 
+  capitalWords(text: string): string {
+  return text
+    .toLowerCase()
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
   async editarPerfil(){
     if (this.nombre.trim() ==="" || this.apellidos.trim() === "" || this.correo.trim() === "" || this.password.trim() === "") {
       Swal.fire({

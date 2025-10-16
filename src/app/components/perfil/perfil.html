@@ -4,12 +4,12 @@
 
         <label for="nombre">Nombre</label>
         <input id="nombre" type="text" class="form-control mb-3" [(ngModel)]="nombre" (keypress)="soloLetras($event)"
-            (ngModelChange)="nombre = nombre.toUpperCase()"
+            (ngModelChange)="nombre = capitalWords(nombre)"
             [ngClass]="{'is-invalid': nombre.trim() === '', 'is-valid': nombre.trim() !== ''}">
 
         <label for="apellidos">Apellidos</label>
         <input id="apellidos" type="text" class="form-control mb-3" [(ngModel)]="apellidos"
-            (keypress)="soloLetras($event)" (ngModelChange)="apellidos = apellidos.toUpperCase()"
+            (keypress)="soloLetras($event)" (ngModelChange)="apellidos = capitalWords(apellidos)"
             [ngClass]="{'is-invalid': apellidos.trim() === '', 'is-valid': apellidos.trim() !== ''}">
 
         <label for="correo">Correo</label>

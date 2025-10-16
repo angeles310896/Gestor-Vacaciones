@@ -165,8 +165,8 @@ export class Menu implements OnInit {
   subirImagen(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
-      if (file.size > 1024 * 1024) {
-        Swal.fire("Imagen muy grande", "El tamaño máximo permitido es 1 MB", "warning");
+      if (file.size > 2 * 1024 * 1024) {
+        Swal.fire("Imagen muy grande", "El tamaño máximo permitido es 2 MB", "warning");
         return;
       }
       const reader = new FileReader();
