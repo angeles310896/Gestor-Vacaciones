@@ -1,4 +1,15 @@
-/* --- Botón principal "Agregar empleado" --- */
+ .list-group {
+  height: 100%;
+  margin-left: 0px;
+  margin-right: 0;
+}
+.col-9 .tab-content {
+  background-color: #041423;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
+  overflow-y: auto;
+  height: 90vh;
+}
 .btn-agregar {
   background-color: #5A1F73;
   color: white;
@@ -9,8 +20,6 @@
 .btn-agregar:hover {
   background-color: #4b1761;
 }
-
-/* --- Botones de áreas --- */
 .btn-area {
   background-color: #03A696;
   color: white;
@@ -21,8 +30,6 @@
 .btn-area:hover {
   background-color: #028c81;
 }
-
-/* --- Botón de volver --- */
 .btn-volver {
   background-color: #051D26;
   color: white;
@@ -33,8 +40,6 @@
 .btn-volver:hover {
   background-color: #0a2e3c;
 }
-
-/* --- Botón de copiar contraseña --- */
 .btn-copy {
   background-color: #9DBF21;
   color: white;
@@ -44,8 +49,6 @@
 .btn-copy:hover {
   background-color: #86a41a;
 }
-
-/* --- Botón de guardar --- */
 .btn-guardar {
   background-color: #618C35;
   color: white;
@@ -57,8 +60,6 @@
 .btn-guardar:hover {
   background-color: #4d6f2a;
 }
-
-/* --- Botones de aprobar/rechazar --- */
 .btn-aceptar {
   background-color: #618C35;
   color: white;
@@ -69,7 +70,6 @@
 .btn-aceptar:hover {
   background-color: #4d6f2a;
 }
-
 .btn-rechazar {
   background-color: #5A1F73;
   color: white;
@@ -80,8 +80,6 @@
 .btn-rechazar:hover {
   background-color: #4b1761;
 }
-
-/* --- Botones pequeños de edición --- */
 .btn-outline-secondary {
   border: 1px solid #03A696;
   color: #03A696;
@@ -90,4 +88,93 @@
 .btn-outline-secondary:hover {
   background-color: #03A696;
   color: white;
+}
+.table {
+  background-color: white;
+  border-radius: 10px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.table thead {
+  background-color: #03A696;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.table thead th {
+  padding: 12px;
+  border-bottom: 2px solid #028c81;
+}
+
+.table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(3, 166, 150, 0.08);
+}
+
+.table td, 
+.table th {
+  padding: 10px;
+  vertical-align: middle;
+}
+
+.fechas-celda {
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+  background-color: #f8f9fa;
+}
+
+.table-striped tbody tr:nth-of-type(even) {
+  background-color: #f2f6f7;
+}
+
+h5 {
+  color: #041423;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+.form-label {
+  font-weight: bold;
+  color: #213449;
+}
+
+/* Inputs y selects */
+.form-control,
+.form-select,
+input[type="date"] {
+  border: 1px solid #444351;
+  color: #213449;
+  border-radius: 10px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+}
+
+.form-control:focus,
+.form-select:focus,
+input[type="date"]:focus {
+  border-color: #07a59b;
+  box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
+  outline: none;
+}
+
+.form-control::placeholder,
+input[type="date"]::placeholder {
+  color: #84848c;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(60%) sepia(80%) saturate(300%) hue-rotate(120deg);
+  cursor: pointer;
+  opacity: 0.8;
 }

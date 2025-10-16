@@ -31,20 +31,13 @@
     Añadir fecha
   </button>
 </div>
-
-<!-- Modal -->
 <div class="modal-overlay" *ngIf="formulario">
   <div class="modal-box animate__animated animate__bounceIn">
     <h5 class="mb-3">Nuevo festivo</h5>
-    <input
-      class="form-control mb-2"
-      [(ngModel)]="festivo.nombre"
-      placeholder="Nombre"
-    />
-    <input
-      type="date"
-      class="form-control mb-2"
-      [(ngModel)]="festivo.fecha"
+    <label>¿Cúal será el siguiente festivo?</label>
+    <input class="form-control mb-2" [(ngModel)]="festivo.nombre"/>
+    <label>Ingresa la fecha</label>
+    <input type="date" class="form-control mb-2" [(ngModel)]="festivo.fecha"
     />
     <div class="text-end">
       <button class="btn btn-guardar-festivo me-2" (click)="agregarFestivo()">
