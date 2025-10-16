@@ -3,11 +3,12 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { amservicio } from '../../services/amservicio';
 import Swal from 'sweetalert2';
+import { MomentFormatPipe } from '../../moment-format.pipe';
 
 @Component({
   selector: 'app-equipo',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, MomentFormatPipe],
   templateUrl: './equipo.html',
   styleUrl: './equipo.scss'
 })
@@ -63,12 +64,45 @@ export class Equipo implements OnInit {
 async responderSolicitud(id_solicitud: number, accion: 'aprobar' | 'rechazar') {
   const rol = (this.usuarioActual.fk_id_tipo_usuario == 2) ? 'gerente' : 'director';
   const res: any = await this.server.actualizarSolicitud(id_solicitud, accion, rol);
-  Swal.fire(res[0].MESSAGE, '', 'success');
+
+  if (res && res[0]?.RESPONSE == "1") {
+    Swal.fire({
+      title: res[0].MESSAGE,
+      icon: 'success',
+      color: '#fff',
+      confirmButtonColor: '#A1C63A',
+      background: '#041620',
+      showConfirmButton: true,
+      showClass: {
+        popup: `animate__animated animate__bounceIn`
+      },
+      hideClass: {
+        popup: `animate__animated animate__bounceOut`
+      },
+    });
+  } else {
+    Swal.fire({
+      title: 'Error al actualizar la solicitud',
+      text: res[0]?.MESSAGE || 'Ocurrió un error inesperado.',
+      icon: 'error',
+      color: '#fff',
+      confirmButtonColor: '#A1C63A',
+      background: '#041620',
+      showConfirmButton: true,
+      showClass: {
+        popup: `animate__animated animate__shakeX`
+      },
+      hideClass: {
+        popup: `animate__animated animate__bounceOut`
+      },
+    });
+  }
   this.solicitudesPendientes = await this.server.getSolicitudesPendientes(
     this.usuarioActual.id_usuario,
     this.usuarioActual.fk_id_tipo_usuario
   ) as any[];
 }
+
 
   abrirFormulario() {
     this.usuario = {
@@ -135,16 +169,22 @@ async responderSolicitud(id_solicitud: number, accion: 'aprobar' | 'rechazar') {
   }
         
     
-  generarContrasena() {  
-    const n = (this.usuario.nombre || '').trim().toUpperCase();  
-    const a = (this.usuario.apellidos || '').trim().toUpperCase();  
-    const letraNombre = n.charAt(0) || 'X';  
-    const letraApellido = a.charAt(0) || 'X';  
-    const iniciales = `${letraNombre}${letraApellido}`;    
-    const randomNum = Math.floor(100 + Math.random() * 900);  
-    this.usuario.contrasena = `PLAD@${iniciales}${randomNum}`;  
+  generarContrasena() {
+  
+  if (!this.usuario.id_usuario) {
+    const n = (this.usuario.nombre || '').trim().toUpperCase();
+    const a = (this.usuario.apellidos || '').trim().toUpperCase();
     
+    const letraNombre = n.charAt(0) || 'X';
+    const letraApellido = a.charAt(0) || 'X';
+    const iniciales = `${letraNombre}${letraApellido}`;
+    
+    const randomNum = Math.floor(100 + Math.random() * 900);
+    
+    this.usuario.contrasena = `PLAD@${iniciales}${randomNum}`;
   }
+}
+
   
   async guardar() {    
     if (!this.usuario.id_usuario) this.generarContrasena();    
@@ -266,6 +306,19 @@ async responderSolicitud(id_solicitud: number, accion: 'aprobar' | 'rechazar') {
     }
     porArea.forEach(v => agrupado.push(v));
     return agrupado;
-  }
+ }
+
+volverAPendientes() {
+  this.usuarioSeleccionado = null;
+  this.historialUsuario = [];
+  this.Formulario = false;  
+}
+capitalWord(texto: string): string {
+  if (!texto) return '';
+  return texto
+    .toLowerCase()
+    .replace(/\b\w/g, c => c.toUpperCase());
+}
+
  
 }

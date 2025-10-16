@@ -1,6 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
+import * as moment from 'moment';
+import 'moment/locale/es';
+moment.locale('es');
 
 @Injectable({
   providedIn: 'root'
