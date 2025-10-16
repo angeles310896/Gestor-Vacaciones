@@ -143,3 +143,38 @@ h5 {
   font-weight: 600;
   margin-bottom: 15px;
 }
+.form-label {
+  font-weight: bold;
+  color: #213449;
+}
+
+/* Inputs y selects */
+.form-control,
+.form-select,
+input[type="date"] {
+  border: 1px solid #444351;
+  color: #213449;
+  border-radius: 10px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+}
+
+.form-control:focus,
+.form-select:focus,
+input[type="date"]:focus {
+  border-color: #07a59b;
+  box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
+  outline: none;
+}
+
+.form-control::placeholder,
+input[type="date"]::placeholder {
+  color: #84848c;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(60%) sepia(80%) saturate(300%) hue-rotate(120deg);
+  cursor: pointer;
+  opacity: 0.8;
+}

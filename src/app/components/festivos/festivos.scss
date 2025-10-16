@@ -17,7 +17,8 @@
   background-color: #03a696;
   color: white;
   border-radius: 10px 10px 0 0;
-}.btn-eliminar {
+}
+.btn-eliminar {
   background-color: #5a1f73;
   color: white;
   border: none;
@@ -40,6 +41,8 @@
 .btn-agregar-festivo:hover {
   background-color: #028c81;
 }
+
+/* --- Modal general --- */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -52,36 +55,81 @@
   justify-content: center;
   align-items: center;
 }
+
+/* --- Modal con estilo tipo perfil --- */
 .modal-box {
   background-color: #051d26;
-  color: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(7, 165, 155);
   width: 100%;
   max-width: 500px;
-  padding: 2rem;
-  border-radius: 1rem;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+  animation-duration: 0.4s;
+  color: #F0F4F8;
+}
+
+.modal-box h5 {
+  font-weight: 600;
+  color: #a9cb54;
+  text-align: center;
+}
+.modal-box label {
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+  color: #a9cb54;
+}
+.modal-box input.form-control,
+.modal-box input.form-control,
+.modal-box input.form-control.ng-untouched,
+.modal-box input.form-control.ng-pristine,
+.modal-box input.form-control.ng-valid,
+.modal-box input.form-control.ng-invalid {
+    background-color: #213449;
+    color: #F0F4F8;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    border: none;
+}
+
+.modal-box input.form-control:focus,
+.modal-box select.form-select:focus {
+  border-color: #07a59b;
+  box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
+  outline: none;
+}
+input.form-control.is-valid {
+  border-color: #a9cb54 !important;
+  box-shadow: 0 0 0 0.2rem rgba(169, 203, 84, 0.25);
+}
+input.form-control.is-invalid {
+  border-color: #e76f51 !important;
+  box-shadow: 0 0 0 0.2rem rgba(231, 111, 81, 0.25);
+}
+.modal-box .btn {
+  min-width: 100px;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: background-color 0.3s ease;
 }
 .btn-guardar-festivo {
-  background-color: #9dbf21;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 0.5rem 1.2rem;
-  transition: background-color 0.3s ease;
+  background-color: #a9cb54;
+  border-color: #a9cb54;
+  color: #041423;
 }
 .btn-guardar-festivo:hover {
-  background-color: #86a41a;
+  background-color: #07a59b;
+  border-color: #07a59b;
+  color: #F0F4F8;
 }
 .btn-cancelar {
-  background-color: #03a696;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 0.5rem 1.2rem;
-  transition: background-color 0.3s ease;
+  background-color: #444351;
+  border-color: #444351;
+  color: #F0F4F8;
 }
 .btn-cancelar:hover {
-  background-color: #028c81;
+  background-color: #237354;
+  border-color: #237354;
 }
 .card {
   height: 100%;
