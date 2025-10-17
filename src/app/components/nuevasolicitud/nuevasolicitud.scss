@@ -85,6 +85,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     background-color: #07a59b;
     border: none;
     color: #041423;
+    border-radius: 10px;
+    border: 1px solid #444351;
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
 }
 
 .btn.btn-primary:hover {
@@ -97,6 +101,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     border: none;
     color: #041423;
     font-weight: bold;
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    margin-top: 2rem;
 }
 
 .btn.btn-success:hover {

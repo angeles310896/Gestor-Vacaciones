@@ -75,13 +75,14 @@ export class EAlogin {
       }));
     }
 
-    async nuevaSolicitud(motivo:string, diasSolicitados: string, contadorDias: number, id_usuario: number, id_tipo_soli: string) {
+    async nuevaSolicitud(motivo:string, diasSolicitados: string, contadorDias: number, id_usuario: number, id_tipo_soli: string, firma: string | ArrayBuffer | null) {
       let params = new HttpParams()
       .append('motivo', motivo)
       .append('dias_solicitados', diasSolicitados)
       .append('contador_dias', contadorDias)
       .append('fk_id_usuario', id_usuario.toString())
-      .append('fk_id_tipo_solicitud', id_tipo_soli.toString());
+      .append('fk_id_tipo_solicitud', id_tipo_soli.toString())
+      .append('firma', firma?.toString() || '');
       return await lastValueFrom(this.server.post(this.url + "EAconsultas.php?nuevaSolicitud", params));
 
     }
