@@ -1,15 +1,19 @@
- .list-group {
+/* Contenedores principales */
+.list-group {
   height: 100%;
-  margin-left: 0px;
-  margin-right: 0;
+  margin: 0;
 }
+
 .col-9 .tab-content {
   background-color: #041423;
   border-radius: 12px;
   box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
   overflow-y: auto;
   height: 90vh;
+  padding: 1rem;
 }
+
+/* Botones principales */
 .btn-agregar {
   background-color: #5A1F73;
   color: white;
@@ -20,16 +24,23 @@
 .btn-agregar:hover {
   background-color: #4b1761;
 }
+
 .btn-area {
-  background-color: #03A696;
-  color: white;
-  border: none;
+  background-color: #f4f9f9;
+  border: 1px solid #d6e4e3;
+  font-weight: 600;
+  color: #041423;
   border-radius: 6px;
-  transition: background-color 0.3s ease;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 0.5rem;
+  transition: background-color 0.3s ease, transform 0.2s ease;
 }
 .btn-area:hover {
-  background-color: #028c81;
+  background-color: #e7f5f4;
+  transform: translateX(4px);
 }
+
 .btn-volver {
   background-color: #051D26;
   color: white;
@@ -40,6 +51,7 @@
 .btn-volver:hover {
   background-color: #0a2e3c;
 }
+
 .btn-copy {
   background-color: #9DBF21;
   color: white;
@@ -49,6 +61,7 @@
 .btn-copy:hover {
   background-color: #86a41a;
 }
+
 .btn-guardar {
   background-color: #618C35;
   color: white;
@@ -60,6 +73,7 @@
 .btn-guardar:hover {
   background-color: #4d6f2a;
 }
+
 .btn-aceptar {
   background-color: #618C35;
   color: white;
@@ -70,6 +84,7 @@
 .btn-aceptar:hover {
   background-color: #4d6f2a;
 }
+
 .btn-rechazar {
   background-color: #5A1F73;
   color: white;
@@ -80,6 +95,7 @@
 .btn-rechazar:hover {
   background-color: #4b1761;
 }
+
 .btn-outline-secondary {
   border: 1px solid #03A696;
   color: #03A696;
@@ -89,6 +105,8 @@
   background-color: #03A696;
   color: white;
 }
+
+/* Tablas */
 .table {
   background-color: white;
   border-radius: 10px;
@@ -119,7 +137,7 @@
   background-color: rgba(3, 166, 150, 0.08);
 }
 
-.table td, 
+.table td,
 .table th {
   padding: 10px;
   vertical-align: middle;
@@ -138,17 +156,22 @@
   background-color: #f2f6f7;
 }
 
-h5 {
+/* Encabezados */
+h2 {
   color: #041423;
-  font-weight: 600;
-  margin-bottom: 15px;
+  margin-top: 20px;
+  font-size: 30px;
+  margin-bottom: 25px;
+  border-left: 4px solid #07A59B;
+  padding-left: 10px;
 }
+
+/* Formularios */
 .form-label {
   font-weight: bold;
   color: #213449;
 }
 
-/* Inputs y selects */
 .form-control,
 .form-select,
 input[type="date"] {
@@ -177,4 +200,129 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(60%) sepia(80%) saturate(300%) hue-rotate(120deg);
   cursor: pointer;
   opacity: 0.8;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-box {
+  background-color: #051d26;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(7, 165, 155, 0.5);
+  width: 100%;
+  max-width: 500px;
+  animation-duration: 0.4s;
+  color: #F0F4F8;
+}
+
+.modal-box h5 {
+  font-weight: 600;
+  color: #a9cb54;
+  text-align: center;
+}
+
+.modal-box label {
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+  color: #a9cb54;
+}
+
+.modal-box input.form-control,
+.modal-box select.form-select,
+.modal-box textarea.form-control {
+  background-color: #213449;
+  color: #F0F4F8;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.95rem;
+  border: none;
+}
+
+.modal-box input.form-control:focus,
+.modal-box select.form-select:focus,
+.modal-box textarea.form-control:focus {
+  border-color: #07a59b;
+  box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
+  outline: none;
+}
+
+.modal-box .btn {
+  min-width: 100px;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: background-color 0.3s ease;
+}
+
+.btn-cancelar {
+  background-color: #444351;
+  border-color: #444351;
+  color: #F0F4F8;
+}
+
+.btn-cancelar:hover {
+  background-color: #237354;
+  border-color: #237354;
+}
+
+.btn-guardar {
+  background-color: #a9cb54;
+  border-color: #a9cb54;
+  color: #041423;
+}
+
+.btn-guardar:hover {
+  background-color: #07a59b;
+  border-color: #07a59b;
+  color: #F0F4F8;
+}
+
+/* Tabla con scroll */
+.table-container {
+  max-height: 600px;
+  overflow-y: auto;
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  background-color: #fff;
+  padding: 0;
+}
+
+.table-container table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-container thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #03A696;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 12px;
+  border-bottom: 2px solid #028c81;
+}
+
+/* Empleados dentro de cada área */
+.bg-light.border {
+  background-color: #fdfefe !important;
+  border-color: #e0e0e0 !important;
+  transition: background-color 0.2s ease;
+}
+
+.bg-light.border:hover {
+  background-color: #f2f6f7 !important;
 }

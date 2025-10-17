@@ -68,7 +68,10 @@ export class Login  implements OnInit{
         this.listaUsuario = resp;
         this.mostrarMenu = true; //mostrar menu
         //AGREGADO POR ÁNGEL
-        this.server2.setUsuarioActual(resp[0]);  
+        this.server2.setUsuarioActual(resp[0]);
+         localStorage.setItem('usuarioActual', JSON.stringify(resp[0]));      
+         localStorage.setItem('idUsuario', resp[0].id_usuario);    
+         localStorage.setItem('nombreUsuario', resp[0].nombre);  
         //FIN  
       }
     }else{

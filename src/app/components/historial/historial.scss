@@ -1,0 +1,101 @@
+/* --- CONTENEDORES Y ESTRUCTURA GENERAL --- */
+h2 {
+  color: #041423;
+  margin-top: 20px;
+  font-size: 30px;
+  margin-bottom: 25px;
+  border-left: 4px solid #07A59B;
+  padding-left: 10px;
+  font-weight: 600;
+}
+/* Mensajes informativos */
+.alert {
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-align: center;
+}
+.alert-info {
+  background-color: #e9f8f7;
+  color: #0a3d3b;
+  border: 1px solid #03a696;
+}
+/* --- TABLA --- */
+.table {
+  background-color: white;
+  border-radius: 10px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.9rem;
+  margin-top: 15px;
+}
+.table thead {
+  background-color: #03A696;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.table thead th {
+  padding: 12px;
+  border-bottom: 2px solid #028c81;
+}
+.table tbody tr {
+  transition: background-color 0.2s ease;
+}
+.table tbody tr:hover {
+  background-color: rgba(3, 166, 150, 0.08);
+}
+.table td,
+.table th {
+  padding: 10px;
+  vertical-align: middle;
+}
+.table-striped tbody tr:nth-of-type(odd) {
+  background-color: #f8f9fa;
+}
+.table-striped tbody tr:nth-of-type(even) {
+  background-color: #f2f6f7;
+}
+/* --- ALERTAS EN CELDAS (estatus y proceso) --- */
+.alert.d-inline-block {
+  min-width: 100px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.75rem;
+}
+.alert-success {
+  background-color: #d8f3dc !important;
+  color: #2a6f37 !important;
+  border: none;
+}
+.alert-warning {
+  background-color: #fff3cd !important;
+  color: #856404 !important;
+  border: 1px solid #ffeeba;
+}
+.alert-danger {
+  background-color: #f8d7da !important;
+  color: #721c24 !important;
+  border: 1px solid #f5c6cb;
+}
+/* --- SCROLL EN CASO DE MUCHAS FILAS --- */
+.table-container {
+  
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
+  overflow-y: auto;
+  height: 80vh;
+  padding: 20px;
+}
+
+
+.table-container thead th {
+  position: sticky;
+  top: 0;
+  background-color: #f8f9fa;  /* color del encabezado */
+  z-index: 2;                 /* evita que lo tape el contenido */
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1); /* sutil sombra inferior */
+}

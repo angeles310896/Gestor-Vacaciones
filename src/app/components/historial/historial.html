@@ -1,122 +1,53 @@
-<div class="historial-container" *ngIf="!mostrarPlantilla" role="region" aria-labelledby="historial-title">
-  <h2 id="historial-title">Historial de Vacaciones</h2>
-  <!-- Spinner accesible -->
-  <div *ngIf="isLoading" class="spinner-overlay" role="status" aria-live="polite" aria-label="Actualizando datos">
-    <div class="spinner-box" aria-hidden="false">
-      <div class="spinner" aria-hidden="true"></div>
-      <div class="spinner-text">Actualizando datos…</div>
-    </div>
-  </div>
-  <!-- Filtros (usa ngModel como en tu TS) -->
-  <div class="filtros" role="region" aria-label="Filtros del historial">
-    <div>
-      <label for="estado">Filtrar por estado:</label>
-      <select
-        id="estado"
-        name="estado"
-        [(ngModel)]="estadoFiltro"
-        (change)="actualizarFiltro()"
-        [disabled]="isLoading"
-        aria-label="Filtrar por estado">
-        <option value="Todos">Todos</option>
-        <option value="Pendiente">Pendiente</option>
-        <option value="Aprobada">Aprobada</option>
-        <option value="Rechazada">Rechazada</option>
-      </select>
-    </div>
-    <div>
-      <label for="anio">Filtrar por año:</label>
-      <select
-        id="anio"
-        name="anio"
-        [(ngModel)]="anioFiltro"
-        (change)="actualizarFiltro()"
-        [disabled]="isLoading"
-        aria-label="Filtrar por año">
-        <option value="Todos">Todos</option>
-        <option *ngFor="let anio of aniosDisponibles" [value]="anio">{{ anio }}</option>
-      </select>
-    </div>
-    <div>
-      <!-- Botón Limpiar: realiza la limpieza inline y llama a actualizarFiltro() sin necesitar métodos nuevos -->
-      <button
-        type="button"
-        class="btn"
-        (click)="estadoFiltro = 'Todos'; anioFiltro = 'Todos'; actualizarFiltro()"
-        [disabled]="isLoading"
-        aria-label="Limpiar filtros">
-        Limpiar
-      </button>
-    </div>
-  </div>
-  <!-- Tabla accesible -->
-  <div class="table-responsive" role="region" aria-labelledby="historial-title" aria-describedby="tablaHistorialDescripcion">
-    <table role="table" aria-describedby="tablaHistorialDescripcion">
-      <caption id="tablaHistorialDescripcion" class="visually-hidden">
-        Tabla con el historial de solicitudes: Fecha, Días solicitados, Motivo, Estado, Proceso, Comentarios y Acciones.
-      </caption>
-      <thead role="rowgroup">
-        <tr role="row">
-          <th scope="col" role="columnheader">Fecha de Solicitud</th>
-          <th scope="col" role="columnheader">Días Solicitados</th>
-          <th scope="col" role="columnheader">Motivo</th>
-          <th scope="col" role="columnheader">Estado</th>
-          <th scope="col" role="columnheader">Proceso</th>
-          <th scope="col" role="columnheader">Comentarios</th>
-          <th scope="col" role="columnheader">Acciones</th>
-        </tr>
-      </thead>
-      <tbody role="rowgroup">
-        <tr *ngFor="let solicitud of solicitudesFiltradas" role="row">
-          <td role="cell">{{ solicitud.fecha_solicitud }}</td>
-          <td role="cell">
-            <div class="row">
-              <div class="col-3" *ngFor="let dia of solicitud.dias_solicitados">{{ dia }}</div>
-            </div>
-          </td>
-          <td role="cell">{{ solicitud.motivo }}</td>
-          <td role="cell"
-              [ngClass]="{
-                'estado-aprobada': solicitud.estatus === 'Aprobada',
-                'estado-pendiente': solicitud.estatus === 'Pendiente',
-                'estado-rechazada': solicitud.estatus === 'Rechazada'
-              }">
-            {{ solicitud.estatus }}
-          </td>
-          <td role="cell">{{ solicitud.proceso }}</td>
-          <td role="cell">{{ solicitud.observaciones || '—' }}</td>
-          <td role="cell">
-            <!-- "Ver más" es un botón, accesible por teclado -->
-            <button
-              type="button"
-              (click)="verDetalles(solicitud)"
-              [disabled]="isLoading"
-              aria-label="Ver más detalles de la solicitud del {{ solicitud.fecha_solicitud }}">
-              Ver más
-            </button>
-          </td>
-        </tr>
-        <tr *ngIf="solicitudesFiltradas?.length === 0 && !isLoading" role="row">
-          <td role="cell" colspan="7" class="text-center text-muted">
-            {{ mensajeHistorial || 'No hay registros disponibles' }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+<h2>Historial de solicitudes</h2>
+
+<div *ngIf="mensajeHistorial" class="alert alert-info">
+  {{ mensajeHistorial }}
 </div>
-<!-- Modal (sin cambios en la lógica) -->
-<div class="modal-overlay" *ngIf="mostrarPlantilla" role="dialog" aria-modal="true" aria-label="Detalle de solicitud">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3 class="modal-title">Detalle de Solicitud</h3>
-      <div class="modal-actions">
-        <button class="print-btn" [disabled]="isLoading" aria-label="Imprimir solicitud">Imprimir</button>
-        <button class="close-modal-btn" (click)="mostrarPlantilla = false" [disabled]="isLoading" aria-label="Cerrar detalle">Cerrar</button>
-      </div>
-    </div>
-    <div class="solicitud-wrapper">
-      
-    </div>
-  </div>
+
+<div class="table-container">
+    <table *ngIf="historialUsuario.length > 0" class="table table-striped">
+        <thead>
+            <tr>
+                <th>Fecha de solicitud</th>
+                <th>Motivo</th>
+                <th>Días solicitados</th>
+                <th>N° de días</th>
+                <th>Estado</th>
+                <th>Proceso</th>
+                <th>Observaciones</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>    
+            <tr *ngFor="let h of historialUsuario">    
+                <td>{{ h.fecha_solicitud }}</td>    
+                <td>{{ h.motivo }}</td>    
+                <td class="fechas-celda">    
+                    <div *ngFor="let dia of h.dias_solicitados?.split(',')">{{ dia }}</div>    
+                </td>    
+                <td>{{ h.contador_dias }}</td>    
+                <td>                                            
+                    <div class="alert d-inline-block py-1 mb-0 text-center" [ngClass]="{
+                        'alert-warning': h.estatus === 'Pendiente' || h.estatus?.includes('Pre-aprobada'),    
+                        'alert-success': h.estatus === 'Aprobada',
+                        'alert-danger': h.estatus === 'Rechazada'}">
+                        {{ h.estatus }}                        
+                    </div>
+                </td>      
+                <td>      
+                    <div class="alert d-inline-block py-1 mb-0 text-center" [ngClass]="{
+                        'alert-warning': h.proceso?.includes('Enviada'),            
+                        'alert-success': h.proceso?.includes('Aprobada') || h.proceso?.includes('Autorizada'),            
+                        'alert-danger': h.proceso?.includes('Rechazada')}">
+                        {{ h.proceso }}
+                    </div>      
+                </td>      
+                <td>{{ h.observaciones }}</td>    
+                <td>
+                    <button>ver</button>
+                </td>
+                <td><button>ver</button></td>
+            </tr>
+        </tbody>
+    </table>
 </div>

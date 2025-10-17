@@ -1,11 +1,13 @@
 <div class="row">  
   <div class="col-3">  
     <div class="list-group p-3 shadow-sm rounded bg-light" id="list-tab" role="tablist">            
-      <button class="btn btn-agregar  mt-3" (click)="abrirFormulario()">Nuevo empleado</button>      
+      <button class="btn btn-agregar mt-3" (click)="abrirFormulario()">Nuevo empleado</button>      
       <div class="mt-2">
         <div *ngIf="usuarioActual?.fk_id_tipo_usuario == 3 || usuarioActual?.fk_id_tipo_usuario == 2">
           <div *ngFor="let area of areasAgrupadas">
-            <button class="btn btn-area w-100 text-start mb-1" (click)="area.abierto = !area.abierto">{{ area.nombre }} ({{ area.empleados.length }} empleados)</button>
+            <button class="btn btn-area w-100 text-start mb-1" (click)="area.abierto = !area.abierto">
+              {{ area.nombre }} ({{ area.empleados.length }} empleados)
+            </button>
             <div *ngIf="area.abierto" class="ps-3">                                          
               <div *ngIf="area.gerente" class="mb-2 p-2 rounded bg-light border d-flex align-items-center justify-content-between">                    
                 <div class="w-100">
@@ -18,8 +20,12 @@
                 </button>
               </div>                                        
               <div *ngFor="let e of area.empleados" class="d-flex align-items-center justify-content-between mb-1 p-2 rounded bg-light border">              
-                <button class="btn text-start p-0 border-0 bg-transparent flex-grow-1" (click)="verHistorial(e.id_usuario)">{{ e.nombre }} {{ e.apellidos }}</button>              
-                <button class="btn btn-sm btn-outline-secondary ms-2" (click)="editarUsuario(e)" title="Editar usuario"><i class="bi bi-pencil-fill"></i></button>               
+                <button class="btn text-start p-0 border-0 bg-transparent flex-grow-1" (click)="verHistorial(e.id_usuario)">
+                  {{ e.nombre }} {{ e.apellidos }}
+                </button>              
+                <button class="btn btn-sm btn-outline-secondary ms-2" (click)="editarUsuario(e)" title="Editar usuario">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>               
               </div>              
             </div>              
           </div>
@@ -27,19 +33,24 @@
       </div>
     </div>
   </div>
+
   <div class="col-9">      
-    <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" >      
-      <div class="row g-3" *ngIf="Formulario">    
+    <div class="tab-content shadow-sm rounded bg-light" id="nav-tabContent">      
+      
+      <!-- Formulario -->
+      <div class="row g-3 p-3" *ngIf="Formulario">    
         <div class="col-12 text-start">
           <button class="btn btn-danger" type="button" (click)="Formulario = false"><i class="bi bi-arrow-left-short"></i></button>
         </div>
         <div class="col-md-6">    
           <label>Nombre</label>    
-          <input class="form-control" name="nombre" type="text" [(ngModel)]="usuario.nombre" (ngModelChange)="usuario.nombre = capitalWord($event); generarContrasena()">
+          <input class="form-control" name="nombre" type="text" [(ngModel)]="usuario.nombre" 
+                 (ngModelChange)="usuario.nombre = capitalWord($event); generarContrasena()">
         </div>
         <div class="col-md-6">
           <label>Apellidos</label>
-          <input class="form-control" name="apellidos" type="text" [(ngModel)]="usuario.apellidos" (ngModelChange)="usuario.apellidos = capitalWord($event); generarContrasena()"/>
+          <input class="form-control" name="apellidos" type="text" [(ngModel)]="usuario.apellidos" 
+                 (ngModelChange)="usuario.apellidos = capitalWord($event); generarContrasena()"/>
         </div>      
         <div class="col-md-6">      
           <label>Fecha ingreso</label>
@@ -47,8 +58,9 @@
         </div>      
         <div class="col-md-6">        
           <label>Correo</label>        
-          <input class="form-control" name="correo" type="email" [(ngModel)]="usuario.correo" (ngModelChange)="usuario.correo">      
+          <input class="form-control" name="correo" type="email" [(ngModel)]="usuario.correo">      
         </div>
+
         <ng-container *ngIf="usuarioActual?.fk_id_tipo_usuario != 2">        
           <div class="col-md-6">          
             <label>Tipo de usuario</label>          
@@ -56,17 +68,20 @@
               <option *ngFor="let t of tipos" [value]="t.id_tipo_usuario">{{ t.tipo_usuario }}</option>          
             </select>        
           </div>
+
           <div class="col-md-6" *ngIf="usuario.fk_id_tipo_usuario == 1 || usuario.fk_id_tipo_usuario == 2">          
             <label>Área</label>      
             <select class="form-select" name="fk_id_area" [(ngModel)]="usuario.fk_id_area" (change)="onAreaChange()">
               <option *ngFor="let a of areas" [value]="a.id_area">{{ a.area }}</option>          
             </select>
           </div>        
+
           <div class="col-md-6" *ngIf="usuario.fk_id_tipo_usuario == 1">      
             <label>Puesto</label>                        
             <input class="form-control" type="text" [value]="getNombrePuesto()" readonly>        
           </div>              
         </ng-container>      
+
         <div class="col-md-6">      
           <label>Contraseña</label>      
           <div class="input-group">      
@@ -74,86 +89,120 @@
             <button class="btn btn-copy" type="button" (click)="copiarContrasena()"><i class="bi bi-copy"></i></button>
           </div>      
         </div>
+
         <div class="col-12 text-end">
           <button class="btn btn-guardar" (click)="guardar()">Guardar</button>                    
         </div>
       </div>                          
-      <div *ngIf="!Formulario && usuarioSeleccionado">    
-        <div class="col-12 text-start">    
+
+      <!-- Historial de usuario -->
+      <div *ngIf="!Formulario && usuarioSeleccionado">
+        <div class="col-12 text-start encabezdo-container mb-2">
           <button class="btn btn-volver" type="button" (click)="volverAPendientes()">
             <i class="bi bi-arrow-left-short"></i>
           </button>
-        </div>      
-        <h5>Historial de {{ usuarioSeleccionado.nombre }} {{ usuarioSeleccionado.apellidos }}</h5>    
-        <table class="table table-striped mt-2">    
-          <thead>    
-            <tr>    
-              <th>Fecha solicitud</th>
-              <th>Motivo</th>    
-              <th>Días solicitados</th>    
-              <th>Contador de días</th>    
-              <th>Estatus</th>    
-              <th>Proceso</th>    
-            </tr>    
-          </thead>    
-          <tbody>  
-            <tr *ngFor="let h of historialUsuario">    
-              <td>{{ h.fecha_solicitud }} </td>  
-              <td>{{ h.motivo }}</td> 
-              <td class="fechas-celda">
-  <div *ngFor="let dia of h.dias_solicitados.split(',')">
-    {{ dia | momentFormat }}
-  </div>
-</td>
-
-              <td>{{ h.contador_dias }}</td>    
-              <td>{{ h.estatus }}</td>    
-              <td>{{ h.proceso }}</td>    
-            </tr>    
-          </tbody>    
-        </table>                            
-      </div>            
-      <div *ngIf="!Formulario && !usuarioSeleccionado">  
-        <div *ngIf="solicitudesPendientes.length > 0">    
-          <h5>Solicitudes pendientes</h5>      
-          <table class="table table-striped mt-2">      
-            <thead>      
-              <tr>    
-                <th>Empleado</th>        
-                <th>Área</th>  
-                <th>Motivo</th>    
-                <th>Días solicitados</th>    
-                <th>Fecha solicitud</th>    
-                <th>Acciones</th>    
-              </tr>    
-            </thead>    
-            <tbody>    
-              <tr *ngFor="let s of solicitudesPendientes">    
-                <td>{{ s.nombre }} {{ s.apellidos }}</td>    
-                <td>{{ s.area }}</td>    
-                <td>{{ s.motivo }}</td>    
-                <td class="fechas-celda">  
-                  <div *ngFor="let dia of s.dias_solicitados.split(',')">{{ dia | momentFormat }}</div>
-                </td>
-
-                <td>{{ s.fecha_solicitud }}</td>    
-                <td>    
-                  <button class="btn btn-aceptar btn-sm me-1" (click)="responderSolicitud(s.id_solicitud, 'aprobar')">Aprobar</button>    
-                  <button class="btn btn-rechazar btn-sm" (click)="responderSolicitud(s.id_solicitud, 'rechazar')">Rechazar</button>    
-                </td>    
-              </tr>    
-            </tbody>    
-          </table>  
         </div>
-        <div *ngIf="solicitudesPendientes.length == 0" class="text-muted text-center p-5 border rounded">
-          No hay solicitudes pendientes para revisar
+
+        <h2 class="mb-3">Historial de {{ usuarioSeleccionado.nombre }} {{ usuarioSeleccionado.apellidos }}</h2>
+
+        <div class="table-container">
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>Fecha solicitud</th>
+                <th>Motivo</th>
+                <th>Días solicitados</th>
+                <th>Contador de días</th>
+                <th>Estatus</th>
+                <th>Proceso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let h of historialUsuario">
+                <td>{{ h.fecha_solicitud }}</td>
+                <td>{{ h.motivo }}</td>
+                <td class="fechas-celda">
+                  <div *ngFor="let dia of h.dias_solicitados?.split(',')">
+                    {{ dia | momentFormat }}
+                  </div>
+                </td>
+                <td>{{ h.contador_dias }}</td>
+                <td>
+                  <div class="alert d-inline-block py-1 mb-0 text-center"
+                       [ngClass]="{
+                         'alert-warning': h.estatus === 'Pendiente' || h.estatus?.includes('Pre-aprobada'),
+                         'alert-success': h.estatus === 'Aprobada',
+                         'alert-danger': h.estatus === 'Rechazada'
+                       }">
+                    {{ h.estatus }}
+                  </div>
+                </td>
+                <td>
+                  <div class="alert d-inline-block py-1 mb-0 text-center"
+                       [ngClass]="{
+                         'alert-warning': h.proceso?.includes('Enviada'),
+                         'alert-success': h.proceso?.includes('Aprobada') || h.proceso?.includes('Autorizado'),
+                         'alert-danger': h.proceso?.includes('Rechazada')
+                       }">
+                    {{ h.proceso }}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-    </div>
+
+      <!-- Solicitudes pendientes -->
+      <div *ngIf="!Formulario && !usuarioSeleccionado">        
+        <div *ngIf="solicitudesPendientes.length > 0">          
+          <h2>Solicitudes pendientes</h2>            
+          <div class="table-container">
+            <table class="table table-striped mt-2">            
+              <thead>            
+                <tr>          
+                  <th>Empleado</th>              
+                  <th>Área</th>  
+                  <th>Motivo</th>    
+                  <th>Días solicitados</th>    
+                  <th>Fecha solicitud</th>    
+                  <th>Acciones</th>    
+                </tr>    
+              </thead>          
+              <tbody>          
+                <tr *ngFor="let s of solicitudesPendientes">          
+                  <td>{{ s.nombre }} {{ s.apellidos }}</td>          
+                  <td>{{ s.area }}</td>          
+                  <td>{{ s.motivo }}</td>          
+                  <td class="fechas-celda">        
+                    <div *ngFor="let dia of s.dias_solicitados.split(',')">{{ dia | momentFormat }}</div>      
+                  </td>      
+                  <td>{{ s.fecha_solicitud }}</td>          
+                  <td>          
+                    <button class="btn btn-success btn-sm" (click)="abrirFormularioObservaciones(s, 'aprobar')">Aprobar</button>
+                    <button class="btn btn-danger btn-sm" (click)="abrirFormularioObservaciones(s, 'rechazar')">Rechazar</button>
+                  </td>    
+                </tr>    
+              </tbody>    
+            </table>
+          </div>
+        </div>      
+        <div *ngIf="solicitudesPendientes.length == 0" class="alert alert-info">      
+          No hay solicitudes pendientes para revisar      
+        </div>            
+      </div>    
+    </div>  
   </div>
 </div>
 
-              
-
-
-
+<div *ngIf="observacionesForm" class="modal-overlay">
+  <div class="modal-box animate__animated animate__bounceIn">    
+    <h5 class="mb-3">Observaciones</h5>
+    <label>Escribe tus observaciones</label>
+    <textarea class="form-control mb-2" [(ngModel)]="observacionesModalTexto" rows="4" placeholder="Escribe tus observaciones aquí..."></textarea>
+    <div class="text-end">
+      <button class="btn btn-cancelar me-2" (click)="cerrarFormularioObservaciones()">Cancelar</button>
+      <button class="btn btn-guardar" (click)="enviarObservaciones()">Enviar</button>    
+    </div>
+  </div>
+</div>

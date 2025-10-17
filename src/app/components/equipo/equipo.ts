@@ -12,7 +12,7 @@ import { MomentFormatPipe } from '../../moment-format.pipe';
   templateUrl: './equipo.html',
   styleUrl: './equipo.scss'
 })
-export class Equipo implements OnInit {  
+export class Equipo implements OnInit {
   Formulario = false;
   tipos: any[] = [];
   areas: any[] = [];
@@ -33,77 +33,96 @@ export class Equipo implements OnInit {
   historialUsuario: any[] = [];
   solicitudesPendientes: any[] = [];
 
+  // Modal observaciones
+  observacionesForm = false;
+  observacionesModalTexto: string = '';
+  solicitudSeleccionada: any = null;
+  accionSeleccionada: 'aprobar' | 'rechazar' = 'aprobar';
 
   constructor(private server: amservicio) {}
-  
- async ngOnInit() {
-  this.usuarioActual = this.server.getUsuarioActual();
-  this.tipos = await this.server.getTipoUsuario() as any[] || [];
-  this.areas = await this.server.getAreas() as any[] || [];
 
-  if (this.usuarioActual) {
-    const jerarquia = await this.server.getJerarquia(
-      Number(this.usuarioActual.id_usuario),
-      this.usuarioActual.fk_id_tipo_usuario
-    ) as any[] || [];
+  async ngOnInit() {
+    this.usuarioActual = this.server.getUsuarioActual();
+    this.tipos = (await this.server.getTipoUsuario()) as any[] || [];
+    this.areas = (await this.server.getAreas()) as any[] || [];
 
-    this.jerarquia = jerarquia;
-    this.areasAgrupadas = this.agruparPorArea(jerarquia);
-
-    
-    if (this.usuarioActual.fk_id_tipo_usuario == 2 || this.usuarioActual.fk_id_tipo_usuario == 3) {
-      this.solicitudesPendientes = await this.server.getSolicitudesPendientes(
-        this.usuarioActual.id_usuario,
+    if (this.usuarioActual) {
+      const jerarquia = (await this.server.getJerarquia(
+        Number(this.usuarioActual.id_usuario),
         this.usuarioActual.fk_id_tipo_usuario
-      ) as any[];
+      )) as any[] || [];
+
+      this.jerarquia = jerarquia;
+      this.areasAgrupadas = this.agruparPorArea(jerarquia);
+
+      if (this.usuarioActual.fk_id_tipo_usuario == 2 || this.usuarioActual.fk_id_tipo_usuario == 3) {
+        await this.cargarSolicitudesPendientes();
+      }
+    } else {
+      this.areasAgrupadas = [];
     }
-  } else {
-    this.areasAgrupadas = [];
   }
-}
-async responderSolicitud(id_solicitud: number, accion: 'aprobar' | 'rechazar') {
-  const rol = (this.usuarioActual.fk_id_tipo_usuario == 2) ? 'gerente' : 'director';
-  const res: any = await this.server.actualizarSolicitud(id_solicitud, accion, rol);
 
-  if (res && res[0]?.RESPONSE == "1") {
-    Swal.fire({
-      title: res[0].MESSAGE,
-      icon: 'success',
-      color: '#fff',
-      confirmButtonColor: '#A1C63A',
-      background: '#041620',
-      showConfirmButton: true,
-      showClass: {
-        popup: `animate__animated animate__bounceIn`
-      },
-      hideClass: {
-        popup: `animate__animated animate__bounceOut`
-      },
-    });
-  } else {
-    Swal.fire({
-      title: 'Error al actualizar la solicitud',
-      text: res[0]?.MESSAGE || 'Ocurrió un error inesperado.',
-      icon: 'error',
-      color: '#fff',
-      confirmButtonColor: '#A1C63A',
-      background: '#041620',
-      showConfirmButton: true,
-      showClass: {
-        popup: `animate__animated animate__shakeX`
-      },
-      hideClass: {
-        popup: `animate__animated animate__bounceOut`
-      },
-    });
+  async cargarSolicitudesPendientes() {
+    if (!this.usuarioActual) return;
+    this.solicitudesPendientes = (await this.server.getSolicitudesPendientes(
+      this.usuarioActual.id_usuario,
+      this.usuarioActual.fk_id_tipo_usuario
+    )) as any[];
   }
-  this.solicitudesPendientes = await this.server.getSolicitudesPendientes(
-    this.usuarioActual.id_usuario,
-    this.usuarioActual.fk_id_tipo_usuario
-  ) as any[];
-}
 
+  // ================= Modal Observaciones =================
+  abrirFormularioObservaciones(solicitud: any, accion: 'aprobar' | 'rechazar') {
+    this.solicitudSeleccionada = solicitud;
+    this.accionSeleccionada = accion;
+    this.observacionesModalTexto = solicitud.observaciones || '';
+    this.observacionesForm = true;
+  }
 
+  cerrarFormularioObservaciones() {
+    this.observacionesForm = false;
+  }
+
+  async enviarObservaciones() {
+    if (!this.solicitudSeleccionada) return;
+
+    try {
+      const id_solicitud = this.solicitudSeleccionada.id_solicitud;
+      const rol = (this.usuarioActual.fk_id_tipo_usuario == 2) ? 'gerente' : 'director';
+
+      await this.server.actualizarSolicitudConObservaciones(
+        id_solicitud,
+        this.accionSeleccionada,
+        rol,
+        this.observacionesModalTexto
+      );
+
+      Swal.fire({
+        title: 'Observaciones enviadas',
+        icon: 'success',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        timer: 1500,
+        showConfirmButton: false
+      });
+
+      this.observacionesForm = false;
+      await this.cargarSolicitudesPendientes();
+    } catch (error) {
+      console.error('Error al actualizar solicitud:', error);
+      Swal.fire({
+        title: 'Error',
+        text: 'No se pudo actualizar la solicitud.',
+        icon: 'error',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620'
+      });
+    }
+  }
+
+  // ================= Gestión de usuario =================
   abrirFormulario() {
     this.usuario = {
       nombre: '',
@@ -149,45 +168,33 @@ async responderSolicitud(id_solicitud: number, accion: 'aprobar' | 'rechazar') {
       this.usuario.fk_id_puesto = this.mapAreaToPuesto(Number(this.usuario.fk_id_area));
     }
   }
- 
-  copiarContrasena() {  
+
+  copiarContrasena() {
     navigator.clipboard.writeText(this.usuario.contrasena).then(() => {
       Swal.fire({
         title: 'Contraseña copiada',
         icon: 'success',
-        color: '#fff',          
+        color: '#fff',
         confirmButtonColor: '#A1C63A',
-        background: '#041620',        
-        showClass: {
-          popup: `animate__animated animate__bounceIn`        
-        },    
-        hideClass: {          
-          popup: `animate__animated animate__bounceOut`          
-        }          
-      });    
-    });    
+        background: '#041620',
+        showClass: { popup: `animate__animated animate__bounceIn` },
+        hideClass: { popup: `animate__animated animate__bounceOut` }
+      });
+    });
   }
-        
-    
-  generarContrasena() {
-  
-  if (!this.usuario.id_usuario) {
-    const n = (this.usuario.nombre || '').trim().toUpperCase();
-    const a = (this.usuario.apellidos || '').trim().toUpperCase();
-    
-    const letraNombre = n.charAt(0) || 'X';
-    const letraApellido = a.charAt(0) || 'X';
-    const iniciales = `${letraNombre}${letraApellido}`;
-    
-    const randomNum = Math.floor(100 + Math.random() * 900);
-    
-    this.usuario.contrasena = `PLAD@${iniciales}${randomNum}`;
-  }
-}
 
-  
-  async guardar() {    
-    if (!this.usuario.id_usuario) this.generarContrasena();    
+  generarContrasena() {
+    if (!this.usuario.id_usuario) {
+      const n = (this.usuario.nombre || '').trim().toUpperCase();
+      const a = (this.usuario.apellidos || '').trim().toUpperCase();
+      const iniciales = `${n.charAt(0) || 'X'}${a.charAt(0) || 'X'}`;
+      const randomNum = Math.floor(100 + Math.random() * 900);
+      this.usuario.contrasena = `PLAD@${iniciales}${randomNum}`;
+    }
+  }
+
+  async guardar() {
+    if (!this.usuario.id_usuario) this.generarContrasena();
     if (this.usuarioActual && Number(this.usuarioActual.fk_id_tipo_usuario) === 2) {
       this.usuario.fk_id_tipo_usuario = 1;
       this.usuario.fk_id_area = this.usuarioActual.fk_id_area;
@@ -196,75 +203,70 @@ async responderSolicitud(id_solicitud: number, accion: 'aprobar' | 'rechazar') {
 
     if (!this.camposValidos()) {
       Swal.fire({
-          title: 'Faltan datos por llenar',          
-          icon: 'warning',
-          color: '#fff',
-          confirmButtonColor: '#A1C63A',
-          background: '#041620',
-          showConfirmButton: true,
-          showClass: {
-            popup: `animate__animated animate__shakeX`
-          },
-          hideClass: {
-            popup: `animate__animated animate__bounceOut`
-          },
-        });
+        title: 'Faltan datos por llenar',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showClass: { popup: `animate__animated animate__shakeX` },
+        hideClass: { popup: `animate__animated animate__bounceOut` },
+      });
       return;
     }
-    if (this.usuario.fk_id_tipo_usuario == 2) {    
-      this.usuario.fk_id_puesto = 4;    
-    } else if (this.usuario.fk_id_tipo_usuario == 3) {    
+
+    if (this.usuario.fk_id_tipo_usuario == 2) this.usuario.fk_id_puesto = 4;
+    else if (this.usuario.fk_id_tipo_usuario == 3) {
       this.usuario.fk_id_area = 5;
       this.usuario.fk_id_puesto = 5;
     }
-          
-    let res: any;    
-    if (this.usuario.id_usuario) {                      
-      res = await this.server.updateUsuario(this.usuario);          
+
+    let res: any;
+    if (this.usuario.id_usuario) {
+      res = await this.server.updateUsuario(this.usuario);
       Swal.fire({
-        title: 'Se edito el usuario correctamente',      
-        icon: 'success',      
-        showConfirmButton: true,    
+        title: 'Se editó el usuario correctamente',
+        icon: 'success',
+        showConfirmButton: true,
         color: '#fff',
-          confirmButtonColor: '#A1C63A',
-          background: '#041620',  
-        showClass: {                
-          popup: `animate__animated animate__bounceIn`      
-        },          
-        hideClass: {        
-          popup: `animate__animated animate__bounceOut`        
-        },        
-      });     
-    } else {            
-      res = await this.server.addUsuario(this.usuario);    
-    }    
-    this.Formulario = false;    
-    if (this.usuarioActual) {        
-      const jerarquia = await this.server.getJerarquia(          
-        Number(this.usuarioActual.id_usuario),            
-        this.usuarioActual.fk_id_tipo_usuario                
-      ) as any[] || [];      
-      this.jerarquia = jerarquia;      
-      this.areasAgrupadas = this.agruparPorArea(jerarquia);      
-    }    
-  }  
-  async verHistorial(id_usuario: number) {  
-    this.Formulario = false;   
-    const usuario = this.jerarquia.find(u => u.id_usuario == id_usuario);  
-    this.usuarioSeleccionado = usuario;  
-    this.historialUsuario = await this.server.obtenerHistorial(id_usuario) as any[];
-  }  
-  
-  editarUsuario(usuario: any) {  
-    this.usuario = { ...usuario };  
-    this.Formulario = true;  
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showClass: { popup: `animate__animated animate__bounceIn` },
+        hideClass: { popup: `animate__animated animate__bounceOut` },
+      });
+    } else {
+      res = await this.server.addUsuario(this.usuario);
+    }
+
+    this.Formulario = false;
+
+    if (this.usuarioActual) {
+      const jerarquia = (await this.server.getJerarquia(
+        Number(this.usuarioActual.id_usuario),
+        this.usuarioActual.fk_id_tipo_usuario
+      )) as any[] || [];
+      this.jerarquia = jerarquia;
+      this.areasAgrupadas = this.agruparPorArea(jerarquia);
+    }
   }
-  
-  getNombrePuesto(): string {  
+
+  async verHistorial(id_usuario: number) {
+  this.Formulario = false;
+  this.usuarioSeleccionado = this.jerarquia.find(u => u.id_usuario == id_usuario);
+  const res: unknown = await this.server.obtenerHistorial(id_usuario);
+  this.historialUsuario = Array.isArray(res) ? res : [];
+}
+
+
+  editarUsuario(usuario: any) {
+    this.usuario = { ...usuario };
+    this.Formulario = true;
+  }
+
+  getNombrePuesto(): string {
     switch (Number(this.usuario.fk_id_puesto)) {
       case 1: return 'Programador';
-      case 2: return 'Diseñador';  
-      case 3: return 'Técnico';    
+      case 2: return 'Diseñador';
+      case 3: return 'Técnico';
       case 4: return 'Gerente';
       case 5: return 'Director';
       default: return '';
@@ -281,44 +283,37 @@ async responderSolicitud(id_solicitud: number, accion: 'aprobar' | 'rechazar') {
     }
   }
 
-  
-  agruparPorArea(lista: any[]) {  
-    const agrupado: any[] = [];  
-    const porArea = new Map<number, any>();  
-    for (const u of lista) {  
-      const id = Number(u.fk_id_area || 0);    
+  agruparPorArea(lista: any[]) {
+    const agrupado: any[] = [];
+    const porArea = new Map<number, any>();
+    for (const u of lista) {
+      const id = Number(u.fk_id_area || 0);
       if (id === 5) continue;
-      if (!porArea.has(id)) {    
-        porArea.set(id, {  
+      if (!porArea.has(id)) {
+        porArea.set(id, {
           nombre: u.area || 'Sin área',
-          id_area: id,    
-          abierto: false,  
-          gerente: null,  
+          id_area: id,
+          abierto: false,
+          gerente: null,
           empleados: []
         });
-      }      
-      const grupo = porArea.get(id);      
-      if (Number(u.fk_id_tipo_usuario) === 2) {      
-        grupo.gerente = u;
-      } else if (Number(u.fk_id_tipo_usuario) === 1) {
-        grupo.empleados.push(u);
       }
+      const grupo = porArea.get(id);
+      if (Number(u.fk_id_tipo_usuario) === 2) grupo.gerente = u;
+      else if (Number(u.fk_id_tipo_usuario) === 1) grupo.empleados.push(u);
     }
     porArea.forEach(v => agrupado.push(v));
     return agrupado;
- }
+  }
 
-volverAPendientes() {
-  this.usuarioSeleccionado = null;
-  this.historialUsuario = [];
-  this.Formulario = false;  
-}
-capitalWord(texto: string): string {
-  if (!texto) return '';
-  return texto
-    .toLowerCase()
-    .replace(/\b\w/g, c => c.toUpperCase());
-}
+  volverAPendientes() {
+    this.usuarioSeleccionado = null;
+    this.historialUsuario = [];
+    this.Formulario = false;
+  }
 
- 
+  capitalWord(texto: string): string {
+    if (!texto) return '';
+    return texto.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  }
 }
