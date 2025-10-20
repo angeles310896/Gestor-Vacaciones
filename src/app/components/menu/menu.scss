@@ -2,6 +2,7 @@
 .col-3 .list-group {
   border-radius: 12px;
   box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
+  background-color: black;
   overflow-y: auto;
   height: 100%;
 }
@@ -39,7 +40,7 @@
   color: white;
   padding: 6px;
   border-radius: 50%;
-  font-size: 16px;
+  font-size: 10px;
   cursor: pointer;
 }
 
@@ -53,14 +54,14 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 /* Botón de la imagen del perfil*/
 .imagen-boton {
   position: relative;
-  width: 150px;
-  height: 150px;
+  width: 140px;
+  height: 140px;
   border-radius: 50%;
   overflow: hidden;
   cursor: pointer;
