@@ -95,7 +95,6 @@ h2 {
 .table-container thead th {
   position: sticky;
   top: 0;
-  background-color: #f8f9fa;  /* color del encabezado */
-  z-index: 2;                 /* evita que lo tape el contenido */
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1); /* sutil sombra inferior */
+  z-index: 2;        
+
 }
