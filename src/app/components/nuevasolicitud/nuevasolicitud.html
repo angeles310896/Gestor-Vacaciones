@@ -1,14 +1,15 @@
 <div class="container mt-5">
     <!-- Selección de días -->
-    <div class="row mb-4">
-        <div class="col-md-4">
+    <div class="row">
+        <div class="col-md-4 mb-4">
             <label for="dias" class="form-label">Seleccionar días</label>
-            <input id="dias" type="date" class="form-control cursor-pointer" [min]="hoy"
-                [(ngModel)]="diaSelecionadoInput" (change)="agregaDia()" />
+            <input [(ngModel)]="diaSelecionadoInput" id="dias" type="date" class="form-control" [min]="hoy"
+                (change)="agregaDia()" />
         </div>
-        <div class="col-md-8">
+        <div class="col-md-8 mb-4">
+            <label for="motivo" class="form-label">Días seleccionados</label>
             <div class="card shadow-sm border-0">
-                <div class="card-header">Días seleccionados</div>
+                <!--<div class="card-header">Días seleccionados</div>-->
                 <div class="card-body p-3">
                     <div class="d-flex flex-wrap gap-2">
                         <div class="badge d-flex align-items-center justify-content-between px-3 py-2"
@@ -40,14 +41,13 @@
                 <option value="2">Permiso</option>
             </select>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-6" *ngIf="firma === null">
             <label class="form-label d-block">Firma</label>
-            <label class="btn btn-primary ">
+            <label class="btn btn-primary">
                 <i class="bi bi-pen"></i> Subir
                 <input type="file" (change)="firmaCargada($event)" accept="image/*" hidden />
             </label>
             {{nombreFirma}}
-
         </div>
     </div>
 

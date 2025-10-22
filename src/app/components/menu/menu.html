@@ -25,6 +25,9 @@
                     <li class="nav-item" *ngIf="permiso()">
                         <a class="nav-link" (click)="Equipo()">Mi equipo</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" (click)="verCumples()">Cumpleaños</a>
+                    </li>
                 </ul>
 
                 <!-- Botón salir alineado a la derecha -->
@@ -50,7 +53,8 @@
             <div class="perfil-container mb-2">
                 <div class="position-relative text-center">
                     <label for="fotoInput" class="imagen-boton">
-                        <img id="ImagenPerfilM2" class="perfil-imagen" [src]="fotoUsuario || 'img/user.png'"
+                        <img id="ImagenPerfilM2" class="perfil-imagen"
+                            [src]="fotoUsuario || crearAvatarIniciales(nombreUsuario, apellidosUsuario)"
                             title="Editar foto" />
                     </label>
                     <input id="fotoInput" type="file" accept="image/*" (change)="subirImagen($event)" hidden />
@@ -78,36 +82,42 @@
             <!-- Métricas -->
             <div class="text-center mb-3">
                 <div class="card">
-                    <div class="card-header badge bg-primary">Tiempo en la empresa:</div>
+                    <div class="card-header badge bg-primary">Tiempo en la empresa</div>
                     <div class="card-body">{{getAntiguedad}}</div>
                 </div>
             </div>
 
             <div class="text-center mb-3">
                 <div class="card">
-                    <div class="card-header badge bg-success">Vacaciones correspondientes:</div>
+                    <div class="card-header badge bg-success">Vacaciones correspondientes</div>
                     <div class="card-body">{{vacacionesTotalesUsuario}} días</div>
                 </div>
             </div>
 
             <div class="text-center mb-3">
                 <div class="card">
-                    <div class="card-header badge bg-secondary">Vacaciones disfrutadas:</div>
+                    <div class="card-header badge bg-secondary">Vacaciones solicitadas</div>
                     <div class="card-body">{{vacacionesDisfrutadasUsuario}} días</div>
                 </div>
             </div>
 
             <div class="text-center mb-3">
                 <div class="card">
-                    <div class="card-header badge bg-warning text-dark">Vacaciones disponibles:</div>
+                    <div class="card-header badge bg-warning text-dark">Vacaciones disponibles</div>
                     <div class="card-body">{{vacacionesDisponiblesUsuario}} días</div>
                 </div>
             </div>
 
             <div class="text-center mb-3">
                 <div class="card">
-                    <div class="card-header badge bg-danger text-dark">Vacaciones no disfrutadas:</div>
-                    <div class="card-body">0 días</div>
+                    <div class="card-header badge bg-danger text-dark">Días no disfrutados</div>
+                    <div class="card-body-scroll">
+                        2024 - 2025 0 días<br>
+                        2023 - 2023 1 días<br>
+                        2022 - 2023 5 días<br>
+                        2021 - 2022 3 días<br>
+                        2020 - 2021 4 días
+                    </div>
                 </div>
             </div>
         </div>
@@ -117,20 +127,25 @@
     <div class="col-9">
         <!--MODIFICADO POR ÁNGEL-->
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
-            *ngIf="!mostrarSolicitud && !mostrarHistorial &&!team">
+            *ngIf="!mostrarSolicitud && !mostrarHistorial &&!mostrarCumples &&!team">
             <!--FIN MODIFICADO-->
-            <h2>Calendario de Feriados</h2>
+            <h2>Fechas importantes</h2>
             <app-festivos *ngIf="mostrarFestivos" [tipoUsuario]="id_tipoUsuario"></app-festivos>
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="mostrarSolicitud">
             <h2>Nueva solicitud</h2>
             <app-nuevasolicitud [idUsuario]="id_usuario" [diasDiponibles]="vacacionesDisponiblesUsuario"
-                (vacacionesActualizadas)="actualizarVacaciones($event)"></app-nuevasolicitud>
+                [firma]="firmaUsuario" (vacacionesActualizadas)="actualizarVacaciones($event)"></app-nuevasolicitud>
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="mostrarHistorial">
             <app-historial [usuario]="arrayUsuario[0]"></app-historial>
+        </div>
+        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
+            *ngIf="mostrarCumples">
+            <h2>Cumpleaños</h2>
+            <app-cumples [usuActual]="arrayPerfil"></app-cumples>
         </div>
         <div class="perfil-modal" *ngIf="mostrarPerfil">
             <app-perfil (cerrar)="mostrarPerfil = false" [arrayPerfil]="arrayPerfil"
