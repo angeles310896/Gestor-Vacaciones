@@ -1,0 +1,70 @@
+/* Tarjetas de informacion de cumpleaños */
+.cumple-card {
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.card-header {
+    font-weight: bold;
+    font-size: 1rem;
+    text-align: center;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-header-pasado {
+    background-color: #65848c;
+    color: white;
+}
+
+.card-header-hoy {
+    background-color: #237354;
+    color: white;
+}
+
+.card-header-futuro {
+    background-color: #a9cb54;
+    color: white;
+}
+
+.card-body {
+    font-size: 0.95rem;
+    //padding: 0.6rem;
+}
+
+.cumple-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Imagen de cumpleaños */
+.cumple-imagen {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 2px solid #07a59b;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+/* Hover de Imagen de perfil */
+.cumple-imagen:hover {
+    transform: scale(1.20);
+}
+
+.scroll {
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 1rem;
+}
+
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+}

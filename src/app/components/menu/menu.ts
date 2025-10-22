@@ -5,6 +5,7 @@ import { Festivos } from "../festivos/festivos";
 import { Nuevasolicitud } from "../nuevasolicitud/nuevasolicitud";
 import { Historial } from "../historial/historial";
 import { Equipo } from '../equipo/equipo';
+import { Cumples } from '../cumples/cumples';
 import  moment from "moment"
 import "moment/locale/es";
 import { Perfil } from "../perfil/perfil";
@@ -15,7 +16,7 @@ import 'animate.css';
 
 @Component({
   selector: 'app-menu',
-  imports: [CommonModule, FormsModule, Historial, Nuevasolicitud, Festivos, Equipo, Perfil],
+  imports: [CommonModule, FormsModule, Historial, Nuevasolicitud, Festivos, Equipo, Cumples, Perfil],
   templateUrl: './menu.html',
   styleUrl: './menu.scss'
 })
@@ -39,6 +40,7 @@ export class Menu implements OnInit {
   id_usuario = 0;
   id_tipoUsuario = 0;
   fotoUsuario: string = "";
+  firmaUsuario: string | ArrayBuffer | null = null;
   
   fechaActual = new Date();
   rangoTrabajo: any = 0;
@@ -48,23 +50,20 @@ export class Menu implements OnInit {
   mostrarHistorial = false;
   mostrarPerfil = false;
   mostrarFestivos = true;
+  mostrarCumples = false;
   //AGREGADO POR ÁNGEL
   team = false;
   //
   ngOnInit(): void {
     this.arrayPerfil = this.arrayUsuario;
     this.cargarDatosUsuario();
-    this.verificarVacacionesDisponibles();
-
+    
     var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso + "T00:00:00");
-    console.log(this.arrayUsuario[0]?.fecha_ingreso)
-    console.log(ingreso);
     this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
-    console.log(this.rangoTrabajo);
     this.getAntiguedad = `${this.rangoTrabajo.years} años, ${this.rangoTrabajo.months} meses, ${this.rangoTrabajo.days} días`;
-    console.log(this.getAntiguedad);
 
      this.verificarVacacioneTotales()
+     this.verificarVacacionesDisponibles();
      //AGREGADO POR ÁNGEL
      this.id_tipoUsuario = Number(this.arrayUsuario[0]?.fk_id_tipo_usuario || 0);
      //
@@ -87,6 +86,7 @@ export class Menu implements OnInit {
     this.fechaIngresoUsuario = moment(this.arrayUsuario[0]?.fecha_ingreso).format('LL');
     this.vacacionesTotalesUsuario = 0;
     this.fotoUsuario = this.arrayUsuario[0]?.foto;
+    this.firmaUsuario = this.arrayUsuario[0]?.firma;
   }
 
   actualizarVacaciones(diasUsados: number) {
@@ -102,6 +102,7 @@ export class Menu implements OnInit {
     this.mostrarFestivos = false;
     this.mostrarHistorial = false;
     this.mostrarSolicitud = true;
+    this.mostrarCumples = false;
     this.team = false;
   }
 
@@ -109,6 +110,7 @@ export class Menu implements OnInit {
     this.mostrarFestivos = false;
     this.mostrarSolicitud = false;
     this.mostrarHistorial = true;
+    this.mostrarCumples = false;
     this.team = false;
   }
 
@@ -117,6 +119,7 @@ export class Menu implements OnInit {
     this.mostrarSolicitud = false;
     this.mostrarHistorial = false;
     this.mostrarPerfil = false;
+    this.mostrarCumples = false;
     this.team = false;
   }
 
@@ -125,6 +128,15 @@ export class Menu implements OnInit {
     this.mostrarSolicitud = false;
     this.mostrarHistorial = false;
     this.mostrarFestivos = false;
+    this.mostrarCumples = false;
+  }
+
+  verCumples() {
+    this.mostrarCumples = true;
+    this.mostrarSolicitud = false;
+    this.mostrarHistorial = false;
+    this.mostrarPerfil = false;
+    this.team = false;
   }
 
   permiso(): boolean {
@@ -146,13 +158,10 @@ export class Menu implements OnInit {
       const bloquesExtra = Math.floor((años - 6) / 5) + 1;
       this.vacacionesTotalesUsuario = 20 + bloquesExtra * 2;
     }
-    console.log("Vacaciones totales actualizadas: ", this.vacacionesTotalesUsuario);
   }
 
   async verificarVacacionesDisponibles(){
-    console.log(this.id_usuario)
     let resp: any = await this.server.validaSolicitudes(this.id_usuario)
-    console.log(resp)
 
     let sumaDias: number = 0;
 
@@ -164,12 +173,36 @@ export class Menu implements OnInit {
     this.vacacionesDisponiblesUsuario = (this.vacacionesTotalesUsuario - this.vacacionesDisfrutadasUsuario) || 0;
   }
 
+  crearAvatarIniciales(nombre: string, apellidos: string): string {
+  const iniciales = `${nombre.charAt(0)}${apellidos.charAt(0)}`.toUpperCase();
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+      <rect width="100%" height="100%" fill="#591d6c"/>
+      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
+            font-size="40" fill="#fff" font-family="Arial, sans-serif">${iniciales}</text>
+    </svg>`;
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
+  }
+
   subirImagen(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
-        Swal.fire("Imagen muy grande", "El tamaño máximo permitido es 2 MB", "warning");
-        return;
+        Swal.fire({
+          title: "Imagen muy grande. El tamaño máximo permitido es 2 MB.",          
+          icon: 'warning',
+                color: '#fff',
+                confirmButtonColor: '#A1C63A',
+                background: '#041620',
+                showConfirmButton: true,
+                showClass: {
+                  popup: `animate__animated animate__shakeX`
+                },
+                  hideClass: {
+                  popup: `animate__animated animate__bounceOut`
+                },
+              });
+              return;
       }
       const reader = new FileReader();
       reader.onload = () => {
@@ -187,11 +220,11 @@ function intervaloDuracion({ start, end }: { start: Date; end: Date; }) {
   let months = end.getMonth() - start.getMonth();
   let days = end.getDate() - start.getDate();
 
-  console.log(end.getDate());
-  console.log(start.getDate());
-  console.log(years);
-  console.log(months);
-  console.log(days);
+  //console.log(end.getDate());
+  //console.log(start.getDate());
+  //console.log(years);
+  //console.log(months);
+  //console.log(days);
 
   if (days < 0) {
     months -= 1;

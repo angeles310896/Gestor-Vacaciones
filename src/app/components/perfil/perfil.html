@@ -17,26 +17,44 @@
             [ngClass]="{'is-invalid': !esCorreoValido(correo), 'is-valid': esCorreoValido(correo)}">
 
         <label>Contraseña</label>
-        <div class="input-group">
-            <div class="col-8 position-relative flex-grow-1">
+        <div class="input-group mb-3">
+            <div class="col-sm-8 position-relative flex-grow-1">
                 <input [type]="mostrarPassword ? 'text' : 'password'" class="form-control" [(ngModel)]="password"
                     [ngClass]="{'is-invalid': password.trim() === '', 'is-valid': password.trim() !== ''}" />
                 <i class="bi icono-visibility" [ngClass]="mostrarPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'"
                     (click)="verPassword()" title="Mostrar/Ocultar contraseña"></i>
             </div>
 
-            <div class="col-4 d-flex">
+            <div class="col-sm-4 d-flex">
                 <button type="button" class="btn-icono ms-2 me-1" [ngClass]="{'btn-icono-clicked': efectoGenerar}"
                     (click)="generarPassword()" title="Generar contraseña segura">
                     <i class="bi bi-arrow-repeat"></i>
                 </button>
 
                 <button type="button" class="btn-icono" [ngClass]="{'btn-icono-clicked': efectoCopiar}"
-                    [disabled]="password.trim() === ''" (click)="copiarPassword()" title="Copiar contraseña">
+                    [hidden]="password.trim() === ''" (click)="copiarPassword()" title="Copiar contraseña">
                     <i class="bi" [ngClass]="efectoCopiar ? 'bi-clipboard2-check' : 'bi-clipboard'"></i>
                 </button>
             </div>
         </div>
+
+
+        <div class="input-group">
+            <div class="col-sm-4 me-4">
+                <label class="form-label d-block">Firma</label>
+                <span class="btn btn-firma" (click)="inputFirma.click()">
+                    <i class="bi bi-pen me-2"></i> Subir
+                    <input #inputFirma type="file" (change)="firmaCargada($event)" accept="image/*" hidden />
+                </span>
+            </div>
+            <div class="col-sm-6 d-block">
+                <label *ngIf="firma" class="form-label">Vista previa</label>
+                <div class="firma-preview" *ngIf="firma">
+                    <img [src]="firma" alt="Vista previa de la firma" />
+                </div>
+            </div>
+        </div>
+
 
         <div class="mt-4 text-end">
             <button class="btn btn-success me-2" (click)="editarPerfil()">Guardar</button>

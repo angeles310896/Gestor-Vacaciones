@@ -16,6 +16,8 @@ export class Perfil implements OnInit {
 
   constructor(private server: EAlogin) {}
 
+  firma: string | ArrayBuffer | null = null;
+  nombreFirma: string = '';
   @Input() arrayPerfil: any[] = [];
   idUsuario = 0;
   nombre = "";
@@ -32,7 +34,7 @@ export class Perfil implements OnInit {
     this.apellidos = this.arrayPerfil[0].apellidos
     this.correo = this.arrayPerfil[0].correo
     this.password = this.arrayPerfil[0].contrasena
-    //console.log(this.arrayPerfil)
+    this.firma = this.arrayPerfil[0].firma;
   }
 
   @Output() perfilActualizado = new EventEmitter<any>();
@@ -121,6 +123,7 @@ copiarPassword() {
             this.apellidos,
             this.correo,
             this.password,
+            this.firma,
             this.idUsuario
           );
           if (update && update[0]?.RESPONSE === '1') {
@@ -146,6 +149,18 @@ copiarPassword() {
           }
         }
       });
+    }
+  }
+
+  firmaCargada(event: Event) {
+    const archivo = (event.target as HTMLInputElement).files?.[0];
+    if (archivo) {
+      const lector = new FileReader();
+      lector.onload = () => {
+        this.firma = lector.result;
+      };
+      lector.readAsDataURL(archivo);
+      this.nombreFirma = archivo.name;
     }
   }
 }
