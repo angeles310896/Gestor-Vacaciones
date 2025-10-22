@@ -84,13 +84,7 @@ export class EAlogin {
       .append('fk_id_tipo_solicitud', id_tipo_soli.toString())
       .append('firma', firma?.toString() || '');
       return await lastValueFrom(this.server.post(this.url + "EAconsultas.php?nuevaSolicitud", params));
-    }
 
-    async validaDiaSolicitud(id_usuario: number){
-       let params = new HttpParams();
-        params = params
-        .append('id_usuario', id_usuario)
-      return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?solicitudesUsuario",{params:params}))
     }
 
     async guardarImagen(base64: string, id_usuario: number) {
@@ -100,20 +94,13 @@ export class EAlogin {
       return await lastValueFrom(this.server.post(this.url + 'EAconsultas.php', params));
     }
 
-    async guardarPerfil(nombre: string, apellidos: string, correo: string, pass: string, firma: string | ArrayBuffer | null, id_usuario: number) {
+    async guardarPerfil(nombre: string, apellidos: string, correo: string, pass: string, id_usuario: number) {
       let params = new HttpParams()
       .append("nombre", nombre)
       .append("apellidos", apellidos)
       .append("correo",  correo)
       .append("contrasena", pass)
-      .append("firma", firma?.toString() || '')
       .append('id_usuario', id_usuario);
       return await lastValueFrom(this.server.post(this.url+"EAconsultas.php?editarPerfil", params))
-    }
-
-    async cargaCumples(){
-       let params = new HttpParams();
-        params = params
-      return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?cumples",{params:params}))
     }
 }

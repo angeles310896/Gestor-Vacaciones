@@ -19,9 +19,7 @@ export class Nuevasolicitud implements OnInit{
   constructor(private server: EAlogin) {}
 
   @Input() idUsuario = 0;
-  @Input() diasDiponibles = 0;
-  @Input() firma: string | ArrayBuffer | null = null;
-  
+  @Input() diasDiponibles = 0; // Recibir el ID del usuario logueado desde el componente padre
   motivo = "";
   idTipoSolicitud = []; // 1 para vacaciones, 2 para permiso, 3 para incapacidad
 
@@ -32,7 +30,6 @@ export class Nuevasolicitud implements OnInit{
   arrayDiasSelec: string[] = [];
   diaSelecionadoInput = ""
   diasSolicitados = "";
-  arrayDiasSolicitados:any [] = [];
 
   hoy = "";
 
@@ -43,14 +40,12 @@ export class Nuevasolicitud implements OnInit{
 
   ngOnInit(): void {
     this.hoy = new Date().toISOString().split('T')[0];
-    this.verificarDiaSeleccionado();
-    this.firmaUsuario = this.firma;
   }
 
   async enviarSolicitud() {
       if (this.arrayDiasSelec.length < 1) {
         Swal.fire({
-          title: 'Selecciona al menos un día de vacaciones.',          
+          title: 'Selecciona al menos un día de vacaciones',          
           icon: 'warning',
           color: '#fff',
           confirmButtonColor: '#A1C63A',
@@ -64,25 +59,9 @@ export class Nuevasolicitud implements OnInit{
           },
         });
         return;
-      }else if (this.idTipoSolicitud.length === 0) {
+      } else if (this.idTipoSolicitud.length === 0 || this.firmaUsuario == null) {
         Swal.fire({
-          title: 'Selecciona el tipo de solicitud.',          
-          icon: 'warning',
-          color: '#fff',
-          confirmButtonColor: '#A1C63A',
-          background: '#041620',
-          showConfirmButton: true,
-          showClass: {
-            popup: `animate__animated animate__shakeX`
-          },
-            hideClass: {
-            popup: `animate__animated animate__bounceOut`
-          },
-        });
-        return;
-      }else if (this.firmaUsuario == null) {
-        Swal.fire({
-          title: 'Carga tu firma.',          
+          title: 'Selecciona el tipo de solicitud y carga tu firma',          
           icon: 'warning',
           color: '#fff',
           confirmButtonColor: '#A1C63A',
@@ -100,12 +79,12 @@ export class Nuevasolicitud implements OnInit{
         // Calcular los días solicitados
         this.contDiasSolicitados = this.arrayDiasSelec.length;
         this.diasSolicitados = this.arrayDiasSelec.join();
-        let mostrarDias: string[] = this.arrayDiasSelec.map((fecha: string) => moment(fecha).format('LL'));
+        let mostrarDias = this.arrayDiasSelec.map(fecha => moment(fecha).format('LL')).join(', ');
 
         if (this.idTipoSolicitud[0] == 1) {
           Swal.fire({
-            title: `¿Confirmas tu solicitud?`,
-            html: `<h4>Fechas seleccionadas:</h4>${mostrarDias.map(fecha => `<p>${fecha}</p>`).join('')}`,
+            title: "¿Confirmar solicitud?",
+            text: `Estás solicitando: ${this.contDiasSolicitados} día(s)\n Fechas seleccionadas: ${mostrarDias}`,
             icon: "question",
             color: '#fff',
             showCancelButton: true,
@@ -124,15 +103,12 @@ export class Nuevasolicitud implements OnInit{
             if (result.isConfirmed) {
               // Aquí puedes colocar la lógica que sigue tras confirmar
               var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, 
-              this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0], this.firmaUsuario);
-
+                this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0], this.firmaUsuario);
               this.vacacionesActualizadas.emit(this.contDiasSolicitados);
-              this.diaSelecionadoInput == "";
+              this.diaSelecionadoInput = "";
               this.arrayDiasSelec = [];
               this.motivo = "";
               this.idTipoSolicitud = [];
-              this.firmaUsuario = null;
-              this.nombreFirma = "";
               Swal.fire({
                 title: "Solicitud registrada",
                 text: "Tu solicitud de " + this.contDiasSolicitados + " días ha sido enviada.",
@@ -146,10 +122,8 @@ export class Nuevasolicitud implements OnInit{
   }
 
   agregaDia(){
-    this.verificarDiaSeleccionado();
     const diaSemana = new Date(this.diaSelecionadoInput).getDay();
     if (this.diaSelecionadoInput === this.hoy) {
-      this.diaSelecionadoInput = "";
        Swal.fire({
         title: 'No está permitido solicitar vacaciones para el mismo día.',          
         icon: 'warning',
@@ -164,9 +138,9 @@ export class Nuevasolicitud implements OnInit{
           popup: `animate__animated animate__bounceOut`
         },
       });
+      this.diaSelecionadoInput = ""
       return;
     }else if(this.arrayDiasSelec.includes(this.diaSelecionadoInput)){
-      this.diaSelecionadoInput = "";
       Swal.fire({
         title: 'Esta fecha ya está registrada en la solicitud actual.',          
         icon: 'warning',
@@ -181,26 +155,9 @@ export class Nuevasolicitud implements OnInit{
           popup: `animate__animated animate__bounceOut`
         },
       });
-      return;
-    }else if(this.arrayDiasSolicitados.includes(this.diaSelecionadoInput)){
-      this.diaSelecionadoInput = "";
-      Swal.fire({
-        title: 'Esta fecha ya está registrada en una solicitud anterior.',          
-        icon: 'warning',
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        showConfirmButton: true,
-        showClass: {
-          popup: `animate__animated animate__shakeX`
-        },
-          hideClass: {
-          popup: `animate__animated animate__bounceOut`
-        },
-      });
+      this.diaSelecionadoInput = ""
       return;
     }else if(diaSemana === 5 || diaSemana === 6){
-      this.diaSelecionadoInput = "";
       Swal.fire({
         title: 'No se permiten días no laborables (sábado o domingo) en la solicitud.',          
         icon: 'warning',
@@ -215,11 +172,11 @@ export class Nuevasolicitud implements OnInit{
           popup: `animate__animated animate__bounceOut`
         },
       });
+      this.diaSelecionadoInput = ""
       return;
     }
     else{
       if (this.arrayDiasSelec.length >= this.diasDiponibles) {
-        this.diaSelecionadoInput = "";
         Swal.fire({
           title: 'Has alcanzado el límite de días disponibles para solicitar vacaciones',
           text: this.diasDiponibles === 0
@@ -237,9 +194,9 @@ export class Nuevasolicitud implements OnInit{
             popup: `animate__animated animate__bounceOut`
           },
         });
+        this.diaSelecionadoInput = "";
       return;
       } else if (this.arrayDiasSelec.length == 12) {
-        this.diaSelecionadoInput = "";
         Swal.fire({
           title: 'El máximo permitido es de 12 días por solicitud.',          
           icon: 'warning',
@@ -254,29 +211,19 @@ export class Nuevasolicitud implements OnInit{
             popup: `animate__animated animate__bounceOut`
           },
         });
+        this.diaSelecionadoInput = ""
         return;
       }else{
         this.arrayDiasSelec.push(this.diaSelecionadoInput);
         this.arrayDiasSelec.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
         this.diaSelecionadoInput = "";
-        this.diaSelecionadoInput == "";
+        this.diaSelecionadoInput = "";
       }
     }
   }
 
   quitarDia(i:number){
     this.arrayDiasSelec.splice(i,1)
-  }
-
-  async verificarDiaSeleccionado(){
-    let resp: any = await this.server.validaSolicitudes(this.idUsuario)
-    let dias: [] = [];
-    for (let index = 0; index < resp.length; index++) {
-      dias = resp[index].dias_solicitados.split(',');
-      for (let j = 0; j < dias.length; j++) {
-        this.arrayDiasSolicitados.push(dias[j]);
-      }
-    }
   }
 
   firmaCargada(event: Event) {
@@ -291,3 +238,4 @@ export class Nuevasolicitud implements OnInit{
     }
   }
 }
+
