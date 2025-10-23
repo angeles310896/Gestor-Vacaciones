@@ -32,21 +32,24 @@ export class amservicio {
     const formData = new FormData();  
     formData.append('addUsuario', '1');  
     formData.append('nombre', usuario.nombre || '');  
-    formData.append('apellidos', usuario.apellidos || '');  
-    formData.append('fecha_ingreso', usuario.fecha_ingreso || '');  
+    formData.append('apellidos', usuario.apellidos || '');
+    formData.append('fecha_nacimiento', usuario.fecha_nacimiento || '');
+    formData.append('fecha_ingreso', usuario.fecha_ingreso || '');
     formData.append('correo', usuario.correo || '');  
     formData.append('contrasena', usuario.contrasena || '');  
     formData.append('fk_id_puesto', usuario.fk_id_puesto ? usuario.fk_id_puesto.toString() : '');  
     formData.append('fk_id_area', usuario.fk_id_area ? usuario.fk_id_area.toString() : '');
     formData.append('fk_id_tipo_usuario', usuario.fk_id_tipo_usuario || '');  
     return lastValueFrom(this.server.post(this.url+"AMconsultas.php", formData));  
-  }    
+  }
+
   updateUsuario(usuario: any) {  
     const formData = new FormData();  
     formData.append('updateUsuario', '1');  
     formData.append('id_usuario', usuario.id_usuario);  
     formData.append('nombre', usuario.nombre || '');  
-    formData.append('apellidos', usuario.apellidos || '');  
+    formData.append('apellidos', usuario.apellidos || '');
+    formData.append('fecha_nacimiento', usuario.fecha_nacimiento || ''); 
     formData.append('fecha_ingreso', usuario.fecha_ingreso || '');  
     formData.append('correo', usuario.correo || '');  
     formData.append('contrasena', usuario.contrasena || '');  
