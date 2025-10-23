@@ -114,31 +114,3 @@ input.form-control.is-invalid {
 .bi-arrow-repeat {
     color: #041423;
 }
-
-/* Botón Firma */
-.btn.btn-firma {
-    background-color: #07a59b;
-    color: #041423;
-    border-radius: 10px;
-    border: 1px solid #444351;
-    padding: 0.6rem 1rem;
-    font-size: 1rem;
-    height: 42px;
-    display: flex;
-    align-items: center;
-}
-
-.btn.btn-firma:hover {
-    background-color: #237354;
-    color: #F0F4F8;
-}
-
-/* Vista previa firma */
-.firma-preview img {
-    max-height: 42px;
-    max-width: 100px;
-    display: inline-block;
-    border-radius: 5px;
-    object-fit: contain;
-    background-color: white;
-}

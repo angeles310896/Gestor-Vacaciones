@@ -46,12 +46,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .card-body {
-    border-top: 1px solid #444351;
+    padding: 1rem;
+    border-top: none;
     border-right: 1px solid #444351;
     border-bottom: 1px solid #444351;
     border-left: 1px solid #444351;
-    border-radius: 10px 10px 10px 10px;
-    min-height: 49px;
+    border-radius: 0px 0px 10px 10px;
 }
 
 /* Badges */
@@ -60,7 +60,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     color: #213449;
     border: 1px solid #237354;
     border-radius: 10px;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
 }
 
 /*icono eliminar badge */
@@ -71,7 +71,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     border: none;
     border-radius: 50%;
     padding: 3px 5px;
-    margin-left: 0.7rem;
+    margin-left: 0.5rem;
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
@@ -83,6 +83,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 /* Botones */
 .btn.btn-primary {
     background-color: #07a59b;
+    border: none;
     color: #041423;
     border-radius: 10px;
     border: 1px solid #444351;

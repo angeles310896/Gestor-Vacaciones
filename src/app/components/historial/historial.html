@@ -20,10 +20,10 @@
         </thead>
         <tbody>    
             <tr *ngFor="let h of historialUsuario">    
-                <td>{{ h.fecha_solicitud }}</td>    
+                <td>{{ h.fecha_solicitud | momentFormat:'LL'}}</td>    
                 <td>{{ h.motivo }}</td>    
                 <td class="fechas-celda">    
-                    <div *ngFor="let dia of h.dias_solicitados?.split(',')">{{ dia }}</div>    
+                    <div *ngFor="let dia of h.dias_solicitados?.split(',')">{{ dia | momentFormat}}</div>    
                 </td>    
                 <td>{{ h.contador_dias }}</td>    
                 <td>                                            
@@ -44,10 +44,21 @@
                 </td>      
                 <td>{{ h.observaciones }}</td>    
                 <td>
-                    <button>ver</button>
+                    <button (click)="FormatoVortex(h)">ver</button>
                 </td>
-                <td><button>ver</button></td>
+                <td><button>Eliminar</button></td>
             </tr>
         </tbody>
     </table>
+</div>
+
+
+<div class="modal-overlay" *ngIf="verPlantilla">
+  <div class="modal-box animate__animated animate__bounceIn modal-historial">
+    <div class="text-end">
+      <button class="btn-cerrar" (click)="verPlantilla = ''">&times;</button>
+    </div>
+    <h5 class="mb-3 titulo-modal-historial">Vista previa de solicitud</h5>
+    <div class="hoja" [innerHTML]="verPlantilla | sanitizeHtmlPipe"></div>
+  </div>
 </div>
