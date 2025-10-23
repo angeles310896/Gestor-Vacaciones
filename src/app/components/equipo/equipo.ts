@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { amservicio } from '../../services/amservicio';
 import Swal from 'sweetalert2';
 import { MomentFormatPipe } from '../../moment-format.pipe';
+import moment from 'moment';
 
 @Component({
   selector: 'app-equipo',
@@ -19,6 +20,7 @@ export class Equipo implements OnInit {
   usuario: any = {
     nombre: '',
     apellidos: '',
+    fecha_nacimiento: '',
     fecha_ingreso: '',
     correo: '',
     contrasena: '',
@@ -26,6 +28,9 @@ export class Equipo implements OnInit {
     fk_id_area: '',
     fk_id_puesto: ''
   };
+  hoy = "";
+  minFecha = "";
+  maxFecha = "";
   usuarioActual: any = null;
   jerarquia: any[] = [];
   areasAgrupadas: any[] = [];
@@ -42,6 +47,10 @@ export class Equipo implements OnInit {
   constructor(private server: amservicio) {}
 
   async ngOnInit() {
+    this.hoy = new Date().toISOString().split('T')[0]; // formato YYYY-MM-DD
+    this.minFecha = moment().subtract(80, 'years').format('YYYY-MM-DD');
+    this.maxFecha = moment().subtract(16, 'years').format('YYYY-MM-DD');
+
     this.usuarioActual = this.server.getUsuarioActual();
     this.tipos = (await this.server.getTipoUsuario()) as any[] || [];
     this.areas = (await this.server.getAreas()) as any[] || [];
@@ -144,7 +153,7 @@ export class Equipo implements OnInit {
 
   camposValidos(): boolean {
     const u = this.usuario;
-    if (!u.nombre || !u.apellidos || !u.fecha_ingreso || !u.correo || !u.fk_id_tipo_usuario) return false;
+    if (!u.nombre || !u.apellidos || !u.fecha_nacimiento || !u.fecha_ingreso || !u.correo || !u.fk_id_tipo_usuario) return false;
     if (Number(u.fk_id_tipo_usuario) == 1 && (!u.fk_id_area || !u.fk_id_puesto)) return false;
     if (Number(u.fk_id_tipo_usuario) == 2 && !u.fk_id_area) return false;
     return true;
