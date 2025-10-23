@@ -15,7 +15,7 @@
                 <th>Estado</th>
                 <th>Proceso</th>
                 <th>Observaciones</th>
-                <th></th>
+                <th>Ver Pdf</th>
             </tr>
         </thead>
         <tbody>    
@@ -44,21 +44,23 @@
                 </td>      
                 <td>{{ h.observaciones }}</td>    
                 <td>
-                    <button (click)="FormatoVortex(h)">ver</button>
+                    <button class="btn-ver" (click)="FormatoVortex(h)">
+                        <i class="bi bi-filetype-pdf"></i>
+                    </button>
                 </td>
                 <td><button>Eliminar</button></td>
             </tr>
         </tbody>
     </table>
 </div>
-
-
-<div class="modal-overlay" *ngIf="verPlantilla">
-  <div class="modal-box animate__animated animate__bounceIn modal-historial">
-    <div class="text-end">
-      <button class="btn-cerrar" (click)="verPlantilla = ''">&times;</button>
+<div class="modal-overlay" *ngIf="verPlantilla" (click)="closeModal()">
+    <div class="modal-box animate__animated animate__bounceIn modal-historial" (click)="$event.stopPropagation()">
+        <div class="text-end">
+            <button class="btn-cerrar" (click)="closeModal()">&times;</button>
+        </div>
+        <h5 class="mb-3 titulo-modal-historial">Vista previa de solicitud</h5>
+        <button (click)="test()">Text</button>
+        <div class="hoja" [innerHTML]="verPlantilla | sanitizeHtmlPipe"></div>
     </div>
-    <h5 class="mb-3 titulo-modal-historial">Vista previa de solicitud</h5>
-    <div class="hoja" [innerHTML]="verPlantilla | sanitizeHtmlPipe"></div>
-  </div>
 </div>
+

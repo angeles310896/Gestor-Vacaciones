@@ -1,11 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, } from '@angular/core';
+import { Component, Input, OnInit, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { amservicio } from '../../services/amservicio';
 import { HtmlSanitizerPipe } from "../../pipes/html-pipe";
 import { MomentFormatPipe } from '../../moment-format.pipe';
 import moment from 'moment';
 import 'moment/locale/es';
+import html2canvas from 'html2canvas';
+import jsPDF  from 'jspdf';
+import { saveAs } from 'file-saver';
+
+
 moment.locale('es');
 
 @Component({
@@ -21,11 +26,26 @@ export class Historial implements OnInit{
   verPlantilla: string = '';
   constructor(private server: amservicio) {}
   
-  ngOnInit(): void {
-    if (this.usuario && this.usuario.id_usuario) {    
+ ngOnInit(): void {
+    if (this.usuario && this.usuario.id_usuario) {
       this.cargarHistorial(this.usuario.id_usuario);
     }
   }
+
+  
+  closeModal(): void {
+    this.verPlantilla = '';
+  }
+
+  
+@HostListener('document:keydown.escape', ['$event'])
+onEscKey(event: Event) {
+  const keyboardEvent = event as KeyboardEvent;
+  if (keyboardEvent.key === 'Escape') {
+    this.verPlantilla = '';
+  }
+}
+
   async cargarHistorial(idUsuario: number) {
     try {
       const resp: any = await this.server.obtenerHistorial(idUsuario);
@@ -53,7 +73,7 @@ export class Historial implements OnInit{
     const nombre = `${this.usuario.nombre} ${this.usuario.apellidos}`;  
     const puesto = `${this.usuario.puesto}`;  
     const fecha_solicitud = pipe.transform(obj.fecha_solicitud, 'LL');  
-    const dias = pipe.transform(obj.dias_solicitados, 'LL');
+    const dias = pipe.transform(obj.dias_solicitados, 'L');
     const descripcion = obj.motivo || '';
 
     text = text.replace("$fecha$", fecha_solicitud);
@@ -100,6 +120,47 @@ export class Historial implements OnInit{
     text = text.replace("$firma_director$", firmaDirectorBase64);
 
     this.verPlantilla = text;
+  }
+
+  async test(){
+
+    const div = document.getElementsByClassName("hoja")[0];
+    console.log(div)
+    html2canvas (div as HTMLElement, {
+      width: 816,      
+      height: 1056,    
+      scale: 2,        
+      useCORS: true,   
+      backgroundColor: '#FFFFFF' 
+    }  ).then((canvas:any)=>{
+      console.log(canvas)
+      canvas.style.width = "816px";
+      canvas.style.height = "1056px";
+      document.body.appendChild(canvas);
+
+      const img =  canvas.toDataURL('image/png');
+
+      saveAs(img,"test.png")
+
+      const pdf = new jsPDF({
+        orientation: 'portrait', // 'landscape' si quieres horizontal
+        unit: 'pt', // puntos
+        format: 'letter' // tamaño carta, también puede ser 'a4'
+      });
+
+      const imgProps = pdf.getImageProperties(img);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+      pdf.addImage(img, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save('archivo.pdf');
+
+      
+      
+
+
+    })
+    
   }
 
 
