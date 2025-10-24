@@ -14,13 +14,7 @@ export class amservicio {
   private usuarioActual: any = null;    
   //    
   constructor(private server : HttpClient){}      
-  async validaLogin(usuario:string , pass : string){  
-    let params = new HttpParams();  
-    params = params  
-    .append('usuario', usuario)  
-    .append("pass",pass)  
-    return await lastValueFrom(this.server.get(this.url+"AMconsultas.php?login",{params:params}))  
-  }    
+  
   //AGREGADO POR ÁNGEL       
   async getTipoUsuario() {  
     return await lastValueFrom(this.server.get(this.url + "AMconsultas.php?getTipoUsuario"));
@@ -64,7 +58,7 @@ export class amservicio {
   // Sesión  
   setUsuarioActual(usuario: any) {  
     this.usuarioActual = usuario;  
-  }    
+  }
   getUsuarioActual() {    
     return this.usuarioActual;
   }      
@@ -98,24 +92,11 @@ export class amservicio {
     formData.append('rol', rol);
     return await lastValueFrom(this.server.post(this.url + 'AMconsultas.php', formData));
   }    
-  //        
   async obtenerHistorial(id_usuario: any) {      
     let params = new HttpParams();      
     params = params.append('id_usuario', id_usuario);      
     return await lastValueFrom(this.server.get(this.url + "AMconsultas.php?historial", { params: params }));
   }  
-  async nuevaSolicitud(fecha_inicio: string, fecha_fin: string, diasSolicitados: number, motivo:string, id_usuario: number, id_tipo_soli: string) {    
-    let params = new HttpParams()//.append('fecha_solicitud', fecha_solicitud)   
-    .append('fecha_inicio', fecha_inicio)   
-    .append('fecha_fin', fecha_fin)   
-    .append('dias_solicitados', diasSolicitados)   
-    .append('motivo', motivo)   
-    //.append('estatus', "Pendiente")   
-    //.append('proceso', "Solicitud Enviada")   
-    .append('fk_id_usuario', id_usuario.toString())   
-    .append('fk_id_tipo_solicitud', id_tipo_soli.toString());   
-    return await lastValueFrom(this.server.post(this.url + "AMconsultas.php?nuevaSolicitud", params));   
-  } 
   async actualizarSolicitudConObservaciones(  
     id_solicitud: number,  
     accion: 'aprobar' | 'rechazar',  
@@ -134,11 +115,10 @@ export class amservicio {
   const data = localStorage.getItem('usuarioActual');
   return data ? JSON.parse(data) : null;
 }
-cerrarSesion() {
-  localStorage.removeItem('usuarioActual');
-  localStorage.removeItem('idUsuario');
-  localStorage.removeItem('nombreUsuario');
-  this.usuarioActual = null;
+async eliminarSolicitud(formData: FormData) {
+  return await lastValueFrom(this.server.post(this.url + 'AMconsultas.php', formData));
 }
+
+
 
 }

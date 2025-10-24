@@ -9,6 +9,7 @@ import 'moment/locale/es';
 import html2canvas from 'html2canvas';
 import jsPDF  from 'jspdf';
 import { saveAs } from 'file-saver';
+import Swal from 'sweetalert2';
 
 
 moment.locale('es');
@@ -163,4 +164,82 @@ export class Historial implements OnInit{
     pdf.save(nombreArchivo);    
     return;
   }
+  async eliminarSolicitud(solicitud: any) {
+  if (!solicitud.id_solicitud) return;
+  const proceso = solicitud.proceso || '';
+  if (!proceso.includes('Enviada')) {
+    await Swal.fire({
+      title: 'No permitido',
+      text: 'No puedes eliminar esta solicitud porque ya fue pre-aprobada o autorizada.',
+      icon: 'warning',
+      color: '#fff',
+      confirmButtonColor: '#A1C63A',
+      background: '#041620'
+    });
+    return;
+  }
+
+  const resultado = await Swal.fire({
+    title: 'Confirmar eliminación',
+    text: '¿Seguro que deseas eliminar esta solicitud?',
+     icon: 'warning',
+    showCancelButton: true,
+    color: '#fff',        
+    confirmButtonColor: '#A1C63A',    
+    background: '#041620',  
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Sí, eliminar',
+    cancelButtonText: 'Cancelar',
+    showClass: {
+      popup: `animate__animated animate__shakeX`
+    },
+    hideClass: {
+      popup: `animate__animated animate__bounceOut`
+    },  
+  });
+  if (!resultado.isConfirmed) return;
+
+  try {
+    const formData = new FormData();
+    formData.append('eliminarSolicitud', '1');
+    formData.append('id_solicitud', solicitud.id_solicitud);
+    formData.append('id_usuario', this.usuario.id_usuario);
+
+    const resp: any = await this.server.eliminarSolicitud(formData);
+
+    if (resp[0]?.RESPONSE === "1") {
+      await Swal.fire({
+        title: 'Éxito',
+        text: resp[0].MESSAGE,
+        icon: 'success',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        timer: 1500,
+        showConfirmButton: false
+      });
+      this.cargarHistorial(this.usuario.id_usuario);
+    } else {
+      await Swal.fire({
+        title: 'Error',
+        text: resp[0]?.MESSAGE || 'Error al eliminar la solicitud',
+        icon: 'error',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620'
+      });
+    }
+  } catch (error) {
+    console.error(error);
+    await Swal.fire({
+      title: 'Error',
+      text: 'Error al eliminar la solicitud',
+      icon: 'error',
+      color: '#fff',
+      confirmButtonColor: '#A1C63A',
+      background: '#041620'
+    });
+  }
+}
+
 }
