@@ -137,7 +137,8 @@ copiarPassword() {
               nombre: this.nombre,
               apellidos: this.apellidos,
               correo: this.correo,
-              password: this.password
+              password: this.password,
+              firma: this.firma
             });
             this.cerrarModal();
           } else {

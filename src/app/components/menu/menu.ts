@@ -75,6 +75,7 @@ export class Menu implements OnInit {
       this.arrayUsuario[0].nombre = usuarioActualizado.nombre;
       this.arrayUsuario[0].apellidos = usuarioActualizado.apellidos;
       this.arrayUsuario[0].correo = usuarioActualizado.correo;
+      this.arrayUsuario[0].firma = usuarioActualizado.firma;
     }
 
     // 🔹 Actualiza las variables que se muestran en el HTML
@@ -163,12 +164,16 @@ export class Menu implements OnInit {
   async verificarVacacionesDisponibles(){
     let resp: any = await this.server.validaSolicitudes(this.id_usuario)
 
+    console.log(resp)
+
     let sumaDias: number = 0;
 
     for (let index = 0; index < resp.length; index++) {
       const dias = Number(resp[index].contador_dias) || 0;
       sumaDias += dias;
+      //.log("Dias individuales ",dias)
     }
+    //console.log("Total de días solicitados:", sumaDias);
     this.vacacionesDisfrutadasUsuario = sumaDias || 0;
     this.vacacionesDisponiblesUsuario = (this.vacacionesTotalesUsuario - this.vacacionesDisfrutadasUsuario) || 0;
   }

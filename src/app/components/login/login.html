@@ -8,24 +8,26 @@
 
     <div class="mb-4 text-start">
       <label for="inputCorreo" class="form-label">Correo</label>
-      <input type="email" id="inputCorreo" class="form-control" [(ngModel)]="correo" (keyup)="validaciones()"
-        [ngClass]="{'is-valid': correovalidado == true, 'is-invalid': correovalidado == false}">
+      <input type="email" id="inputCorreo" class="form-control" [(ngModel)]="correo" (keyup)="validaCorreo()"
+        [ngClass]="{'is-valid': correovalidado == true, 'is-invalid': correovalidado == false}" required>
       <span *ngIf="correo"
         [ngClass]="{'text-success': correovalidado === true, 'text-danger': correovalidado === false}">
         {{ correovalidado ? 'Correo válido' : 'Correo no válido' }}
       </span>
     </div>
 
-    <div class="mb-4 text-start">
+    <div class="mb-3 text-start">
       <label for="inputPassword" class="form-label">Contraseña</label>
-      <input type="password" id="inputPassword" class="form-control" [(ngModel)]="password" (keyup)="validaciones()"
+      <input type="password" id="inputPassword" class="form-control" [(ngModel)]="password" (keyup)="validaPass()"
         [ngClass]="{'is-valid': passwordvalidado == true, 'is-invalid': passwordvalidado == false}">
       <span [ngClass]="{'text-danger': passwordvalidado === false}">
         {{ passwordvalidado === false ? 'Longitud no válida' : '' }}
       </span>
     </div>
-
-    <button class="btn btn-ingreso w-100" (click)="ingresar()">Ingresar</button>
+    <div class="mb-4 text-start">
+      <a href="#" (click)="enviarPassword($event)">¿Olvidaste tu contraseña?</a>
+    </div>
+    <button class="btn btn-ingreso w-50" (click)="ingresar()">Ingresar</button>
   </div>
 </div>
 
