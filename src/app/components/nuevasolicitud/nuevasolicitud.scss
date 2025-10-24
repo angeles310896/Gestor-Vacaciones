@@ -36,6 +36,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     opacity: 0.8;
 }
 
+textarea.form-control.is-invalid {
+    border-color: #e76f51;
+    //box-shadow: 0 0 0 0.2rem rgba(231, 111, 81, 0.25);
+    background-image: none !important;
+}
+
 /* Tarjeta días seleccionados */
 .card-header {
     //background-color: #07a59b;

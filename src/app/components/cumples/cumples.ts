@@ -30,9 +30,19 @@ export class Cumples implements OnInit {
     console.log(this.usuActual);
   }
 
-  async cargarCumples(){
-    let resp: any = await this.server.cargaCumples()
-    this.ArrayCumples = resp;
+  async cargarCumples() {
+    let resp: any = await this.server.cargaCumples();
+    const hoy = moment();
+
+    this.ArrayCumples = resp.sort((a: any, b: any) => {
+      const fechaA = moment(a.fecha_nacimiento);
+      const fechaB = moment(b.fecha_nacimiento);
+      // Crear fechas con el año actual para comparar proximidad
+      const cumpleA = moment({ year: hoy.year(), month: fechaA.month(), date: fechaA.date() });
+      const cumpleB = moment({ year: hoy.year(), month: fechaB.month(), date: fechaB.date() });
+      return cumpleA.diff(cumpleB);
+    });
+
     this.notificarCumple();
   }
 

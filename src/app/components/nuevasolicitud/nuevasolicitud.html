@@ -27,7 +27,12 @@
     <div class="row mb-4">
         <div class="col-12">
             <label for="motivo" class="form-label">Motivo</label>
-            <textarea id="motivo" class="form-control" rows="3" [(ngModel)]="motivo"></textarea>
+            <textarea id="motivo" class="form-control" style="text-align: justify;" maxlength="715" rows="5"
+                [(ngModel)]="motivo" [ngClass]="{'is-invalid': motivo.length === 715}"
+                (keydown)="bloquearEnter($event)"></textarea>
+            <div class="text-end text-muted mt-1">
+                {{ motivo.length || 0 }}/715 caracteres
+            </div>
         </div>
     </div>
 

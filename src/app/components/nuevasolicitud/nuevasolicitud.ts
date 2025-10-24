@@ -42,9 +42,9 @@ export class Nuevasolicitud implements OnInit{
   @Output() vacacionesActualizadas = new EventEmitter<number>();
 
   ngOnInit(): void {
+    this.firmaUsuario = this.firma;
     this.hoy = new Date().toISOString().split('T')[0];
     this.verificarDiaSeleccionado();
-    this.firmaUsuario = this.firma;
   }
 
   async enviarSolicitud() {
@@ -270,11 +270,13 @@ export class Nuevasolicitud implements OnInit{
 
   async verificarDiaSeleccionado(){
     let resp: any = await this.server.validaSolicitudes(this.idUsuario)
-    let dias: [] = [];
+    let dias: string[] = [];
     for (let index = 0; index < resp.length; index++) {
-      dias = resp[index].dias_solicitados.split(',');
-      for (let j = 0; j < dias.length; j++) {
-        this.arrayDiasSolicitados.push(dias[j]);
+      if (resp[index].dias_solicitados) {
+        dias = resp[index].dias_solicitados.split(',');
+        for (let j = 0; j < dias.length; j++) {
+          this.arrayDiasSolicitados.push(dias[j]);
+        }
       }
     }
   }
@@ -290,4 +292,11 @@ export class Nuevasolicitud implements OnInit{
       this.nombreFirma = archivo.name;
     }
   }
+
+  bloquearEnter(event: KeyboardEvent): void {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+  }
+}
+
 }
