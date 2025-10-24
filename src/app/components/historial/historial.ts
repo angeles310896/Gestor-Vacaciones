@@ -25,26 +25,22 @@ export class Historial implements OnInit{
   mensajeHistorial: string = '';
   verPlantilla: string = '';
   constructor(private server: amservicio) {}
-  
- ngOnInit(): void {
+
+  ngOnInit(): void {
     if (this.usuario && this.usuario.id_usuario) {
       this.cargarHistorial(this.usuario.id_usuario);
     }
   }
-
-  
   closeModal(): void {
     this.verPlantilla = '';
   }
-
-  
-@HostListener('document:keydown.escape', ['$event'])
-onEscKey(event: Event) {
-  const keyboardEvent = event as KeyboardEvent;
-  if (keyboardEvent.key === 'Escape') {
-    this.verPlantilla = '';
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscKey(event: Event) {
+    const keyboardEvent = event as KeyboardEvent;
+    if (keyboardEvent.key === 'Escape') {
+      this.verPlantilla = '';
+    }
   }
-}
 
   async cargarHistorial(idUsuario: number) {
     try {
@@ -112,7 +108,7 @@ onEscKey(event: Event) {
     );
     let firmaHtml = '';
     if (obj.firma) {
-      firmaHtml = `<img src="${obj.firma}" width="200">`;
+      firmaHtml = `<img src="${obj.firma}" width="100">`;
     }
     text = text.replace("$firma$", firmaHtml);  
     
@@ -122,46 +118,49 @@ onEscKey(event: Event) {
     this.verPlantilla = text;
   }
 
-  async test(){
-
-    const div = document.getElementsByClassName("hoja")[0];
-    console.log(div)
-    html2canvas (div as HTMLElement, {
-      width: 816,      
-      height: 1056,    
-      scale: 2,        
-      useCORS: true,   
-      backgroundColor: '#FFFFFF' 
-    }  ).then((canvas:any)=>{
-      console.log(canvas)
-      canvas.style.width = "816px";
-      canvas.style.height = "1056px";
-      document.body.appendChild(canvas);
-
-      const img =  canvas.toDataURL('image/png');
-
-      saveAs(img,"test.png")
-
-      const pdf = new jsPDF({
-        orientation: 'portrait', // 'landscape' si quieres horizontal
-        unit: 'pt', // puntos
-        format: 'letter' // tamaño carta, también puede ser 'a4'
-      });
-
-      const imgProps = pdf.getImageProperties(img);
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-      pdf.addImage(img, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save('archivo.pdf');
-
-      
-      
-
-
-    })
-    
+  async PDFvortex() {
+    const original = document.querySelector(".modal-box.modal-historial .hoja") as HTMLElement;  
+    if (!original) return;  
+    const clone = original.cloneNode(true) as HTMLElement;  
+    clone.style.height = "auto";  
+    clone.style.overflow = "visible";  
+    clone.style.width = `${original.offsetWidth}px`;    
+    clone.style.position = "absolute";  
+    clone.style.left = "-9999px";  
+    clone.style.top = "0";  
+    clone.style.background = "#fff";  
+    clone.style.margin = "0";  
+    clone.style.boxShadow = "none";  
+    clone.style.borderRadius = "0";  
+    document.body.appendChild(clone);
+    await new Promise(r => setTimeout(r, 50));      
+    const canvas = await html2canvas(clone, {  
+      scale: 1.8,  
+      useCORS: true,  
+      backgroundColor: "#FFFFFF",  
+      scrollY: -window.scrollY,    
+      windowWidth: clone.scrollWidth,  
+      windowHeight: clone.scrollHeight  
+    });  
+    document.body.removeChild(clone);  
+    const imgData = canvas.toDataURL("image/png");  
+    const imgWidthPx = canvas.width;  
+    const imgHeightPx = canvas.height;  
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });  
+    const pdfWidthPt = pdf.internal.pageSize.getWidth();  
+    const pdfHeightPt = pdf.internal.pageSize.getHeight();  
+    const pxToPtRatio = imgWidthPx / pdfWidthPt;    
+    const maxHeightPt = pdfHeightPt * 0.995;  
+    const imgHeightPt = imgHeightPx / pxToPtRatio;  
+    const finalHeightPt = Math.min(imgHeightPt, maxHeightPt);  
+    const scaleFactor = finalHeightPt / imgHeightPt;  
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidthPt, imgHeightPt * scaleFactor);  
+    const fechaSolicitud = this.historialUsuario[0]?.fecha_solicitud || new Date().toISOString();  
+    const pipe = new MomentFormatPipe();  
+    const fechaFormateada = pipe.transform(fechaSolicitud, 'YYYY-MM-DD');  
+    const nombreUsuario = this.usuario?.nombre ? this.usuario.nombre.replace(/\s+/g, '') : 'Usuario';  
+    const nombreArchivo = `Formato_${nombreUsuario}_${fechaFormateada}.pdf`;  
+    pdf.save(nombreArchivo);    
+    return;
   }
-
-
 }

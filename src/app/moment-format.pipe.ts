@@ -9,7 +9,7 @@ moment.locale('es');
 })
 export class MomentFormatPipe implements PipeTransform {
 
-  transform(value: string | Date, format: string = 'LL'): string {
+  transform(value: string | Date, format: string = 'L'): string {
     if (!value) return '';
     if (typeof value === 'string' && value.includes(',')) {
       const fechas = value.split(',')
