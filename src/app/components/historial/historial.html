@@ -6,6 +6,9 @@
   </div>
 
   <div class="table-container">
+    <div class="spinner-border" role="status" *ngIf="historialUsuario.length == 0">
+  <span class="visually-hidden">Loading...</span>
+</div>
     <table *ngIf="historialUsuario.length > 0" class="table table-striped">
       <thead>
         <tr>
@@ -14,7 +17,7 @@
           <th>Días solicitados</th>
           <th>Proceso</th>
           <th>Observaciones</th>
-          <th>Ver Pdf</th>
+          <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -38,12 +41,10 @@
             <button class="btn-ver" (click)="FormatoVortex(h)">
               <i class="bi bi-filetype-pdf"></i>
             </button>
-          </td>
-          <td>
-  <button class="btn-eliminar" (click)="eliminarSolicitud(h)">
+             <button class="btn-eliminar" (click)="eliminarSolicitud(h)">
     <i class="bi bi-trash3"></i>
   </button>
-</td>
+          </td>
 
         </tr>
       </tbody>
@@ -51,13 +52,13 @@
   </div>
 </div>
 
-<div class="modal-overlay" *ngIf="verPlantilla" (click)="closeModal()">
+<div class="modal-overlay" *ngIf="Vortex" (click)="closeModal()">
   <div class="modal-box animate__animated animate__bounceIn modal-historial" (click)="$event.stopPropagation()">
     <div class="text-end">
       <button class="btn-cerrar" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <h5 class="mb-3 titulo-modal-historial">Vista previa de solicitud</h5>
     <button (click)="PDFvortex()">Generar pdf</button>
-    <div class="hoja" [innerHTML]="verPlantilla | sanitizeHtmlPipe"></div>
+    <div class="hoja" [innerHTML]="Vortex | sanitizeHtmlPipe"></div>
   </div>
 </div>

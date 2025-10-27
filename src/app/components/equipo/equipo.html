@@ -189,12 +189,20 @@
                     <div *ngFor="let dia of s.dias_solicitados.split(',')">{{ dia | momentFormat }}</div>
                   </td>
                   <td>{{ s.fecha_solicitud }}</td>
-                  <td>
-                    <button class="btn btn-success btn-sm"
-                      (click)="abrirFormularioObservaciones(s, 'aprobar')">Aprobar</button>
-                    <button class="btn btn-danger btn-sm"
-                      (click)="abrirFormularioObservaciones(s, 'rechazar')">Rechazar</button>
-                  </td>
+                  <td class="acciones-celda">
+  <div class="acciones-botones">
+    <button class="btn btn-success btn-sm" (click)="abrirFormularioObservaciones(s, 'aprobar')">
+      <i class="bi bi-check2"></i>
+    </button>
+    <button class="btn btn-danger btn-sm" (click)="abrirFormularioObservaciones(s, 'rechazar')">
+      <i class="bi bi-x-lg"></i>
+    </button>
+    <button class="btn-ver" (click)="FormatoVortex(s)">
+      <i class="bi bi-filetype-pdf"></i>
+    </button>
+  </div>
+</td>
+
                 </tr>
               </tbody>
             </table>
@@ -218,5 +226,16 @@
       <button class="btn btn-cancelar me-2" (click)="cerrarFormularioObservaciones()">Cancelar</button>
       <button class="btn btn-guardar" (click)="enviarObservaciones()">Enviar</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="Vortex" (click)="closeModal()">
+  <div class="modal-box animate__animated animate__bounceIn modal-historial" (click)="$event.stopPropagation()">
+    <div class="text-end">
+      <button class="btn-cerrar" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <h5 class="mb-3 titulo-modal-historial">Vista previa de solicitud</h5>
+    <button (click)="PDFvortex()">Generar PDF</button>
+    <div class="hoja" [innerHTML]="Vortex | sanitizeHtmlPipe"></div>
   </div>
 </div>

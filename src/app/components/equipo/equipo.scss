@@ -323,3 +323,185 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .bg-light.border:hover {
   background-color: #f2f6f7 !important;
 }
+.modal-historial {
+  background-color: #051d26;
+  padding: 2rem; 
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(7, 165, 155);
+  width: 100%;
+  max-width: 860px;
+  color: #F0F4F8;
+  overflow-y: auto;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+.titulo-modal-historial {
+  font-weight: 600;
+  color: #a9cb54;
+  text-align: center;
+}
+
+.btn-cerrar {
+  background-color: transparent;
+  border: none;
+  color: #F0F4F8;
+  font-size: 1.2rem;
+  transition: color 0.3s ease;
+}
+.btn-cerrar:hover {
+  color: #a9cb54;
+}
+
+.hoja {
+  background-color: white;
+  color: #041423;
+  width: 100%;
+  max-width: 794px;
+  margin: 20px auto;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.hoja::-webkit-scrollbar {
+  width: 8px;
+}
+
+.hoja::-webkit-scrollbar-track {
+  background: #e0e0e0;
+  border-radius: 4px;
+}
+
+.hoja::-webkit-scrollbar-thumb {
+  background-color: #07A59B;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.hoja::-webkit-scrollbar-thumb:hover {
+  background-color: #028c81;
+}
+
+
+.hoja {
+  scrollbar-width: thin;
+  scrollbar-color: #07A59B #e0e0e0;
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 9999; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* --- BOTONES DE ACCIÓN EN TABLA --- */
+.btn-ver {
+  background-color: #03a696;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 1rem;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-ver:hover {
+  background-color: #028c81;
+  transform: scale(1.05);
+}
+
+.btn-eliminar {
+  background-color: #d9534f;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.95rem;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-eliminar:hover {
+  background-color: #c9302c;
+  transform: scale(1.05);
+}
+
+/* --- BOTÓN DE PRUEBA EN MODAL --- */
+.modal-historial button {
+  background-color: #a9cb54;
+  color: #041423;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  transition: background-color 0.3s ease;
+}
+
+.modal-historial button:hover {
+  background-color: #07a59b;
+  color: #F0F4F8;
+}
+
+/* --- CONTENEDOR DEL BOTÓN DE CIERRE --- */
+.text-end {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -1rem;
+}
+
+/* --- BOTÓN DE CIERRE EN MODAL --- */
+.btn-cerrar {
+  background-color: transparent;
+  border: none;
+  color: #F0F4F8;
+  font-size: 1rem;
+  padding: 0.25rem;
+  cursor: pointer;
+  transition: color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-cerrar:hover {
+  color: #a9cb54;
+  transform: scale(1.1);
+}
+/* --- ALINEAR BOTONES EN CELDA DE ACCIONES --- */
+.acciones-celda {
+  text-align: center;
+  vertical-align: middle;
+  min-width: 160px; /* Ajusta el ancho según necesites */
+}
+
+.acciones-botones {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px; /* Espaciado uniforme entre botones */
+}
+
+.acciones-botones .btn,
+.acciones-botones .btn-ver {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  border-radius: 6px;
+}
