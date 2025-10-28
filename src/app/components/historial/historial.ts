@@ -66,7 +66,7 @@ export class Historial implements OnInit{
   }
   async FormatoVortex(obj: any) {
     const pipe = new MomentFormatPipe(); 
-    let text = await (await fetch("http://localhost:4200/plantilla.html")).text();  
+    let text = await (await fetch("http://localhost:4200/Vortex.html")).text();  
     const nombre = `${this.usuario.nombre} ${this.usuario.apellidos}`;  
     const puesto = `${this.usuario.puesto}`;  
     const fecha_solicitud = pipe.transform(obj.fecha_solicitud, 'LL');  
