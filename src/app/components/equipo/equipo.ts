@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { amservicio } from '../../services/amservicio';
 import Swal from 'sweetalert2';
@@ -46,10 +46,28 @@ export class Equipo implements OnInit {
   solicitudSeleccionada: any = null;
   accionSeleccionada: 'aprobar' | 'rechazar' = 'aprobar';
   Vortex: string = '';
+isLoadingSolicitudes = false;
+isLoadingHistorial = false;
+seleccionActual: { tipo: 'area' | 'gerente' | 'empleado', id: number } | null = null;
+esSeleccionado(tipo: 'area' | 'gerente' | 'empleado', id: number): boolean {
+  return this.seleccionActual?.tipo === tipo && this.seleccionActual?.id === id;
+}
+
+
+
+
+  
 
   constructor(private server: amservicio) {}
-
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscKey(event: Event) {
+    const keyboardEvent = event as KeyboardEvent;
+    if (keyboardEvent.key === 'Escape') {
+      this.Vortex = '';
+    }
+  }
   async ngOnInit() {
+    
     this.hoy = new Date().toISOString().split('T')[0]; // formato YYYY-MM-DD
     this.minFecha = moment().subtract(80, 'years').format('YYYY-MM-DD');
     this.maxFecha = moment().subtract(16, 'years').format('YYYY-MM-DD');
@@ -75,13 +93,20 @@ export class Equipo implements OnInit {
     }
   }
 
-  async cargarSolicitudesPendientes() {
-    if (!this.usuarioActual) return;
-    this.solicitudesPendientes = (await this.server.getSolicitudesPendientes(
+async cargarSolicitudesPendientes() {
+  if (!this.usuarioActual) return;
+  this.isLoadingSolicitudes = true;
+  try {
+    const res = await this.server.getSolicitudesPendientes(
       this.usuarioActual.id_usuario,
       this.usuarioActual.fk_id_tipo_usuario
-    )) as any[];
+    );
+    this.solicitudesPendientes = Array.isArray(res) ? res : [];
+  } finally {
+    this.isLoadingSolicitudes = false;
   }
+}
+
   abrirFormularioObservaciones(solicitud: any, accion: 'aprobar' | 'rechazar') {
     this.solicitudSeleccionada = solicitud;
     this.accionSeleccionada = accion;
@@ -257,12 +282,19 @@ export class Equipo implements OnInit {
     }
   }
 
-  async verHistorial(id_usuario: number) {
+async verHistorial(id_usuario: number) {
+  
   this.Formulario = false;
   this.usuarioSeleccionado = this.jerarquia.find(u => u.id_usuario == id_usuario);
-  const res: unknown = await this.server.obtenerHistorial(id_usuario);
-  this.historialUsuario = Array.isArray(res) ? res : [];
+  this.isLoadingHistorial = true;
+  try {
+    const res: unknown = await this.server.obtenerHistorial(id_usuario);
+    this.historialUsuario = Array.isArray(res) ? res : [];
+  } finally {
+    this.isLoadingHistorial = false;
+  }
 }
+
 
 
   editarUsuario(usuario: any) {
@@ -411,5 +443,23 @@ async PDFvortex() {
   const fechaFormateada = moment().format('YYYY-MM-DD');
   pdf.save(`Formato_${fechaFormateada}.pdf`);
 }
+
+seleccionarArea(area: any) {
+  this.seleccionActual = { tipo: 'area', id: area.id_area };
+  // Alternativa: si quieres que al hacer clic se expanda también
+  area.abierto = !area.abierto;
+}
+
+seleccionarGerente(gerente: any) {
+  this.seleccionActual = { tipo: 'gerente', id: gerente.id_usuario };
+  this.usuarioSeleccionado = gerente;
+}
+
+seleccionarEmpleado(e: any) {
+  this.seleccionActual = { tipo: 'empleado', id: e.id_usuario };
+  this.usuarioSeleccionado = e;
+  this.verHistorial(e.id_usuario);
+}
+
 
 }

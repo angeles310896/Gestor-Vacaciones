@@ -3,7 +3,6 @@
   height: 100%;
   margin: 0;
 }
-
 .col-9 .tab-content {
   background-color: #041423;
   border-radius: 12px;
@@ -12,7 +11,6 @@
   height: 90vh;
   padding: 1rem;
 }
-
 /* Botones principales */
 .btn-agregar {
   background-color: #5A1F73;
@@ -24,7 +22,6 @@
 .btn-agregar:hover {
   background-color: #4b1761;
 }
-
 .btn-area {
   background-color: #f4f9f9;
   border: 1px solid #d6e4e3;
@@ -40,7 +37,6 @@
   background-color: #e7f5f4;
   transform: translateX(4px);
 }
-
 .btn-volver {
   background-color: #051D26;
   color: white;
@@ -51,7 +47,6 @@
 .btn-volver:hover {
   background-color: #0a2e3c;
 }
-
 .btn-copy {
   background-color: #9DBF21;
   color: white;
@@ -61,7 +56,6 @@
 .btn-copy:hover {
   background-color: #86a41a;
 }
-
 .btn-guardar {
   background-color: #618C35;
   color: white;
@@ -73,7 +67,6 @@
 .btn-guardar:hover {
   background-color: #4d6f2a;
 }
-
 .btn-aceptar {
   background-color: #618C35;
   color: white;
@@ -84,7 +77,6 @@
 .btn-aceptar:hover {
   background-color: #4d6f2a;
 }
-
 .btn-rechazar {
   background-color: #5A1F73;
   color: white;
@@ -95,7 +87,6 @@
 .btn-rechazar:hover {
   background-color: #4b1761;
 }
-
 .btn-outline-secondary {
   border: 1px solid #03A696;
   color: #03A696;
@@ -105,7 +96,6 @@
   background-color: #03A696;
   color: white;
 }
-
 /* Tablas */
 .table {
   background-color: white;
@@ -116,46 +106,37 @@
   width: 100%;
   font-size: 0.9rem;
 }
-
 .table thead {
   background-color: #03A696;
   color: white;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-
 .table thead th {
   padding: 12px;
   border-bottom: 2px solid #028c81;
 }
-
 .table tbody tr {
   transition: background-color 0.2s ease;
 }
-
 .table tbody tr:hover {
   background-color: rgba(3, 166, 150, 0.08);
 }
-
 .table td,
 .table th {
   padding: 10px;
   vertical-align: middle;
 }
-
 .fechas-celda {
   line-height: 1.4;
   white-space: nowrap;
 }
-
 .table-striped tbody tr:nth-of-type(odd) {
   background-color: #f8f9fa;
 }
-
 .table-striped tbody tr:nth-of-type(even) {
   background-color: #f2f6f7;
 }
-
 /* Encabezados */
 h2 {
   color: #041423;
@@ -165,13 +146,11 @@ h2 {
   border-left: 4px solid #07A59B;
   padding-left: 10px;
 }
-
 /* Formularios */
 .form-label {
   font-weight: bold;
   color: #213449;
 }
-
 .form-control,
 .form-select,
 input[type="date"] {
@@ -182,7 +161,6 @@ input[type="date"] {
   padding: 0.6rem 1rem;
   font-size: 1rem;
 }
-
 .form-control:focus,
 .form-select:focus,
 input[type="date"]:focus {
@@ -190,18 +168,15 @@ input[type="date"]:focus {
   box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
   outline: none;
 }
-
 .form-control::placeholder,
 input[type="date"]::placeholder {
   color: #84848c;
 }
-
 input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(60%) sepia(80%) saturate(300%) hue-rotate(120deg);
   cursor: pointer;
   opacity: 0.8;
 }
-
 /* Modal */
 .modal-overlay {
   position: fixed;
@@ -215,7 +190,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   justify-content: center;
   align-items: center;
 }
-
 .modal-box {
   background-color: #051d26;
   padding: 2rem;
@@ -226,19 +200,16 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   animation-duration: 0.4s;
   color: #F0F4F8;
 }
-
 .modal-box h5 {
   font-weight: 600;
   color: #a9cb54;
   text-align: center;
 }
-
 .modal-box label {
   font-weight: 500;
   margin-bottom: 0.25rem;
   color: #a9cb54;
 }
-
 .modal-box input.form-control,
 .modal-box select.form-select,
 .modal-box textarea.form-control {
@@ -249,7 +220,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   font-size: 0.95rem;
   border: none;
 }
-
 .modal-box input.form-control:focus,
 .modal-box select.form-select:focus,
 .modal-box textarea.form-control:focus {
@@ -257,37 +227,31 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
   outline: none;
 }
-
 .modal-box .btn {
   min-width: 100px;
   font-weight: 500;
   border-radius: 8px;
   transition: background-color 0.3s ease;
 }
-
 .btn-cancelar {
   background-color: #444351;
   border-color: #444351;
   color: #F0F4F8;
 }
-
 .btn-cancelar:hover {
   background-color: #237354;
   border-color: #237354;
 }
-
 .btn-guardar {
   background-color: #a9cb54;
   border-color: #a9cb54;
   color: #041423;
 }
-
 .btn-guardar:hover {
   background-color: #07a59b;
   border-color: #07a59b;
   color: #F0F4F8;
 }
-
 /* Tabla con scroll */
 .table-container {
   max-height: 600px;
@@ -298,12 +262,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   background-color: #fff;
   padding: 0;
 }
-
 .table-container table {
   width: 100%;
   border-collapse: collapse;
 }
-
 .table-container thead th {
   position: sticky;
   top: 0;
@@ -312,22 +274,45 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   padding: 12px;
   border-bottom: 2px solid #028c81;
 }
-
-/* Empleados dentro de cada área */
 .bg-light.border {
   background-color: #fdfefe !important;
   border-color: #e0e0e0 !important;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
-
 .bg-light.border:hover {
   background-color: #f2f6f7 !important;
 }
+.bg-light.border.empleado-activo {
+  background-color: #d1f0e2 !important;
+  border-color: #07A59B !important;
+}
+.bg-light.border.empleado-activo:hover {
+  background-color: #d1f0e2 !important;
+}
+.acciones-celda {
+  text-align: center;
+  vertical-align: middle;
+  min-width: 160px; 
+}
+/* --- OVERLAY DEL MODAL --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+/* --- CONTENEDOR PRINCIPAL DEL MODAL --- */
 .modal-historial {
   background-color: #051d26;
-  padding: 2rem; 
+  padding: 2rem;
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(7, 165, 155);
+  box-shadow: 0 8px 24px rgba(7, 165, 155, 0.4);
   width: 100%;
   max-width: 860px;
   color: #F0F4F8;
@@ -338,24 +323,33 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   align-items: center;
 }
 
-
-.titulo-modal-historial {
-  font-weight: 600;
-  color: #a9cb54;
-  text-align: center;
+/* --- CABECERA Y TÍTULO --- */
+.text-end {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -1rem;
 }
-
 .btn-cerrar {
   background-color: transparent;
   border: none;
   color: #F0F4F8;
-  font-size: 1.2rem;
-  transition: color 0.3s ease;
+  font-size: 1rem;
+  padding: 0.25rem;
+  cursor: pointer;
+  transition: color 0.3s ease, transform 0.2s ease;
 }
 .btn-cerrar:hover {
   color: #a9cb54;
+  transform: scale(1.1);
 }
-
+.titulo-modal-historial {
+  font-weight: 600;
+  color: #a9cb54;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+/* --- CONTENIDO DEL MODAL --- */
 .hoja {
   background-color: white;
   color: #041423;
@@ -367,50 +361,61 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   font-size: 0.95rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   overflow-y: auto;
   overflow-x: hidden;
 }
-
 .hoja::-webkit-scrollbar {
   width: 8px;
 }
-
 .hoja::-webkit-scrollbar-track {
   background: #e0e0e0;
   border-radius: 4px;
 }
-
 .hoja::-webkit-scrollbar-thumb {
   background-color: #07A59B;
   border-radius: 4px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
-
 .hoja::-webkit-scrollbar-thumb:hover {
   background-color: #028c81;
 }
-
-
 .hoja {
   scrollbar-width: thin;
   scrollbar-color: #07A59B #e0e0e0;
 }
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.4);
-  z-index: 9999; 
+.btn-generar-pdf {
+  background: linear-gradient(135deg, #07A59B, #a9cb54);
+  color: #041423;
+  border: none;
+  border-radius: 10px;
+  padding: 0.7rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
   display: flex;
-  justify-content: center;
   align-items: center;
+  gap: 8px;
+  margin-top: 1.5rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(7, 165, 155, 0.4);
 }
-
-/* --- BOTONES DE ACCIÓN EN TABLA --- */
+.btn-generar-pdf i {
+  font-size: 1.2rem;
+}
+.btn-generar-pdf:hover {
+  background: linear-gradient(135deg, #07a59b, #88c057);
+  color: #fff;
+  transform: scale(1.05);
+  box-shadow: 0 6px 15px rgba(7, 165, 155, 0.6);
+}
+.spinner-border {
+  display: block;
+  margin: 40px auto;
+  width: 4rem;
+  height: 4rem;
+  color: #07A59B;
+}
 .btn-ver {
   background-color: #03a696;
   color: white;
@@ -420,88 +425,16 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   font-size: 1rem;
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
-
-.btn-ver:hover {
-  background-color: #028c81;
-  transform: scale(1.05);
+.activo {
+  background-color: #d1f0e2 !important;
+  border-color: #07A59B !important;
+  color: #041423 !important;
+  transform: none !important;
 }
-
-.btn-eliminar {
-  background-color: #d9534f;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 6px 10px;
-  font-size: 0.95rem;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+.activo:hover {
+  background-color: #d1f0e2 !important;
+  transform: none !important;
 }
-
-.btn-eliminar:hover {
-  background-color: #c9302c;
-  transform: scale(1.05);
-}
-
-/* --- BOTÓN DE PRUEBA EN MODAL --- */
-.modal-historial button {
-  background-color: #a9cb54;
-  color: #041423;
-  border: none;
-  border-radius: 8px;
-  padding: 0.5rem 1rem;
-  font-weight: 500;
-  margin-bottom: 1rem;
-  transition: background-color 0.3s ease;
-}
-
-.modal-historial button:hover {
-  background-color: #07a59b;
-  color: #F0F4F8;
-}
-
-/* --- CONTENEDOR DEL BOTÓN DE CIERRE --- */
-.text-end {
-  width: 100%;
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: -1rem;
-}
-
-/* --- BOTÓN DE CIERRE EN MODAL --- */
-.btn-cerrar {
-  background-color: transparent;
-  border: none;
-  color: #F0F4F8;
-  font-size: 1rem;
-  padding: 0.25rem;
-  cursor: pointer;
-  transition: color 0.3s ease, transform 0.2s ease;
-}
-
-.btn-cerrar:hover {
-  color: #a9cb54;
-  transform: scale(1.1);
-}
-/* --- ALINEAR BOTONES EN CELDA DE ACCIONES --- */
-.acciones-celda {
-  text-align: center;
-  vertical-align: middle;
-  min-width: 160px; /* Ajusta el ancho según necesites */
-}
-
-.acciones-botones {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px; /* Espaciado uniforme entre botones */
-}
-
-.acciones-botones .btn,
-.acciones-botones .btn-ver {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0;
-  border-radius: 6px;
+.activo {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
