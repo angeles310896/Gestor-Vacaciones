@@ -119,6 +119,11 @@ async eliminarSolicitud(formData: FormData) {
   return await lastValueFrom(this.server.post(this.url + 'AMconsultas.php', formData));
 }
 
+// dentro de amservicio
+async enviarPdfRRHH(formData: FormData) {
+  // tu URL base ya es this.url
+  return await lastValueFrom(this.server.post(this.url + 'AMconsultas.php', formData));
+}
 
 
 }

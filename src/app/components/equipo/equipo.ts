@@ -460,6 +460,94 @@ async FormatoVortex(obj: any) {
     pdf.save(nombreArchivo);    
     return;
   }
+// dentro de la clase Equipo
+async enviarPdfRRHH(obj: any) {
+  // --- 1) Generar el HTML en this.Vortex (si no está) ---
+  if (!this.Vortex) {
+    await this.FormatoVortex(obj); // asegura que this.Vortex tenga el HTML con datos
+  }
+
+  // --- 2) Crear un clone de la .hoja (igual que en PDFvortex) ---
+  const original = document.createElement('div');
+  original.innerHTML = this.Vortex;
+  original.style.width = '800px'; // ancho razonable; ajusta si tu plantilla tiene otro ancho
+  original.style.background = '#fff';
+  document.body.appendChild(original);
+
+  // Espera un frame para que se renderice
+  await new Promise(r => setTimeout(r, 50));
+
+  // --- 3) Renderizar con html2canvas y obtener blob ---
+  const canvas = await html2canvas(original, {
+    scale: 1.8,
+    useCORS: true,
+    backgroundColor: "#FFFFFF",
+    scrollY: -window.scrollY,
+    windowWidth: original.scrollWidth,
+    windowHeight: original.scrollHeight
+  });
+
+  document.body.removeChild(original);
+
+  // Crear jsPDF y meter la imagen (igual que PDFvortex) pero sacaremos blob
+  const imgData = canvas.toDataURL('image/png');
+  const imgWidthPx = canvas.width;
+  const imgHeightPx = canvas.height;
+
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+  const pdfWidthPt = pdf.internal.pageSize.getWidth();
+  const pxToPtRatio = imgWidthPx / pdfWidthPt;
+  const imgHeightPt = imgHeightPx / pxToPtRatio;
+  const maxHeightPt = pdf.internal.pageSize.getHeight() * 0.995;
+  const finalHeightPt = Math.min(imgHeightPt, maxHeightPt);
+  const scaleFactor = finalHeightPt / imgHeightPt;
+
+  pdf.addImage(imgData, 'PNG', 0, 0, pdfWidthPt, imgHeightPt * scaleFactor);
+
+  // obtener blob del pdf
+  const blob: Blob = pdf.output('blob');
+
+  // --- 4) Preparar FormData para enviar al servidor ---
+  const pipe = new (MomentFormatPipe as any)(); // si necesitas fechas, o usa tu lógica
+  const fechaSolicitud = this.historialUsuario[0]?.fecha_solicitud || new Date().toISOString();
+  const fechaFormateada = (new Date(fechaSolicitud)).toISOString().split('T')[0].replace(/-/g, '');
+  const nombreUsuario = this.usuario?.nombre ? this.usuario.nombre.replace(/\s+/g, '') : 'Usuario';
+  const filename = `Formato_${nombreUsuario}_${fechaFormateada}.pdf`;
+
+  const formData = new FormData();
+  formData.append('enviarPdf', '1');
+  formData.append('id_solicitud', obj.id_solicitud ?? '');
+  formData.append('pdf', blob, filename);
+
+  // --- 5) Llamada al servicio ---
+  try {
+    const res: any = await this.server.enviarPdfRRHH(formData);
+    // tu servidor devolverá JSON con éxito/fallo
+    if (res && res[0] && res[0].RESPONSE === "1") {
+      Swal.fire({
+        title: 'PDF enviado a RRHH',
+        icon: 'success',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        timer: 1500,
+        showConfirmButton: false
+      });
+    } else {
+      console.error('Respuesta servidor enviarPdfRRHH:', res);
+      Swal.fire({
+        title: 'Error al enviar PDF',
+        text: 'Revisa la consola para más detalles.',
+        icon: 'error'
+      });
+    }
+  } catch (err) {
+    console.error('Error al enviar PDF:', err);
+    Swal.fire({ title: 'Error', text: 'No se pudo enviar el PDF', icon: 'error' });
+  }
+}
+
+
 }
 
 
