@@ -43,6 +43,12 @@ export class EAlogin {
       return await lastValueFrom(this.server.post(this.url + "EAconsultas.php?nuevaSolicitud", params));
     }
 
+    async cargaTipoSoli(){
+       let params = new HttpParams();
+        params = params
+      return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?tipoSolicitud",{params:params}))
+    }
+
     async validaDiaSolicitud(id_usuario: number){
        let params = new HttpParams();
         params = params

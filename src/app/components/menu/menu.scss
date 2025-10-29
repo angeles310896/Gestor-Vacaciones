@@ -204,7 +204,9 @@
 
 /* Hover botón salir */
 .custom-navbar .nav-link.text-danger:hover {
+  //background-color: #591d6c;
   color: #a9cb54 !important;
+  border-radius: 5px;
 }
 
 /* Ícono salir */
@@ -216,6 +218,14 @@
 /* Toggle icon (Menu hamburguesa) */
 .custom-navbar .navbar-toggler {
   border: 1px solid #2fd0e1;
+}
+
+.custom-navbar .nav-link.active,
+.custom-navbar .dropdown-item.active {
+  background-color: #a9cb54;
+  color: #213449 !important;
+  font-weight: bold;
+  border-radius: 5px;
 }
 
 /* Fin de estilos barra de navegacion/
@@ -256,4 +266,118 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+/* ============================
+   📱 Media Queries Responsivas
+   ============================ */
+
+/* Teléfonos pequeños (hasta 576px) */
+/* Oculta el menú lateral solo en móviles */
+@media (max-width: 576px) {
+  .menu-movil-oculto {
+    display: none !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .row {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .col-3 {
+    order: 1;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .col-9 {
+    order: 2;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .list-group {
+    margin-bottom: 1rem;
+  }
+
+  .tab-content {
+    margin-top: 0;
+  }
+
+  .imagen-boton {
+    width: 100px;
+    height: 100px;
+  }
+
+  .text-primary {
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  .card {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Tablets (577px a 768px) */
+@media (min-width: 577px) and (max-width: 768px) {
+  .col-3 {
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .container-fluid {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  .list-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .card {
+    margin: 0.5rem;
+    width: 100%;
+  }
+
+  .imagen-boton {
+    width: 120px;
+    height: 120px;
+  }
+}
+
+/* Laptops medianos (769px a 992px) */
+@media (min-width: 769px) and (max-width: 992px) {
+  .col-3 {
+    flex: 0 0 30%;
+    max-width: 30%;
+  }
+
+  .col-9 {
+    flex: 0 0 70%;
+    max-width: 70%;
+  }
+
+  .card-body,
+  .card-body-scroll {
+    font-size: 0.95rem;
+  }
+}
+
+/* Pantallas grandes (993px en adelante) */
+@media (min-width: 993px) {
+  .col-3 {
+    flex: 0 0 25%;
+    max-width: 25%;
+  }
+
+  .col-9 {
+    flex: 0 0 75%;
+    max-width: 75%;
+  }
 }

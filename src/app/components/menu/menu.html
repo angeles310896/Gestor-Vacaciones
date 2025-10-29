@@ -14,19 +14,23 @@
                 <ul class="navbar-nav">
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">
+                            aria-expanded="false"
+                            [ngClass]="{'active': activo === 'solicitud' || activo === 'historial'}">
                             Solicitudes
                         </a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" (click)="verNuevaSolicitud()">Nueva solicitud</a></li>
-                            <li><a class="dropdown-item" (click)="verHistorial()">Historial</a></li>
+                            <li><a class="dropdown-item" [ngClass]="{'active': activo === 'solicitud'}"
+                                    (click)="verNuevaSolicitud()">Nueva solicitud</a></li>
+                            <li><a class="dropdown-item" [ngClass]="{'active': activo === 'historial'}"
+                                    (click)="verHistorial()">Historial</a></li>
                         </ul>
                     </li>
                     <li class="nav-item" *ngIf="permiso()">
-                        <a class="nav-link" (click)="Equipo()">Mi equipo</a>
+                        <a class="nav-link" [ngClass]="{'active': activo === 'equipo'}" (click)="Equipo()">Mi equipo</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" (click)="verCumples()">Cumpleaños</a>
+                        <a class="nav-link" [ngClass]="{'active': activo === 'cumples'}"
+                            (click)="verCumples()">Cumpleaños</a>
                     </li>
                 </ul>
 
@@ -46,7 +50,8 @@
 </div>
 
 <div class="row" style="margin-top: 60px;">
-    <div *ngIf="!team" class="col-3">
+    <div *ngIf="!team" class="col-3" [ngClass]="{
+    'menu-movil-oculto': mostrarSolicitud || mostrarHistorial || mostrarCumples}">
         <div class="list-group p-3 shadow-sm rounded bg-light" id="list-tab" role="tablist">
 
             <!-- Perfil -->
@@ -136,7 +141,8 @@
             *ngIf="mostrarSolicitud">
             <h2>Nueva solicitud</h2>
             <app-nuevasolicitud [idUsuario]="id_usuario" [diasDiponibles]="vacacionesDisponiblesUsuario"
-                [firma]="firmaUsuario" (vacacionesActualizadas)="actualizarVacaciones($event)"></app-nuevasolicitud>
+                [firmaPerfil]="firmaUsuario" [arrayUsuarioSoli]="arrayPerfil"
+                (vacacionesActualizadas)="actualizarVacaciones($event)"></app-nuevasolicitud>
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="mostrarHistorial">

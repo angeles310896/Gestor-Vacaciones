@@ -18,8 +18,15 @@ export class Login  implements OnInit{
   password = "";
   correovalidado: any = null;
   passwordvalidado: any = null;
+  ingresando = false
   listaUsuario = [];
   mostrarMenu = false  //cambiar a false para ocultar menu al iniciar;
+
+  mostrarRecuperar = false;
+  correoRecuperar = "";
+  correoRecuperarValidado: any = null;
+  enviandoCorreo = false;
+  animacionModal = 'zoomIn';
 
   constructor(private server : EAlogin, private server2: amservicio ){}
 
@@ -27,17 +34,11 @@ export class Login  implements OnInit{
   }
 
   validaCorreo() {
-    console.log(this.correo)
-    if(this.correo.includes("@") && this.correo.includes(".")){
-      this.correovalidado = true;
-    }
-    else{
-      this.correovalidado = false;
-    } 
+    const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    this.correovalidado = regexCorreo.test(this.correo);
   }
 
   validaPass(){
-    console.log(this.password)
     if(this.password.length >= 3){
       this.passwordvalidado = true;
     }else{
@@ -45,27 +46,36 @@ export class Login  implements OnInit{
     }
   }
 
+  validaCorreoRecuperar() {
+    const regexCorreoRecuperar = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    this.correoRecuperarValidado = regexCorreoRecuperar.test(this.correoRecuperar);
+  }
+
    async ingresar(){
-    console.log(this.correovalidado)
+    if (this.ingresando) return;
+
+    this.ingresando = true;
     if (this.correovalidado && this.passwordvalidado){
       let resp: any = await this.server.validaLogin(this.correo, this.password)
+
       if(resp[0].RESPONSE =='2'){
         Swal.fire({
-                title: 'Usuario invalido',          
-                icon: 'warning',
-                color: '#fff',
-                confirmButtonColor: '#A1C63A',
-                background: '#041620',
-                showConfirmButton: true,
-                showClass: {
-                  popup: `animate__animated animate__shakeX`
-                },
-                hideClass: {
-                  popup: `animate__animated animate__bounceOut`
-                },
-              });
-            return;
-      }else{          
+          title: 'Usuario invalido',          
+          icon: 'warning',
+          color: '#fff',
+          confirmButtonColor: '#A1C63A',
+          background: '#041620',
+          showConfirmButton: true,
+          showClass: {
+            popup: `animate__animated animate__shakeX`
+          },
+          hideClass: {
+            popup: `animate__animated animate__bounceOut`
+          },
+        });
+        this.ingresando = false;
+      return;
+      } else {          
         this.listaUsuario = resp;
         this.mostrarMenu = true;
         //AGREGADO POR ÁNGEL
@@ -75,22 +85,24 @@ export class Login  implements OnInit{
          localStorage.setItem('nombreUsuario', resp[0].nombre);  
         //FIN  
       }
+
     }else{
       Swal.fire({
-                title: 'Ingresa un correo y contraseña validos',          
-                icon: 'warning',
-                color: '#fff',
-                confirmButtonColor: '#A1C63A',
-                background: '#041620',
-                showConfirmButton: true,
-                showClass: {
-                  popup: `animate__animated animate__shakeX`
-                },
-                hideClass: {
-                  popup: `animate__animated animate__bounceOut`
-                },
-              });
-            return;
+        title: 'Ingresa un correo y contraseña validos',          
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+           popup: `animate__animated animate__shakeX`
+          },
+          hideClass: {
+            popup: `animate__animated animate__bounceOut`
+          },
+        });
+        this.ingresando = false;
+      return;
     }
   }
 
@@ -101,14 +113,20 @@ export class Login  implements OnInit{
     this.password = "";
     this.correovalidado = null;
     this.passwordvalidado = null;
+    this.ingresando = false;
   }
 
-  async enviarPassword(event: Event) {
+  async enviarCorreoRecuperacion(event: Event) {
     event.preventDefault();
-    let resp: any = await this.server.enviaPassword(this.correo)
-    console.log(resp)
-    console.log(resp.status)
-      if (resp.status == "success") {
+
+    if (this.correoRecuperarValidado === false || !this.correoRecuperar) return;
+
+    this.enviandoCorreo = true;
+
+    let resp: any = await this.server.enviaPassword(this.correoRecuperar);
+    console.log(resp);
+
+      if (resp.status === "success") {
         Swal.fire({
           title: '¡Correo enviado!',
           text: 'La información de recuperación fue enviada al correo registrado.',
@@ -124,10 +142,13 @@ export class Login  implements OnInit{
             popup: `animate__animated animate__bounceOut`
           },
         });
+        this.enviandoCorreo = false;
+        this.cerrarModal();
         return;
-      }else if (resp.status == "error" || resp.status == "not_found") {
+      }else if (resp.status === "not_found") {
         Swal.fire({
-          title: 'Ocurrio un eror al enviar el correo',          
+          title: 'El correo no se encuentra registrado.',
+          text: 'Verifica que el correo esté escrito correctamente o intenta con otro.',
           icon: 'error',
           color: '#fff',
           confirmButtonColor: '#A1C63A',
@@ -140,8 +161,36 @@ export class Login  implements OnInit{
             popup: `animate__animated animate__bounceOut`
           },
         });
+        this.enviandoCorreo = false;
+        return;
+      } else {
+        Swal.fire({
+          title: 'Ocurrio un eror al enviar el correo.',          
+          icon: 'error',
+          color: '#fff',
+          confirmButtonColor: '#A1C63A',
+          background: '#041620',
+          showConfirmButton: true,
+          showClass: {
+            popup: `animate__animated animate__shakeX`
+          },
+          hideClass: {
+            popup: `animate__animated animate__bounceOut`
+          },
+        });
+        this.enviandoCorreo = false;
         return;
       }
+  }
+
+  cerrarModal() {
+    this.animacionModal = 'zoomOut';
+    setTimeout(() => {
+      this.mostrarRecuperar = false;
+      this.animacionModal = 'zoomIn'; // restaurar para próxima vez
+    }, 500); // duración de la animación
+    this.correoRecuperar = "";
+    this.correoRecuperarValidado = null;
   }
 }
 
