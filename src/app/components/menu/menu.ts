@@ -34,6 +34,7 @@ export class Menu implements OnInit {
   puestoUsuario = "";
   departamentoUsuario = "";
   fechaIngresoUsuario  = "";
+  fechaCumpleUsuario  = "";
   vacacionesTotalesUsuario = 0;
   vacacionesDisfrutadasUsuario = 0;
   vacacionesDisponiblesUsuario = 0;
@@ -46,6 +47,7 @@ export class Menu implements OnInit {
   rangoTrabajo: any = 0;
   getAntiguedad = "";
 
+  activo: string = '';
   mostrarSolicitud = false;
   mostrarHistorial = false;
   mostrarPerfil = false;
@@ -56,17 +58,19 @@ export class Menu implements OnInit {
   //
   ngOnInit(): void {
     this.arrayPerfil = this.arrayUsuario;
+    console.log(this.arrayUsuario)
     this.cargarDatosUsuario();
     
     var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso + "T00:00:00");
     this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
     this.getAntiguedad = `${this.rangoTrabajo.years} años, ${this.rangoTrabajo.months} meses, ${this.rangoTrabajo.days} días`;
 
-     this.verificarVacacioneTotales()
-     this.verificarVacacionesDisponibles();
-     //AGREGADO POR ÁNGEL
-     this.id_tipoUsuario = Number(this.arrayUsuario[0]?.fk_id_tipo_usuario || 0);
-     //
+    this.felicitarUsuario();
+    this.verificarVacacioneTotales();
+    this.verificarVacacionesDisponibles();
+
+    //AGREGADO POR ÁNGEL
+    this.id_tipoUsuario = Number(this.arrayUsuario[0]?.fk_id_tipo_usuario || 0);//
   }
 
   cargarDatosUsuario(usuarioActualizado?: any) {
@@ -85,6 +89,7 @@ export class Menu implements OnInit {
     this.puestoUsuario = this.arrayUsuario[0]?.puesto;
     this.departamentoUsuario = this.arrayUsuario[0]?.area;
     this.fechaIngresoUsuario = moment(this.arrayUsuario[0]?.fecha_ingreso).format('LL');
+    this.fechaCumpleUsuario = this.arrayUsuario[0]?.fecha_nacimiento + "T00:00:00";
     this.vacacionesTotalesUsuario = 0;
     this.fotoUsuario = this.arrayUsuario[0]?.foto;
     this.firmaUsuario = this.arrayUsuario[0]?.firma;
@@ -105,6 +110,7 @@ export class Menu implements OnInit {
     this.mostrarSolicitud = true;
     this.mostrarCumples = false;
     this.team = false;
+    this.activo = 'solicitud';
   }
 
   verHistorial() {
@@ -113,6 +119,7 @@ export class Menu implements OnInit {
     this.mostrarHistorial = true;
     this.mostrarCumples = false;
     this.team = false;
+    this.activo = 'historial';
   }
 
   verFestivos() {
@@ -122,6 +129,7 @@ export class Menu implements OnInit {
     this.mostrarPerfil = false;
     this.mostrarCumples = false;
     this.team = false;
+    this.activo = 'festivos';
   }
 
   Equipo(){
@@ -130,6 +138,7 @@ export class Menu implements OnInit {
     this.mostrarHistorial = false;
     this.mostrarFestivos = false;
     this.mostrarCumples = false;
+    this.activo = 'equipo';
   }
 
   verCumples() {
@@ -138,6 +147,7 @@ export class Menu implements OnInit {
     this.mostrarHistorial = false;
     this.mostrarPerfil = false;
     this.team = false;
+    this.activo = 'cumples';
   }
 
   permiso(): boolean {
@@ -179,14 +189,17 @@ export class Menu implements OnInit {
   }
 
   crearAvatarIniciales(nombre: string, apellidos: string): string {
-  const iniciales = `${nombre.charAt(0)}${apellidos.charAt(0)}`.toUpperCase();
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
-      <rect width="100%" height="100%" fill="#591d6c"/>
-      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
-            font-size="40" fill="#fff" font-family="Arial, sans-serif">${iniciales}</text>
-    </svg>`;
-  return `data:image/svg+xml;base64,${btoa(svg)}`;
+    const iniciales = `${nombre.charAt(0)}${apellidos.charAt(0)}`.toUpperCase();
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+        <rect width="100%" height="100%" fill="#591d6c"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
+              font-size="40" fill="#fff" font-family="Arial, sans-serif">${iniciales}</text>
+      </svg>`;
+
+    // Codificar correctamente en base64 usando UTF-8
+    const encoded = window.btoa(unescape(encodeURIComponent(svg)));
+    return `data:image/svg+xml;base64,${encoded}`;
   }
 
   subirImagen(event: Event): void {
@@ -216,6 +229,35 @@ export class Menu implements OnInit {
         this.server.guardarImagen(base64String, this.id_usuario)
       };
       reader.readAsDataURL(file);
+    }
+  }
+
+  felicitarUsuario() {
+    const hoy = new Date();
+    const cumple = new Date(this.fechaCumpleUsuario);
+
+    const esCumpleHoy =
+    hoy.getDate() === cumple.getDate() &&
+    hoy.getMonth() === cumple.getMonth();
+
+
+    if (esCumpleHoy) {
+      Swal.fire({
+        title: `🎉 ¡Feliz cumpleaños, ${this.nombreUsuario} ${this.apellidosUsuario}! 🎉`,
+        text: 'Que este día esté lleno de alegría, cariño y momentos inolvidables. ✨🎂',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        confirmButtonText: '¡Gracias!',
+        padding: '1.5rem',
+        showConfirmButton: true,
+        showClass: {
+          popup: 'animate__animated animate__heartBeat'
+        },
+        hideClass: {
+          popup: 'animate__animated animate__bounceOut'
+        }
+      });
     }
   }
 }

@@ -47,14 +47,15 @@ export class Cumples implements OnInit {
   }
 
   crearAvatarIniciales(nombre: string, apellidos: string): string {
-  const iniciales = `${nombre.charAt(0)}${apellidos.charAt(0)}`.toUpperCase();
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
-      <rect width="100%" height="100%" fill="#07a59b"/>
-      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
-            font-size="40" fill="#fff" font-family="Arial, sans-serif">${iniciales}</text>
-    </svg>`;
-  return `data:image/svg+xml;base64,${btoa(svg)}`;
+    const iniciales = `${nombre.charAt(0)}${apellidos.charAt(0)}`.toUpperCase();
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+        <rect width="100%" height="100%" fill="#591d6c"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
+              font-size="40" fill="#fff" font-family="Arial, sans-serif">${iniciales}</text>
+      </svg>`;
+    const encoded = window.btoa(unescape(encodeURIComponent(svg)));
+    return `data:image/svg+xml;base64,${encoded}`;
   }
 
   notificarCumple() {
@@ -69,27 +70,6 @@ export class Cumples implements OnInit {
       c.nombre === this.usuActual[0].nombre &&
       c.apellidos === this.usuActual[0].apellidos
     );
-
-    if (cumplesHoy.length === 1 && esCumpleDelUsuario) {
-      //Solo el usuario cumple años
-      Swal.fire({
-        title: `🎉 ¡Feliz cumpleaños, ${esCumpleDelUsuario.nombre} ${esCumpleDelUsuario.apellidos}! 🎉`,
-        text: 'Que este día esté lleno de alegría, cariño y momentos inolvidables. ✨🎂',
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        confirmButtonText: '¡Gracias!',
-        padding: '1.5rem',
-        showConfirmButton: true,
-        showClass: {
-          popup: 'animate__animated animate__heartBeat'
-        },
-        hideClass: {
-          popup: 'animate__animated animate__bounceOut'
-        }
-      });
-      return;
-    }
 
     if (esCumpleDelUsuario && cumplesHoy.length > 1) {
       //El usuario y alguien más cumplen años

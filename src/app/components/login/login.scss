@@ -2,7 +2,7 @@
 .login-bgimg {
     background: linear-gradient(135deg, #058f95, #213449, #237354);
     background-size: 400% 400%;
-    animation: fondoAnimado 12s ease infinite;
+    animation: fondoAnimado 10s ease infinite;
     color: #F0F4F8;
 }
 
@@ -77,4 +77,179 @@
 
 .text-danger {
     color: #e76f51 !important;
+}
+
+/* --- Modal recuperar contraseña --- */
+.modal-recuperar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.4);
+    z-index: 999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-box {
+    background-color: #051d26;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(7, 165, 155);
+    width: 100%;
+    max-width: 500px;
+    animation-duration: 0.4s;
+    color: #F0F4F8;
+}
+
+.modal-box h3 {
+    font-weight: 600;
+    color: #a9cb54;
+    text-align: center;
+}
+
+.modal-box label {
+    font-weight: 500;
+    font-size: 1rem;
+    color: #a9cb54;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.modal-box ::placeholder {
+    color: #F0F4F8;
+}
+
+.modal-box input.form-control,
+.modal-box input.form-control.ng-untouched,
+.modal-box input.form-control.ng-pristine,
+.modal-box input.form-control.ng-valid,
+.modal-box input.form-control.ng-invalid {
+    background-color: #213449;
+    color: #F0F4F8;
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    border: none;
+}
+
+input.form-control.is-valid {
+    border-color: #a9cb54 !important;
+    box-shadow: 0 0 0 0.2rem rgba(169, 203, 84, 0.25);
+}
+
+input.form-control.is-invalid {
+    border-color: #e76f51 !important;
+    box-shadow: 0 0 0 0.2rem rgba(231, 111, 81, 0.25);
+}
+
+.modal-box .btn {
+    margin-top: 2rem;
+    min-width: 100px;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-enviar {
+    background-color: #a9cb54;
+    border-color: #a9cb54;
+    color: #041423;
+}
+
+.btn-enviar:hover {
+    background-color: #07a59b;
+    border-color: #07a59b;
+    color: #F0F4F8;
+}
+
+.btn-cancelar {
+    background-color: #444351;
+    border-color: #444351;
+    color: #F0F4F8;
+}
+
+.btn-cancelar:hover {
+    background-color: #237354;
+    border-color: #237354;
+}
+
+/* Spinner enviando correo */
+.spinner-border {
+    vertical-align: middle;
+    margin-right: 5px;
+}
+
+
+/* ============================
+   📱 Media Queries para Login
+   ============================ */
+
+/* Teléfonos pequeños (hasta 576px) */
+@media (max-width: 576px) {
+    .login-card {
+        max-width: 90%;
+        padding: 1rem;
+    }
+
+    .login-title {
+        font-size: 1.4rem;
+        text-align: center;
+    }
+
+    .login-subtitle {
+        font-size: 1rem;
+        text-align: center;
+    }
+
+    .login-icon {
+        width: 64px;
+    }
+
+    .btn-ingreso {
+        width: 100%;
+        font-size: 1rem;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+    }
+
+    input.form-control {
+        font-size: 0.9rem;
+    }
+
+    .text-success,
+    .text-danger {
+        font-size: 0.85rem;
+    }
+}
+
+/* Tablets (577px a 768px) */
+@media (min-width: 577px) and (max-width: 768px) {
+    .login-card {
+        max-width: 80%;
+    }
+
+    .login-icon {
+        width: 72px;
+    }
+
+    .btn-ingreso {
+        width: 80%;
+    }
+}
+
+/* Pantallas grandes (769px en adelante) */
+@media (min-width: 769px) {
+    .login-card {
+        max-width: 400px;
+    }
+
+    .btn-ingreso {
+        width: 50%;
+    }
 }

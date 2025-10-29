@@ -40,6 +40,7 @@ export class Perfil implements OnInit {
   @Output() perfilActualizado = new EventEmitter<any>();
 
   @Output() cerrar = new EventEmitter<void>();
+
   cerrarModal() {
     this.cerrar.emit();
   }
@@ -85,12 +86,12 @@ copiarPassword() {
   }
 
   capitalWords(text: string): string {
-  return text
+    return text
     .toLowerCase()
     .split(' ')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
-}
+  }
 
   async editarPerfil(){
     if (this.nombre.trim() ==="" || this.apellidos.trim() === "" || this.correo.trim() === "" || this.password.trim() === "") {
@@ -113,9 +114,19 @@ copiarPassword() {
       Swal.fire({
         title: '¿Deseas guardar los cambios en tu perfil?',
         icon: 'question',
+        color: '#fff',
         showCancelButton: true,
+        confirmButtonColor: '#A1C63A',
+        cancelButtonColor: '#5a1f73',
+        background: '#041620',
         confirmButtonText: 'Sí, guardar',
         cancelButtonText: 'Cancelar',
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+        hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
       }).then(async (result) => {
         if (result.isConfirmed) {
           const update: any = await this.server.guardarPerfil(
@@ -131,6 +142,16 @@ copiarPassword() {
               title: 'Perfil actualizado correctamente',
               icon: 'success',
               timer: 1500,
+              color: '#fff',
+              confirmButtonColor: '#A1C63A',
+              background: '#041620',
+              showConfirmButton: true,
+              showClass: {
+                popup: `animate__animated animate__shakeX`
+              },
+              hideClass: {
+                popup: `animate__animated animate__bounceOut`
+              },
             });
             this.perfilActualizado.emit({
               idusuario: this.idUsuario,
@@ -146,6 +167,16 @@ copiarPassword() {
               title: 'Error al actualizar el perfil',
               icon: 'error',
               text: 'Intenta nuevamente más tarde.',
+              color: '#fff',
+              confirmButtonColor: '#A1C63A',
+              background: '#041620',
+              showConfirmButton: true,
+              showClass: {
+                popup: `animate__animated animate__shakeX`
+              },
+              hideClass: {
+                popup: `animate__animated animate__bounceOut`
+              },
             });
           }
         }
