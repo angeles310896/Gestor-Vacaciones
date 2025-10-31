@@ -16,6 +16,7 @@ import Swal from 'sweetalert2';
 export class Login  implements OnInit{
   correo = "";
   password = "";
+  mostrarPassword = false;
   correovalidado: any = null;
   passwordvalidado: any = null;
   ingresando = false
@@ -44,6 +45,10 @@ export class Login  implements OnInit{
     }else{
       this.passwordvalidado = false;
     }
+  }
+
+  verPassword() {
+    this.mostrarPassword = !this.mostrarPassword;
   }
 
   validaCorreoRecuperar() {

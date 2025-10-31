@@ -184,6 +184,11 @@ copiarPassword() {
     }
   }
 
+  
+  eliminarFirma(){
+     this.firma = null;
+  }
+
   firmaCargada(event: Event) {
     const archivo = (event.target as HTMLInputElement).files?.[0];
     if (archivo) {

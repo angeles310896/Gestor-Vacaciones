@@ -68,6 +68,7 @@ export class Menu implements OnInit {
     this.felicitarUsuario();
     this.verificarVacacioneTotales();
     this.verificarVacacionesDisponibles();
+    this.registrarDiasNoDisfrutados();
 
     //AGREGADO POR ÁNGEL
     this.id_tipoUsuario = Number(this.arrayUsuario[0]?.fk_id_tipo_usuario || 0);//
@@ -109,6 +110,7 @@ export class Menu implements OnInit {
     this.mostrarHistorial = false;
     this.mostrarSolicitud = true;
     this.mostrarCumples = false;
+    this.mostrarPerfil = false;
     this.team = false;
     this.activo = 'solicitud';
   }
@@ -118,6 +120,7 @@ export class Menu implements OnInit {
     this.mostrarSolicitud = false;
     this.mostrarHistorial = true;
     this.mostrarCumples = false;
+    this.mostrarPerfil = false;
     this.team = false;
     this.activo = 'historial';
   }
@@ -138,11 +141,13 @@ export class Menu implements OnInit {
     this.mostrarHistorial = false;
     this.mostrarFestivos = false;
     this.mostrarCumples = false;
+    this.mostrarPerfil = false;
     this.activo = 'equipo';
   }
 
   verCumples() {
     this.mostrarCumples = true;
+    this.mostrarFestivos = false;
     this.mostrarSolicitud = false;
     this.mostrarHistorial = false;
     this.mostrarPerfil = false;
@@ -258,6 +263,38 @@ export class Menu implements OnInit {
           popup: 'animate__animated animate__bounceOut'
         }
       });
+    }
+  }
+
+  async registrarDiasNoDisfrutados() {
+    const ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso + "T00:00:00");
+    const hoy = new Date();
+    const añosCumplidos = intervaloDuracion({ start: ingreso, end: hoy }).years;
+
+    if (añosCumplidos < 1) return;
+
+    const inicioCiclo = new Date(ingreso);
+    inicioCiclo.setFullYear(ingreso.getFullYear() + añosCumplidos - 1);
+
+    const finCiclo = new Date(ingreso);
+    finCiclo.setFullYear(ingreso.getFullYear() + añosCumplidos);
+
+    const inicioStr = inicioCiclo.toISOString().split("T")[0];
+    const finStr = finCiclo.toISOString().split("T")[0];
+
+    const yaExiste = await this.server.verificaDiasNoDisfrutados(this.id_usuario, inicioStr, finStr);
+    if (!yaExiste[0].existe) {
+      const resultado = await this.server.insertarDiasNoDisfrutados(
+        this.id_usuario,
+        inicioStr,
+        finStr,
+        this.vacacionesTotalesUsuario,
+        this.vacacionesDisfrutadasUsuario,
+        "Registro automático por aniversario laboral"
+      );
+      console.log(resultado[0].MESSAGE);
+    } else {
+      console.log("Ya existe registro para el ciclo laboral " + inicioStr + " - " + finStr);
     }
   }
 }

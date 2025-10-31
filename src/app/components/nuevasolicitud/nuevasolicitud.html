@@ -38,7 +38,7 @@
 
     <!-- Tipo de solicitud y firma -->
     <div class="row mb-4">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <label for="tipoSolicitud" class="form-label d-block">Tipo de Solicitud</label>
             <select class="form-select" id="tipoSolicitud" [(ngModel)]="idTipoSolicitud">
                 <option value="">Seleccione una opción</option>
@@ -46,13 +46,21 @@
                 </option>
             </select>
         </div>
-        <div class="col-md-6" *ngIf="firmaPerfil === null">
+        <div class="col-md-4" *ngIf="firmaPerfil === null">
             <label class="form-label d-block">Firma</label>
             <label class="btn btn-primary">
                 <i class="bi bi-pen"></i> Subir
                 <input type="file" (change)="firmaCargada($event)" accept="image/*" hidden />
             </label>
             {{nombreFirma}}
+        </div>
+        <div class="col-md-4" *ngIf="idTipoSolicitud[0] == 3 || idTipoSolicitud[0] == 4">
+            <label class="form-label d-block">Comprobante</label>
+            <label class="btn btn-primary">
+                <i class="bi bi-paperclip"></i> Adjuntar
+                <input type="file" (change)="cargarComprobante($event)" accept="image/*,.pdf" hidden />
+            </label>
+            {{nombreComprobante}}
         </div>
     </div>
 
@@ -64,14 +72,14 @@
     </div>
 </div>
 
-<div class="modal-overlay" *ngIf="verPlantilla" (click)="vistaPrevia()">
+<div class="modal-overlay" *ngIf="verPlantilla" (click)="cerrarVistaPrevia()">
     <div class="modal-box animate__animated animate__bounceIn modal-historial" (click)="$event.stopPropagation()">
         <div class="text-end">
-            <button class="btn-cerrar" (click)="vistaPrevia()"><i class="bi bi-x-lg"></i></button>
+            <button class="btn-cerrar" (click)="cerrarVistaPrevia()"><i class="bi bi-x-lg"></i></button>
         </div>
-        <h5 class="mb-3 titulo-modal-historial">Vista previa de solicitud</h5>
+        <h4 class="mb-3 titulo-modal-solicitud">Verifica los datos antes de enviar tu solicitud.</h4>
+        <p class="texto-modal-secundario">Esta acción no se puede deshacer.</p>
         <div class="hoja" [innerHTML]="verPlantilla | sanitizeHtmlPipe"></div>
-        <button (click)="enviarSolicitud()">Enviar</button>
+        <button class="btn-enviar" (click)="enviarSolicitud()">Enviar</button>
     </div>
-
 </div>
