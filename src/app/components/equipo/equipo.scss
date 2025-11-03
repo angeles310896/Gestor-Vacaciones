@@ -355,8 +355,62 @@ h2 {
   font-size: 1rem;
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
+.mi-spinner {
+  border-color: #07A59B transparent #07A59B transparent !important;
+}
 
 .btn-ver:hover {
   background-color: #028c81;
   transform: scale(1.05);
+}
+
+/* --- BOTÓN ACTUALIZAR --- */
+.btn-actualizar {
+  background-color: #07A59B;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 17px;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+  box-shadow: 0 2px 6px rgba(7, 165, 155, 0.3);
+}
+
+.btn-actualizar i {
+  font-size: 1.1rem;
+}
+
+.btn-actualizar:hover {
+  background-color: #028c81;
+  transform: scale(1.08);
+  box-shadow: 0 4px 10px rgba(7, 165, 155, 0.5);
+}
+.btn-actualizar:hover i {
+  transform: rotate(180deg);
+  transition: transform 0.4s ease;
+}
+/* --- BOTÓN ELIMINAR --- */
+.btn-eliminar {
+  background-color: #d9534f;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 1rem;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  box-shadow: 0 2px 6px rgba(217, 83, 79, 0.3);
+}
+
+.btn-eliminar:hover {
+  background-color: #c9302c;
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(217, 83, 79, 0.5);
+}
+
+.btn-eliminar i {
+  font-size: 1rem;
 }

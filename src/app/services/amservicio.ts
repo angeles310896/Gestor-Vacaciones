@@ -118,12 +118,18 @@ export class amservicio {
 async eliminarSolicitud(formData: FormData) {
   return await lastValueFrom(this.server.post(this.url + 'AMconsultas.php', formData));
 }
-
-// dentro de amservicio
 async enviarPdfRRHH(formData: FormData) {
-  // tu URL base ya es this.url
+
   return await lastValueFrom(this.server.post(this.url + 'AMconsultas.php', formData));
 }
+async estadousuario(id_usuario: number, nuevo_estado: 'Activo' | 'Inactivo') {
+  const formData = new FormData();
+  formData.append('estadousuario', '1');
+  formData.append('id_usuario', id_usuario.toString());
+  formData.append('nuevo_estado', nuevo_estado);
+  return await lastValueFrom(this.server.post(this.url + 'AMconsultas.php', formData));
+}
+
 
 
 }

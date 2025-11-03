@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Documento</title>
+  <title>Formato Vortex</title>
   <style>
     @page {
       size: A4;
       margin: 0;
     }
-
     body {
       font-family: "Arial", serif;
       font-size: 11pt;
@@ -19,7 +18,6 @@
       padding: 0;
       background-color: #fff;
     }
-
     .bg {
       position: relative;
       width: 100vw;
@@ -29,7 +27,6 @@
       background-repeat: no-repeat;
       display: flex;
     }
-
     .hoja {
       position: relative;
       width: calc(21cm - 6cm);
@@ -37,31 +34,25 @@
       margin: 2.5cm 3cm;
       box-sizing: border-box;
     }
-
     .titulo {
       font-size: 16pt;
       text-align: center;
       font-weight: bold;
       text-transform: uppercase;
     }
-
     .fecha {
       margin-left: 60%;
       margin-bottom: 10px;
     }
-
     .nombre, .soli { margin-left: 1%; }
     .puesto { margin-left: 24%; }
-
     .campo, .campo1 {
       margin-bottom: 0px;
     }
-
     .campo {
       border: 1px solid #000;
       border-radius: 10px;
     }
-
     .campo1 {
       border: 1px solid #000;
       text-align: justify;
@@ -69,77 +60,65 @@
     .descripcion {
       min-height: 220px;
     }
-
-
-.empleado {
-  align-items: flex-start;     
-}
-
-
-
-.firmas {
-  position: absolute;
-  bottom: 110px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-}
-
-.empleado, .recursos {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-
-.empleado {
-  align-items: flex-start;
-}
-
-.recursos {
-  align-items: flex-end;
-}
-
-.firma-con-nombre {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 0;
-}
-
-
-
+    .empleado {
+      align-items: flex-start;     
+    }
+    .firmas {
+      position: absolute;
+      bottom: 122px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .empleado, .recursos {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+    .empleado {
+      align-items: flex-start;
+    }
+    .recursos {
+      align-items: center;
+    }
+    .firma-con-nombre {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 0;
+    }
     .director {
       position: absolute;
-      bottom: 10px;
+      bottom: 5px;
       left: 50%;
       transform: translateX(-50%);
       text-align: center;
     }
+    .texto-firma {
+      white-space: pre-line;
+      text-align: center;
 
-
-
-
-
+    }
     .linea {
       display: inline-block;
       border-bottom: 1px solid #000;
       width: 200px;
     }
-
     .firma-director {
       display: block;
+    }
+    .valor-nombre{
+      margin-top: 5px;
     }
 
   </style>
 </head>
 <body>
   <div class="bg">
-    <div class="hoja">
-      
-      <p class="titulo">SOLICITUD DE PERMISO DE AUSENCIAS O FALTAS</p>
-      
+    <div class="hoja">      
+      <p class="titulo">SOLICITUD DE PERMISO DE AUSENCIAS O FALTAS</p>      
       <div class="campo">
         <div class="fecha">
           <span>Fecha:</span> <span class="valor-fecha">$fecha$</span>
@@ -149,16 +128,13 @@
           <span class="puesto">Puesto:</span> <span class="valor-puesto">$puesto$</span>
         </div>
       </div>
-
       <div class="campo1">
         <span class="soli">Fechas de las faltas o ausencias:</span>
         <span class="valor_dias">$dias$</span>
       </div>
-
       <div class="campo1">
         <p>&nbsp;&nbsp;&nbsp;Gravedad de la Falta (llenada por Recursos Humanos):</p>
       </div>
-
       <div class="campo1">
         <p>&nbsp;&nbsp;&nbsp;Motivo de la Falta:</p>
         <p>&nbsp;&nbsp;&nbsp;<input type="radio"> Vacaciones</p>
@@ -167,12 +143,10 @@
         <p>&nbsp;&nbsp;&nbsp;<input type="radio"> Emergencia</p>
         <p>&nbsp;&nbsp;&nbsp;<input type="radio"> Otros: <span class="linea"></span></p>
       </div>
-
       <div class="campo1 descripcion">
         <p>&nbsp;&nbsp;&nbsp;Descripción:</p>
         <p style="margin: 10px;">&nbsp;&nbsp;&nbsp;$descripcion$</p>
       </div>
-
       <div class="firmas">
         <div class="empleado">
           <div class="firma-con-nombre">
@@ -190,7 +164,7 @@
 
       <div class="director">
         <div class="firma-con-nombre">
-          <img class="firma-director" src="$firma_director$" width="100">
+          $firma_director$
           <span class="linea"></span>
           <p>ING. DAVID CAMPUZANO JUAREZ</p>
         </div>
