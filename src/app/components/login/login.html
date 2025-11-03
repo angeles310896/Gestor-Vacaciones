@@ -9,21 +9,26 @@
     <div class="mb-4 text-start">
       <label for="inputCorreo" class="form-label">Correo</label>
       <input type="email" id="inputCorreo" class="form-control" [(ngModel)]="correo" (keyup)="validaCorreo()"
-        [ngClass]="{'is-valid': correovalidado == true, 'is-invalid': correovalidado == false}" required>
-      <span *ngIf="correo"
-        [ngClass]="{'text-success': correovalidado === true, 'text-danger': correovalidado === false}">
-        {{ correovalidado ? 'Correo válido' : 'Correo no válido' }}
-      </span>
+        [ngClass]="{'is-valid': correovalidado == true, 'is-invalid': correovalidado == false}"
+        placeholder="usuario@ejemplo.com">
     </div>
 
     <div class="mb-3 text-start">
       <label for="inputPassword" class="form-label">Contraseña</label>
-      <input type="password" id="inputPassword" class="form-control" [(ngModel)]="password" (keyup)="validaPass()"
-        [ngClass]="{'is-valid': passwordvalidado == true, 'is-invalid': passwordvalidado == false}">
-      <span [ngClass]="{'text-danger': passwordvalidado === false}">
-        {{ passwordvalidado === false ? 'Longitud no válida' : '' }}
-      </span>
+      <div class="input-group">
+        <div class="position-relative flex-grow-1">
+          <input [type]="mostrarPassword ? 'text' : 'password'" id="inputPassword" class="form-control"
+            [(ngModel)]="password" (keyup)="validaPass()" [ngClass]="{
+          'is-valid': passwordvalidado === true,
+          'is-invalid': passwordvalidado === false
+        }" />
+          <i class="bi icono-visibility position-absolute top-50 end-0 translate-middle-y me-3"
+            [ngClass]="mostrarPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'" (click)="verPassword()"
+            title="Mostrar/Ocultar contraseña" style="cursor: pointer;"></i>
+        </div>
+      </div>
     </div>
+
     <div class="mb-4 text-start">
       <a href="#" (click)="mostrarRecuperar = true">¿Olvidaste tu contraseña?</a>
     </div>

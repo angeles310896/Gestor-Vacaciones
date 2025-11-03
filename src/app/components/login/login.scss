@@ -65,10 +65,12 @@
 /* Validaciones inputs*/
 .is-valid {
     border-color: #a9cb54 !important;
+    background-image: none !important;
 }
 
 .is-invalid {
     border-color: #591d6c !important;
+    background-image: none !important;
 }
 
 .text-success {
@@ -77,6 +79,16 @@
 
 .text-danger {
     color: #e76f51 !important;
+}
+
+/* Validaciones ver contraseña*/
+.icono-visibility {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #041423;
 }
 
 /* --- Modal recuperar contraseña --- */

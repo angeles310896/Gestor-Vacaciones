@@ -39,21 +39,25 @@
         </div>
 
         <div class="input-group">
-            <div class="col-sm-4 me-4">
-                <label class="form-label d-block">Firma</label>
+            <div class="me-3">
+                <label class="form-label d-flex">Firma</label>
                 <span class="btn btn-firma" (click)="inputFirma.click()">
                     <i class="bi bi-pen me-2"></i> Subir
                     <input #inputFirma type="file" (change)="firmaCargada($event)" accept="image/*" hidden />
                 </span>
             </div>
-            <div class="col-sm-6 d-block">
+            <div class="me-3">
                 <label *ngIf="firma" class="form-label">Vista previa</label>
                 <div class="firma-preview" *ngIf="firma">
                     <img [src]="firma" alt="Vista previa de la firma" />
                 </div>
             </div>
+            <div class="me-2" *ngIf="firma">
+                <button class="btn-eliminar" title="Eliminar" (click)="eliminarFirma()">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </div>
         </div>
-
         <div class="mt-4 text-end">
             <button class="btn btn-success me-2" (click)="editarPerfil()">Guardar</button>
             <button class="btn btn-secondary" (click)="cerrarModal()">Cancelar</button>

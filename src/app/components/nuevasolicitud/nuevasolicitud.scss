@@ -159,7 +159,7 @@ textarea.form-control.is-invalid {
 }
 
 
-.titulo-modal-historial {
+.titulo-modal-solicitud {
     font-weight: 600;
     color: #a9cb54;
     text-align: center;
@@ -254,4 +254,33 @@ textarea.form-control.is-invalid {
 .btn-cerrar:hover {
     color: #a9cb54;
     transform: scale(1.1);
+}
+
+/* --- BOTÓN ENVIAR SOLICITUD --- */
+.btn-enviar {
+    background: linear-gradient(135deg, #07A59B, #a9cb54);
+    color: #041423;
+    border: none;
+    border-radius: 10px;
+    padding: 0.7rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(7, 165, 155, 0.4);
+}
+
+.btn-enviar i {
+    font-size: 1.2rem;
+}
+
+.btn-enviar:hover {
+    background: linear-gradient(135deg, #07a59b, #88c057);
+    color: #fff;
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(7, 165, 155, 0.6);
 }

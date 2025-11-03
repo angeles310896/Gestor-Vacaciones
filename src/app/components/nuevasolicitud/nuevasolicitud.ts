@@ -7,7 +7,13 @@ import { MomentFormatPipe } from '../../moment-format.pipe';
 import moment from 'moment';
 import "moment/locale/es";
 import Swal from 'sweetalert2'
+import jsPDF  from 'jspdf';
 
+import * as pdfjsLib from 'pdfjs-dist';
+//pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = "../../node_modules/pdfjs-dist/build/pdf.worker.mjs";
+import 'pdfjs-dist/build/pdf.worker';
+//pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.js`;
 
 @Component({
   selector: 'app-nuevasolicitud',
@@ -34,7 +40,7 @@ export class Nuevasolicitud implements OnInit{
 
   moment = moment;
   arrayDiasSelec: string[] = [];
-  diaSelecionadoInput = ""
+  diaSelecionadoInput: any = '';
   diasSolicitados = "";
   arrayDiasSolicitados:any [] = [];
 
@@ -46,6 +52,10 @@ export class Nuevasolicitud implements OnInit{
   nombreUsuSoli = "";
   apellidosUsuSoli = "";
   puestoUsuSoli = "";
+
+  comprobanteArchivo: File | null = null;
+  comprobanteContenido: string | ArrayBuffer | null = null;
+  nombreComprobante = "";
 
   verPlantilla: string = '';
 
@@ -68,137 +78,124 @@ export class Nuevasolicitud implements OnInit{
   }
 
   async enviarSolicitud() {
-        // Calcular los días solicitados
-        this.contDiasSolicitados = this.arrayDiasSelec.length;
-        this.diasSolicitados = this.arrayDiasSelec.join();
-        //let mostrarDias: string[] = this.arrayDiasSelec.map((fecha: string) => moment(fecha).format('LL'));
+    // Calcular los días solicitados
+    this.contDiasSolicitados = this.arrayDiasSelec.length;
+    this.diasSolicitados = this.arrayDiasSelec.join();
+    //let mostrarDias: string[] = this.arrayDiasSelec.map((fecha: string) => moment(fecha).format('LL'));
 
-        if (this.idTipoSolicitud[0] == 1) {
+    if (this.idTipoSolicitud[0] == 1) {
+      var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, this.contDiasSolicitados, 
+        this.idUsuario, this.idTipoSolicitud[0], this.firmaUsuario);
+      this.vacacionesActualizadas.emit(this.contDiasSolicitados);
+      this.cerrarVistaPrevia();
+      this.diaSelecionadoInput == "";
+      this.arrayDiasSelec = [];
+      this.motivo = "";
+      this.idTipoSolicitud = [];
+      if (this.firmaCargadaManual) {
+        this.firmaUsuario = null;
+        this.firmaCargadaManual = false;
+        this.nombreFirma = "";
+      }
+      Swal.fire({
+        title: "Solicitud registrada",
+        text: `Tu solicitud de ${this.contDiasSolicitados} ${this.contDiasSolicitados === 1 ? 'día' : 'días'} ha sido enviada.`,
+        icon: "success",
+        color: '#fff',
+        showConfirmButton: true,
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+        hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        }
+     });
+    } else if (this.idTipoSolicitud[0] == 2) {
+      Swal.fire({
+        title: `¿Confirmas tu solicitud de Ausencia?`,
+        text: `Estás ingresando ${this.contDiasSolicitados} ${this.contDiasSolicitados === 1 ? 'día' : 'días'}`,
+        icon: "question",
+        color: '#fff',
+        showCancelButton: true,
+        confirmButtonColor: '#A1C63A',
+        cancelButtonColor: '#5a1f73',
+        background: '#041620',
+        confirmButtonText: "Sí, continuar",
+        cancelButtonText: "Cancelar",
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+        hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, 
+            this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0], this.firmaUsuario);
+          this.cerrarVistaPrevia();
+          this.diaSelecionadoInput == "";
+          this.arrayDiasSelec = [];
+          this.motivo = "";
+          this.idTipoSolicitud = [];
+          if (this.firmaCargadaManual) {
+            this.firmaUsuario = null;
+            this.firmaCargadaManual = false;
+            this.nombreFirma = "";
+          }
           Swal.fire({
-            title: `¿Confirmas tu solicitud?`,
-            text: `Estás solicitando ${this.contDiasSolicitados} ${this.contDiasSolicitados === 1 ? 'día' : 'días'}`,
-            icon: "question",
+            title: "Solicitud de Ausencia registrada",
+            text: `Tu ausencia de ${this.contDiasSolicitados} ${this.contDiasSolicitados === 1 ? 'día' : 'días'} ha sido enviada.`,
+            icon: "success",
             color: '#fff',
-            showCancelButton: true,
+            showConfirmButton: true,
             confirmButtonColor: '#A1C63A',
-            cancelButtonColor: '#5a1f73',
             background: '#041620',
-            confirmButtonText: "Sí, continuar",
-            cancelButtonText: "Cancelar",
             showClass: {
-            popup: `animate__animated animate__shakeX`
-          },
+              popup: `animate__animated animate__shakeX`
+            },
             hideClass: {
-            popup: `animate__animated animate__bounceOut`
-          },
-          }).then(async (result) => {
-            if (result.isConfirmed) {
-              var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, 
-              this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0], this.firmaUsuario);
-              this.vacacionesActualizadas.emit(this.contDiasSolicitados);
-              this.diaSelecionadoInput == "";
-              this.arrayDiasSelec = [];
-              this.motivo = "";
-              this.idTipoSolicitud = [];
-              if (this.firmaCargadaManual) {
-                this.firmaUsuario = null;
-                this.firmaCargadaManual = false;
-                this.nombreFirma = "";
-              }
-              Swal.fire({
-                title: "Solicitud registrada",
-                text: `Tu solicitud de ${this.contDiasSolicitados} ${this.contDiasSolicitados === 1 ? 'día' : 'días'} ha sido enviada.`,
-                icon: "success"
-              });
-            }
-          });
-        } else if (this.idTipoSolicitud[0] == 2) {
-          Swal.fire({
-            title: `¿Confirmas tu ausencia?`,
-            text: `Estás ingresando ${this.contDiasSolicitados} ${this.contDiasSolicitados === 1 ? 'día' : 'días'}`,
-            icon: "question",
-            color: '#fff',
-            showCancelButton: true,
-            confirmButtonColor: '#A1C63A',
-            cancelButtonColor: '#5a1f73',
-            background: '#041620',
-            confirmButtonText: "Sí, continuar",
-            cancelButtonText: "Cancelar",
-            showClass: {
-            popup: `animate__animated animate__shakeX`
-          },
-            hideClass: {
-            popup: `animate__animated animate__bounceOut`
-          },
-          }).then(async (result) => {
-            if (result.isConfirmed) {
-              var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, 
-              this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0], this.firmaUsuario);
-
-              this.diaSelecionadoInput == "";
-              this.arrayDiasSelec = [];
-              this.motivo = "";
-              this.idTipoSolicitud = [];
-              if (this.firmaCargadaManual) {
-                this.firmaUsuario = null;
-                this.firmaCargadaManual = false;
-                this.nombreFirma = "";
-              }
-              Swal.fire({
-                title: "Ausencia registrada",
-                text: `Tu ausencia de ${this.contDiasSolicitados} ${this.contDiasSolicitados === 1 ? 'día' : 'días'} ha sido enviada.`,
-                
-                icon: "success"
-              });
-            }
-          });
-        } else {
-          Swal.fire({
-            title: `¿Confirmas tu solicitud?`,
-            text: `Estás solicitando ${this.contDiasSolicitados} ${this.contDiasSolicitados === 1 ? 'día' : 'días'}`,
-            icon: "question",
-            color: '#fff',
-            showCancelButton: true,
-            confirmButtonColor: '#A1C63A',
-            cancelButtonColor: '#5a1f73',
-            background: '#041620',
-            confirmButtonText: "Sí, continuar",
-            cancelButtonText: "Cancelar",
-            showClass: {
-            popup: `animate__animated animate__shakeX`
-          },
-            hideClass: {
-            popup: `animate__animated animate__bounceOut`
-          },
-          }).then(async (result) => {
-            if (result.isConfirmed) {
-              var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, 
-              this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0], this.firmaUsuario);
-
-              this.diaSelecionadoInput == "";
-              this.arrayDiasSelec = [];
-              this.motivo = "";
-              this.idTipoSolicitud = [];
-              if (this.firmaCargadaManual) {
-                this.firmaUsuario = null;
-                this.firmaCargadaManual = false;
-                this.nombreFirma = "";
-              }
-              Swal.fire({
-                title: "Solicitud registrada",
-                text: `Tu solicitud de ${this.contDiasSolicitados} ${this.contDiasSolicitados === 1 ? 'día' : 'días'} ha sido enviada.`,
-                icon: "success"
-              });
+              popup: `animate__animated animate__bounceOut`
             }
           });
         }
+      });
+    } else {
+      var envio: any = await this.server.nuevaSolicitud(this.motivo, this.diasSolicitados, 
+        this.contDiasSolicitados, this.idUsuario, this.idTipoSolicitud[0], this.firmaUsuario);
+      this.cerrarVistaPrevia();
+      this.diaSelecionadoInput == "";
+      this.arrayDiasSelec = [];
+      this.motivo = "";
+      this.idTipoSolicitud = [];
+      if (this.firmaCargadaManual) {
+        this.firmaUsuario = null;
+        this.firmaCargadaManual = false;
+        this.nombreFirma = "";
+      }
+      const tipo = this.idTipoSolicitud[0] == 3 ? 'Permiso Especial' : 'Emergencia';
+      Swal.fire({
+        title: `Solicitud de ${tipo} registrada`,
+        text: `Tu solicitud de ${this.contDiasSolicitados} ${this.contDiasSolicitados === 1 ? 'día' : 'días'} ha sido enviada.`,
+        icon: "success",
+        showConfirmButton: true,
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+        hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        }
+      });
+    }
   }
 
   agregaDia(){
     this.verificarDiaSeleccionado();
     const diaSemana = new Date(this.diaSelecionadoInput).getDay();
     if (this.diaSelecionadoInput === this.hoy) {
-      this.diaSelecionadoInput = "";
        Swal.fire({
         title: 'No está permitido solicitar vacaciones para el mismo día.',          
         icon: 'warning',
@@ -213,9 +210,13 @@ export class Nuevasolicitud implements OnInit{
           popup: `animate__animated animate__bounceOut`
         },
       });
+      this.diaSelecionadoInput = null;
+      setTimeout(() => {
+        const input = document.getElementById('dias') as HTMLInputElement;
+        if (input) input.value = '';
+      }, 0);
       return;
-    }else if(this.arrayDiasSelec.includes(this.diaSelecionadoInput)){
-      this.diaSelecionadoInput = "";
+    } else if(this.arrayDiasSelec.includes(this.diaSelecionadoInput)){
       Swal.fire({
         title: 'Esta fecha ya está registrada en la solicitud actual.',          
         icon: 'warning',
@@ -230,9 +231,13 @@ export class Nuevasolicitud implements OnInit{
           popup: `animate__animated animate__bounceOut`
         },
       });
+      this.diaSelecionadoInput = null;
+      setTimeout(() => {
+        const input = document.getElementById('dias') as HTMLInputElement;
+        if (input) input.value = '';
+      }, 0);
       return;
     }else if(this.arrayDiasSolicitados.includes(this.diaSelecionadoInput)){
-      this.diaSelecionadoInput = "";
       Swal.fire({
         title: 'Esta fecha ya está registrada en una solicitud anterior.',          
         icon: 'warning',
@@ -247,9 +252,13 @@ export class Nuevasolicitud implements OnInit{
           popup: `animate__animated animate__bounceOut`
         },
       });
+      this.diaSelecionadoInput = null;
+      setTimeout(() => {
+        const input = document.getElementById('dias') as HTMLInputElement;
+        if (input) input.value = '';
+      }, 0);
       return;
-    }else if(diaSemana === 5 || diaSemana === 6){
-      this.diaSelecionadoInput = "";
+    } else if(diaSemana === 5 || diaSemana === 6){
       Swal.fire({
         title: 'No se permiten días no laborables (sábado o domingo) en la solicitud.',          
         icon: 'warning',
@@ -264,11 +273,15 @@ export class Nuevasolicitud implements OnInit{
           popup: `animate__animated animate__bounceOut`
         },
       });
+      this.diaSelecionadoInput = null;
+      setTimeout(() => {
+        const input = document.getElementById('dias') as HTMLInputElement;
+        if (input) input.value = '';
+      }, 0);
       return;
     }
     else{
       if (this.arrayDiasSelec.length >= this.diasDiponibles) {
-        this.diaSelecionadoInput = "";
         Swal.fire({
           title: 'Has alcanzado el límite de días disponibles para solicitar vacaciones',
           text: this.diasDiponibles === 0
@@ -286,7 +299,12 @@ export class Nuevasolicitud implements OnInit{
             popup: `animate__animated animate__bounceOut`
           },
         });
-      return;
+        this.diaSelecionadoInput = null;
+        setTimeout(() => {
+          const input = document.getElementById('dias') as HTMLInputElement;
+          if (input) input.value = '';
+        }, 0);
+        return;
       } else if (this.arrayDiasSelec.length == 12) {
         this.diaSelecionadoInput = "";
         Swal.fire({
@@ -300,15 +318,23 @@ export class Nuevasolicitud implements OnInit{
             popup: `animate__animated animate__shakeX`
           },
             hideClass: {
-            popup: `animate__animated animate__bounceOut`
+            popup: `animate__animated animate__bounceOut`,
           },
         });
+        this.diaSelecionadoInput = null;
+        setTimeout(() => {
+          const input = document.getElementById('dias') as HTMLInputElement;
+          if (input) input.value = '';
+        }, 0);
         return;
-      }else{
+      } else {
         this.arrayDiasSelec.push(this.diaSelecionadoInput);
         this.arrayDiasSelec.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
-        this.diaSelecionadoInput = "";
-        this.diaSelecionadoInput == "";
+        this.diaSelecionadoInput = null;
+        setTimeout(() => {
+          const input = document.getElementById('dias') as HTMLInputElement;
+          if (input) input.value = '';
+        }, 0);
       }
     }
   }
@@ -343,6 +369,44 @@ export class Nuevasolicitud implements OnInit{
     }
   }
 
+  async cargarComprobante(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.comprobanteArchivo = input.files[0];
+      this.nombreComprobante = this.comprobanteArchivo.name;
+
+      if (this.comprobanteArchivo.type.includes('pdf')) {
+        this.comprobanteContenido = await this.convertirPdfAImagen(this.comprobanteArchivo);
+      } else {
+        this.comprobanteContenido = await this.convertirImagenABase64(this.comprobanteArchivo);
+      }
+    }
+  }
+
+  convertirImagenABase64(file: File): Promise<string | ArrayBuffer> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result!);
+      reader.onerror = error => reject(error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async convertirPdfAImagen(file: File): Promise<string> {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const page = await pdf.getPage(1); // solo la primera página
+
+    const viewport = page.getViewport({ scale: 2 }); // escala para mejor calidad
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d')!;
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+
+    await page.render({ canvasContext: context, viewport, canvas: canvas }).promise;
+    return canvas.toDataURL('image/png'); // base64 listo para usar
+  }
+
   bloquearEnter(event: KeyboardEvent): void {
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -355,15 +419,14 @@ export class Nuevasolicitud implements OnInit{
       .replace(/(^\s*|[.!?]\s+)([a-záéíóúñ])/g, (_, sep, char) => sep + char.toUpperCase());
   }
 
-  vistaPrevia(): void {
+  cerrarVistaPrevia(): void {
     this.verPlantilla = '';
   }
   
-
   async FormatoVortex() {
     if (this.arrayDiasSelec.length < 1) {
         Swal.fire({
-          title: 'Selecciona al menos un día de vacaciones.',          
+          title: 'Selecciona al menos un día en tu solicitud.',          
           icon: 'warning',
           color: '#fff',
           confirmButtonColor: '#A1C63A',
@@ -393,7 +456,25 @@ export class Nuevasolicitud implements OnInit{
           },
         });
         return;
-      }else if (this.firmaUsuario == null) {
+      } else if ((this.idTipoSolicitud[0] == 3 || this.idTipoSolicitud[0] == 4) && this.motivo == "") {
+        const tipo = this.idTipoSolicitud[0] == 3 ? 'Permiso Especial' : 'Emergencia';
+        Swal.fire({
+          title: 'Motivo requerido',
+          text: `Para solicitudes tipo ${tipo}, el motivo es obligatorio.`,
+          icon: 'warning',
+          color: '#fff',
+          confirmButtonColor: '#A1C63A',
+          background: '#041620',
+          showConfirmButton: true,
+          showClass: {
+            popup: `animate__animated animate__shakeX`
+          },
+            hideClass: {
+            popup: `animate__animated animate__bounceOut`
+          },
+        });
+        return;
+      } else if (this.firmaUsuario == null) {
         Swal.fire({
           title: 'Carga tu firma.',          
           icon: 'warning',
@@ -411,7 +492,7 @@ export class Nuevasolicitud implements OnInit{
         return;
       } else {
         const pipe = new MomentFormatPipe(); 
-        let text = await (await fetch("http://localhost:4200/plantilla.html")).text();  
+        let text = await (await fetch("http://localhost:4200/Vortex.html")).text();  
         const nombre = `${this.nombreUsuSoli} ${this.apellidosUsuSoli}`;  
         const puesto = `${this.puestoUsuSoli}`;  
         const fecha_solicitud = pipe.transform(this.hoy, 'LL');  
@@ -425,7 +506,22 @@ export class Nuevasolicitud implements OnInit{
         text = text.replace("$puesto$", puesto);
         text = text.replace("$dias$", dias);
         text = text.replace("$descripcion$", descripcion);
-    
+
+        let segundaHoja = '';
+
+        if (this.comprobanteContenido && this.comprobanteArchivo) {
+          const tipo = this.comprobanteArchivo.type;
+
+          segundaHoja += `<div style="width:816px; height:1056px; page-break-before: always; border:1px solid #ccc; display:flex; 
+          flex-direction:column; justify-content:flex-start; align-items:center; padding:40px 20px;">`;
+
+          if (tipo.includes('image') || tipo.includes('pdf')) {
+            segundaHoja += `<img src="${this.comprobanteContenido}" style="max-width:95%; max-height:95%; margin-top:2%;">`;
+          }
+          segundaHoja += `</div>`;
+          text += segundaHoja;
+        }
+
         const motivos: { [key: number]: string } = {  
           1: "Vacaciones",
           2: "Ausentismo",  
@@ -462,9 +558,7 @@ export class Nuevasolicitud implements OnInit{
         
         const firmaDirectorBase64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAIACAYAAAAczR65AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsQAAA7EAZUrDhsAAAyeSURBVHhe7dixAYAwDMCwlP9/hg5cEUuLf/B5rwEAAABWe/4CAAAAixkAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAMB6Mx8rwwf8c6+fWwAAAABJRU5ErkJggg==';
         text = text.replace("$firma_director$", firmaDirectorBase64);
-    
         this.verPlantilla = text;
       }
-    }
-
+  }
 }

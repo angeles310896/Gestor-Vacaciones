@@ -79,4 +79,30 @@ export class EAlogin {
         params = params
       return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?cumples",{params:params}))
     }
+
+  async verificaDiasNoDisfrutados(id_usuario: number, inicio_ciclo: string, fin_ciclo: string): Promise<{ existe: boolean }[]> {
+    let params = new HttpParams()
+      .append('id_usuario', id_usuario.toString())
+      .append('inicio_ciclo', inicio_ciclo)
+      .append('fin_ciclo', fin_ciclo);
+    return await lastValueFrom(this.server.get<{ existe: boolean }[]>(this.url + "EAconsultas.php?verificaDiasNoDisfrutados", { params }));
+  }
+
+  async insertarDiasNoDisfrutados(
+    id_usuario: number,
+    inicio_ciclo: string,
+    fin_ciclo: string,
+    dias_totales: number,
+    dias_disfrutados: number,
+    observaciones: string
+  ): Promise<{ RESPONSE: string; MESSAGE: string }[]> {
+    let params = new HttpParams()
+      .append('id_usuario', id_usuario.toString())
+      .append('inicio_ciclo', inicio_ciclo)
+      .append('fin_ciclo', fin_ciclo)
+      .append('dias_totales', dias_totales.toString())
+      .append('dias_disfrutados', dias_disfrutados.toString())
+      .append('observaciones', observaciones);
+    return await lastValueFrom(this.server.post<{ RESPONSE: string; MESSAGE: string }[]>(this.url + "EAconsultas.php?insertarDiasNoDisfrutados", params));
+  }
 }
