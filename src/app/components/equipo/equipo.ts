@@ -242,56 +242,49 @@ export class Equipo implements OnInit {
       this.usuario.contrasena = `PLAD@${iniciales}${randomNum}`;
     }
   }
-  async guardar() {
-    if (!this.usuario.id_usuario) this.generarContrasena();
-    if (this.usuarioActual && Number(this.usuarioActual.fk_id_tipo_usuario) === 2) {
-      this.usuario.fk_id_tipo_usuario = 1;
-      this.usuario.fk_id_area = this.usuarioActual.fk_id_area;
-      this.usuario.fk_id_puesto = this.mapAreaToPuesto(Number(this.usuario.fk_id_area));
-    }
-    if (!this.camposValidos()) {
-      Swal.fire({
-        title: 'Faltan datos por llenar',
-        icon: 'warning',
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        showClass: { popup: `animate__animated animate__shakeX` },
-        hideClass: { popup: `animate__animated animate__bounceOut` },
-      });
-      return;
-    }
-    if (this.usuario.fk_id_tipo_usuario == 2) this.usuario.fk_id_puesto = 4;
-    else if (this.usuario.fk_id_tipo_usuario == 3) {
-      this.usuario.fk_id_area = 5;
-      this.usuario.fk_id_puesto = 5;
-    }    
-    let res: any;
-    if (this.usuario.id_usuario) {
-      res = await this.server.updateUsuario(this.usuario);
-      Swal.fire({
-        title: 'Se editó el usuario correctamente',
-        icon: 'success',
-        showConfirmButton: true,
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        showClass: { popup: `animate__animated animate__bounceIn` },
-        hideClass: { popup: `animate__animated animate__bounceOut` },
-      });
-    } else {
-      res = await this.server.addUsuario(this.usuario);
-    }
-    this.Formulario = false;
-    if (this.usuarioActual) {
-      const jerarquia = (await this.server.getJerarquia(
-        Number(this.usuarioActual.id_usuario),
-        this.usuarioActual.fk_id_tipo_usuario
-      )) as any[] || [];
-      this.jerarquia = jerarquia;
-      this.areasAgrupadas = this.agruparPorArea(jerarquia);
-    }
+ async guardar() {
+  if (!this.camposValidos()) {
+    Swal.fire({ title: 'Faltan datos por llenar', icon: 'warning', color: '#fff', confirmButtonColor: '#A1C63A', background: '#041620' });
+    return;
   }
+
+  let res: any;
+  if (this.usuario.id_usuario) {
+    res = await this.server.updateUsuario(this.usuario);
+  } else {
+    res = await this.server.addUsuario(this.usuario);
+  }
+
+  if (res.status === 'error') {
+    Swal.fire({
+      title: 'Error',
+      text: res.msg,
+      icon: 'error',
+      color: '#fff',
+      confirmButtonColor: '#A1C63A',
+      background: '#041620'
+    });
+    return;
+  }
+
+  Swal.fire({
+    title: this.usuario.id_usuario ? 'Usuario editado correctamente' : 'Usuario agregado correctamente',
+    icon: 'success',
+    color: '#fff',
+    confirmButtonColor: '#A1C63A',
+    background: '#041620'
+  });
+  this.Formulario = false;
+
+  // recargar jerarquía
+  const jerarquia = (await this.server.getJerarquia(
+    Number(this.usuarioActual.id_usuario),
+    this.usuarioActual.fk_id_tipo_usuario
+  )) as any[] || [];
+  this.jerarquia = jerarquia;
+  this.areasAgrupadas = this.agruparPorArea(jerarquia);
+}
+
   async verHistorial(id_usuario: number) {  
     this.Formulario = false;  
     this.usuarioSeleccionado = this.jerarquia.find(u => u.id_usuario == id_usuario);    
@@ -476,76 +469,51 @@ export class Equipo implements OnInit {
     }
     return text;
   }
-async PDFvortex() {
-  const original = document.querySelector(".modal-box.modal-historial .hoja") as HTMLElement;  
-  if (!original) return;  
-
-  const clone = original.cloneNode(true) as HTMLElement;  
-  clone.style.height = "auto";  
-  clone.style.overflow = "visible";  
-  clone.style.width = `${original.offsetWidth}px`;    
-  clone.style.position = "absolute";  
-  clone.style.left = "-9999px";  
-  clone.style.top = "0";  
-  clone.style.background = "#fff";  
-  clone.style.margin = "0";  
-  clone.style.boxShadow = "none";  
-  clone.style.borderRadius = "0";  
-  document.body.appendChild(clone);
-
-  await new Promise(r => setTimeout(r, 50));      
-
-  const canvas = await html2canvas(clone, {  
-    scale: 1.8,  
-    useCORS: true,  
-    backgroundColor: "#FFFFFF",  
-    scrollY: -window.scrollY,    
-    windowWidth: clone.scrollWidth,  
-    windowHeight: clone.scrollHeight  
-  });  
-
-  document.body.removeChild(clone);  
-
-  const imgData = canvas.toDataURL("image/png");  
-  const imgWidthPx = canvas.width;  
-  const imgHeightPx = canvas.height;  
-
-  const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });  
-  const pdfWidthPt = pdf.internal.pageSize.getWidth();  
-  const pdfHeightPt = pdf.internal.pageSize.getHeight();  
-  const pxToPtRatio = imgWidthPx / pdfWidthPt;    
-  const maxHeightPt = pdfHeightPt * 0.995;  
-  const imgHeightPt = imgHeightPx / pxToPtRatio;  
-  const finalHeightPt = Math.min(imgHeightPt, maxHeightPt);  
-  const scaleFactor = finalHeightPt / imgHeightPt;  
-
-  pdf.addImage(imgData, 'PNG', 0, 0, pdfWidthPt, imgHeightPt * scaleFactor);  
-
-  // ===== Aquí generamos el nombre del archivo =====
-  const solicitud = this.historialUsuario[0];
-  const pipe = new MomentFormatPipe();
-
-  const fechaSolicitud = solicitud?.fecha_solicitud || new Date().toISOString();
-  const fechaFormateada = pipe.transform(fechaSolicitud, 'YYYY-MM-DD');
-
-  const nombreUsuario = 
-    ((solicitud?.nombre || 'Usuario').replace(/\s+/g, '')) + 
-    ((solicitud?.apellidos || '').replace(/\s+/g, ''));
-
-  const motivos: { [key: number]: string } = {
-    1: "Vacaciones",
-    2: "Ausentismo",
-    3: "PermisosEspeciales",
-    4: "Emergencia",
-    5: "Otros"
-  };
-  const tipoSolicitud = motivos[solicitud?.fk_id_tipo_solicitud || 0] || "Solicitud";
-
-  const nombreArchivo = `${nombreUsuario}_${tipoSolicitud}_${fechaFormateada}.pdf`;
-
-  pdf.save(nombreArchivo);    
-}
-
+  async PDFvortex() {
+    const original = document.querySelector(".modal-box.modal-historial .hoja") as HTMLElement;  
+    if (!original) return;  
+    const clone = original.cloneNode(true) as HTMLElement;  
+    clone.style.height = "auto";  
+    clone.style.overflow = "visible";  
+    clone.style.width = `${original.offsetWidth}px`;    
+    clone.style.position = "absolute";  
+    clone.style.left = "-9999px";  
+    clone.style.top = "0";  
+    clone.style.background = "#fff";  
+    clone.style.margin = "0";  
+    clone.style.boxShadow = "none";  
+    clone.style.borderRadius = "0";  
+    document.body.appendChild(clone);
+    await new Promise(r => setTimeout(r, 50));      
+    const canvas = await html2canvas(clone, {  
+      scale: 1.8,  
+      useCORS: true,  
+      backgroundColor: "#FFFFFF",  
+      scrollY: -window.scrollY,    
+      windowWidth: clone.scrollWidth,  
+      windowHeight: clone.scrollHeight  
+    });  
+    document.body.removeChild(clone);  
+    const imgData = canvas.toDataURL("image/png");  
+    const imgWidthPx = canvas.width;  
+    const imgHeightPx = canvas.height;  
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });  
+    const pdfWidthPt = pdf.internal.pageSize.getWidth();  
+    const pdfHeightPt = pdf.internal.pageSize.getHeight();  
+    const pxToPtRatio = imgWidthPx / pdfWidthPt;    
+    const maxHeightPt = pdfHeightPt * 0.995;  
+    const imgHeightPt = imgHeightPx / pxToPtRatio;  
+    const finalHeightPt = Math.min(imgHeightPt, maxHeightPt);  
+    const scaleFactor = finalHeightPt / imgHeightPt;  
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidthPt, imgHeightPt * scaleFactor);  
+    const fechaSolicitud = this.historialUsuario[0]?.fecha_solicitud || new Date().toISOString();  
+    const pipe = new MomentFormatPipe();  
+    const fechaFormateada = pipe.transform(fechaSolicitud, 'YYYY-MM-DD');  
+    const nombreUsuario = this.usuario?.nombre ? this.usuario.nombre.replace(/\s+/g, '') : 'Usuario';  
+    const nombreArchivo = `Formato_${nombreUsuario}_${fechaFormateada}.pdf`;  
+    pdf.save(nombreArchivo);    
+    return;
+  }
   private async PDF(obj: any): Promise<boolean> {
     try {
       const html = await this.FormatoVortex(obj, false);
