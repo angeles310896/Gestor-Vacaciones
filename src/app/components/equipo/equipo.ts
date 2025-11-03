@@ -275,8 +275,6 @@ export class Equipo implements OnInit {
     background: '#041620'
   });
   this.Formulario = false;
-
-  // recargar jerarquía
   const jerarquia = (await this.server.getJerarquia(
     Number(this.usuarioActual.id_usuario),
     this.usuarioActual.fk_id_tipo_usuario
