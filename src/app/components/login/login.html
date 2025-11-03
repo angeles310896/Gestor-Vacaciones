@@ -14,14 +14,13 @@
     </div>
 
     <div class="mb-3 text-start">
-      <label for="inputPassword" class="form-label">Contraseña</label>
+      <label class="form-label">Contraseña</label>
       <div class="input-group">
         <div class="position-relative flex-grow-1">
-          <input [type]="mostrarPassword ? 'text' : 'password'" id="inputPassword" class="form-control"
-            [(ngModel)]="password" (keyup)="validaPass()" [ngClass]="{
+          <input [type]="mostrarPassword ? 'text' : 'password'" class="form-control" [(ngModel)]="password"
+            (keyup)="validaPass()" [ngClass]="{
           'is-valid': passwordvalidado === true,
-          'is-invalid': passwordvalidado === false
-        }" />
+          'is-invalid': passwordvalidado === false}" />
           <i class="bi icono-visibility position-absolute top-50 end-0 translate-middle-y me-3"
             [ngClass]="mostrarPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'" (click)="verPassword()"
             title="Mostrar/Ocultar contraseña" style="cursor: pointer;"></i>
@@ -32,7 +31,7 @@
     <div class="mb-4 text-start">
       <a href="#" (click)="mostrarRecuperar = true">¿Olvidaste tu contraseña?</a>
     </div>
-    <button class="btn btn-ingreso w-50" [disabled]="ingresando" (click)="ingresar()">
+    <button type="submit" class="btn btn-ingreso w-50" [disabled]="ingresando" (click)="ingresar()">
       <span *ngIf="!ingresando">Ingresar</span>
       <span *ngIf="ingresando">
         <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>

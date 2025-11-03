@@ -35,9 +35,11 @@ export class Menu implements OnInit {
   departamentoUsuario = "";
   fechaIngresoUsuario  = "";
   fechaCumpleUsuario  = "";
+  vacacionesCicloAnterior = 0;
   vacacionesTotalesUsuario = 0;
   vacacionesDisfrutadasUsuario = 0;
   vacacionesDisponiblesUsuario = 0;
+  vacacionesNoDisfrutadas = 0
   id_usuario = 0;
   id_tipoUsuario = 0;
   fotoUsuario: string = "";
@@ -58,7 +60,6 @@ export class Menu implements OnInit {
   //
   ngOnInit(): void {
     this.arrayPerfil = this.arrayUsuario;
-    console.log(this.arrayUsuario)
     this.cargarDatosUsuario();
     
     var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso + "T00:00:00");
@@ -68,7 +69,8 @@ export class Menu implements OnInit {
     this.felicitarUsuario();
     this.verificarVacacioneTotales();
     this.verificarVacacionesDisponibles();
-    this.registrarDiasNoDisfrutados();
+    this.registrarNoDisfrutadosAnual();
+    this.cargarNoDisfrutados();
 
     //AGREGADO POR ÁNGEL
     this.id_tipoUsuario = Number(this.arrayUsuario[0]?.fk_id_tipo_usuario || 0);//
@@ -99,7 +101,6 @@ export class Menu implements OnInit {
   actualizarVacaciones(diasUsados: number) {
     // Sumar los días nuevos a los ya usados
     this.vacacionesDisfrutadasUsuario += diasUsados;
-
     // Recalcular días disponibles
     this.vacacionesDisponiblesUsuario -= diasUsados;
   }
@@ -158,14 +159,30 @@ export class Menu implements OnInit {
   permiso(): boolean {
     return this.id_tipoUsuario === 2 || this.id_tipoUsuario === 3;
   }
+
   cerrarSesion() {
     this.cerrar.emit();
   }
   //////////
 
   verificarVacacioneTotales() {
-  const match = this.getAntiguedad.match(/(\d+)\s*años?/);
-  const años = match ? parseInt(match[1]) : 0;
+    const match = this.getAntiguedad.match(/(\d+)\s*años?/);
+    const años = match ? parseInt(match[1]) : 0;
+    // Calcula las vacaciones del ciclo anterior
+    const añosAnteriores = años > 0 ? años - 1 : 0;
+    let vacacionesPrevias = 0;
+
+    if (añosAnteriores < 1) {
+      vacacionesPrevias = 0;
+    } else if (añosAnteriores <= 5) {
+      vacacionesPrevias = 12 + (añosAnteriores - 1) * 2;
+    } else {
+      const bloquesExtraPrevios = Math.floor((añosAnteriores - 6) / 5) + 1;
+      vacacionesPrevias = 20 + bloquesExtraPrevios * 2;
+    }
+    this.vacacionesCicloAnterior = vacacionesPrevias;
+
+    // Calcula las vacaciones actuales
     if (años < 1) {
       this.vacacionesTotalesUsuario = 0;
     } else if (años <= 5) {
@@ -178,17 +195,11 @@ export class Menu implements OnInit {
 
   async verificarVacacionesDisponibles(){
     let resp: any = await this.server.validaSolicitudes(this.id_usuario)
-
-    console.log(resp)
-
     let sumaDias: number = 0;
-
     for (let index = 0; index < resp.length; index++) {
       const dias = Number(resp[index].contador_dias) || 0;
       sumaDias += dias;
-      //.log("Dias individuales ",dias)
     }
-    //console.log("Total de días solicitados:", sumaDias);
     this.vacacionesDisfrutadasUsuario = sumaDias || 0;
     this.vacacionesDisponiblesUsuario = (this.vacacionesTotalesUsuario - this.vacacionesDisfrutadasUsuario) || 0;
   }
@@ -201,7 +212,6 @@ export class Menu implements OnInit {
         <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
               font-size="40" fill="#fff" font-family="Arial, sans-serif">${iniciales}</text>
       </svg>`;
-
     // Codificar correctamente en base64 usando UTF-8
     const encoded = window.btoa(unescape(encodeURIComponent(svg)));
     return `data:image/svg+xml;base64,${encoded}`;
@@ -214,18 +224,18 @@ export class Menu implements OnInit {
         Swal.fire({
           title: "Imagen muy grande. El tamaño máximo permitido es 2 MB.",          
           icon: 'warning',
-                color: '#fff',
-                confirmButtonColor: '#A1C63A',
-                background: '#041620',
-                showConfirmButton: true,
-                showClass: {
-                  popup: `animate__animated animate__shakeX`
-                },
-                  hideClass: {
-                  popup: `animate__animated animate__bounceOut`
-                },
-              });
-              return;
+          color: '#fff',
+          confirmButtonColor: '#A1C63A',
+          background: '#041620',
+          showConfirmButton: true,
+          showClass: {
+            popup: `animate__animated animate__shakeX`
+          },
+          hideClass: {
+            popup: `animate__animated animate__bounceOut`
+          },
+        });
+        return;
       }
       const reader = new FileReader();
       reader.onload = () => {
@@ -240,11 +250,9 @@ export class Menu implements OnInit {
   felicitarUsuario() {
     const hoy = new Date();
     const cumple = new Date(this.fechaCumpleUsuario);
-
     const esCumpleHoy =
     hoy.getDate() === cumple.getDate() &&
     hoy.getMonth() === cumple.getMonth();
-
 
     if (esCumpleHoy) {
       Swal.fire({
@@ -266,7 +274,7 @@ export class Menu implements OnInit {
     }
   }
 
-  async registrarDiasNoDisfrutados() {
+  async registrarNoDisfrutadosAnual() {
     const ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso + "T00:00:00");
     const hoy = new Date();
     const añosCumplidos = intervaloDuracion({ start: ingreso, end: hoy }).years;
@@ -278,24 +286,28 @@ export class Menu implements OnInit {
 
     const finCiclo = new Date(ingreso);
     finCiclo.setFullYear(ingreso.getFullYear() + añosCumplidos);
+    finCiclo.setDate(finCiclo.getDate() - 1);
 
     const inicioStr = inicioCiclo.toISOString().split("T")[0];
     const finStr = finCiclo.toISOString().split("T")[0];
 
-    const yaExiste = await this.server.verificaDiasNoDisfrutados(this.id_usuario, inicioStr, finStr);
-    if (!yaExiste[0].existe) {
-      const resultado = await this.server.insertarDiasNoDisfrutados(
-        this.id_usuario,
-        inicioStr,
-        finStr,
-        this.vacacionesTotalesUsuario,
-        this.vacacionesDisfrutadasUsuario,
-        "Registro automático por aniversario laboral"
-      );
-      console.log(resultado[0].MESSAGE);
-    } else {
-      console.log("Ya existe registro para el ciclo laboral " + inicioStr + " - " + finStr);
-    }
+    const resultado = await this.server.noDisfrutadosAnual(
+      this.id_usuario,
+      inicioStr,
+      finStr,
+      this.vacacionesCicloAnterior,
+      "Registro automático por aniversario laboral"
+    );
+    console.log(resultado)
+    console.log(resultado[0].MESSAGE);
+  }
+
+  async cargarNoDisfrutados(){
+    let resp: any = await this.server.totalNoDisfrutados(this.id_usuario)
+    this.vacacionesNoDisfrutadas = resp.total;
+    console.log(resp)
+    console.log(resp.total)
+    console.log(resp.historial)
   }
 }
 
@@ -303,24 +315,15 @@ function intervaloDuracion({ start, end }: { start: Date; end: Date; }) {
   let years = end.getFullYear() - start.getFullYear();
   let months = end.getMonth() - start.getMonth();
   let days = end.getDate() - start.getDate();
-
-  //console.log(end.getDate());
-  //console.log(start.getDate());
-  //console.log(years);
-  //console.log(months);
-  //console.log(days);
-
   if (days < 0) {
     months -= 1;
     const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
     days += prevMonth.getDate();
   }
-
   if (months < 0) {
     years -= 1;
     months += 12;
   }
-
   return { years, months, days };
 }
 
