@@ -1,4 +1,6 @@
 /* --- CONTENEDORES Y ESTRUCTURA GENERAL --- */
+
+
 h2 {
   color: #041423;
   margin-top: 20px;
@@ -8,6 +10,9 @@ h2 {
   padding-left: 10px;
   font-weight: 600;
 }
+
+/* Contenedor principal para evitar scroll global */
+
 
 /* --- MENSAJES INFORMATIVOS --- */
 .alert {
@@ -100,12 +105,27 @@ h2 {
 }
 
 /* --- CONTENEDOR CON SCROLL PARA TABLA --- */
-.table-container {
-  border-radius: 12px;
-  box-shadow: 0 0 10px rgba(35, 52, 56, 0.4);
-  overflow-y: auto;
-  height: 80vh;
-  padding: 20px;
+
+
+/* Scroll personalizado tabla */
+.table-container::-webkit-scrollbar {
+  width: 10px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: #e0e0e0;
+  border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background-color: #07A59B;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background-color: #028c81;
 }
 
 /* --- BOTONES DE ACCIÓN EN TABLA --- */
@@ -138,18 +158,17 @@ h2 {
   background-color: #c9302c;
   transform: scale(1.05);
 }
+
 /* --- OVERLAY DEL MODAL --- */
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   background-color: rgba(0, 0, 0, 0.4);
   z-index: 9999;
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow: hidden; /* evita que aparezca scroll global */
 }
 
 /* --- CONTENEDOR PRINCIPAL DEL MODAL --- */
@@ -214,23 +233,27 @@ h2 {
   overflow-x: hidden;
 }
 
-/* Scroll personalizado */
+/* Scroll personalizado modal */
 .hoja::-webkit-scrollbar {
   width: 8px;
 }
+
 .hoja::-webkit-scrollbar-track {
   background: #e0e0e0;
   border-radius: 4px;
 }
+
 .hoja::-webkit-scrollbar-thumb {
   background-color: #07A59B;
   border-radius: 4px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
+
 .hoja::-webkit-scrollbar-thumb:hover {
   background-color: #028c81;
 }
+
 .hoja {
   scrollbar-width: thin;
   scrollbar-color: #07A59B #e0e0e0;
