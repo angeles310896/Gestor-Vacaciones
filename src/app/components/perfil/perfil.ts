@@ -94,9 +94,9 @@ copiarPassword() {
   }
 
   async editarPerfil(){
-    if (this.nombre.trim() ==="" || this.apellidos.trim() === "" || this.correo.trim() === "" || this.password.trim() === "") {
+    if (this.nombre.trim() ==="" || !this.tieneDosApellidos(this.apellidos) || this.correo.trim() === "" || this.password.trim() === "") {
       Swal.fire({
-        title: 'Todos los campos son obligatorios',          
+        title: 'Todos los campos son obligatorios',
         icon: 'warning',
         color: '#fff',
         confirmButtonColor: '#A1C63A',
@@ -200,4 +200,10 @@ copiarPassword() {
       this.nombreFirma = archivo.name;
     }
   }
+
+  tieneDosApellidos(apellidos: string): boolean {
+    const partes = apellidos.trim().split(/\s+/);
+    return partes.length >= 2;
+  }
+
 }

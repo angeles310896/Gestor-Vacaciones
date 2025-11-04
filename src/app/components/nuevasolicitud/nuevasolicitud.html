@@ -1,10 +1,11 @@
+<h2>Nueva solicitud</h2>
 <div class="container mt-5">
     <!-- Selección de días -->
     <div class="row">
         <div class="col-md-4 mb-4">
             <label for="dias" class="form-label">Seleccionar días</label>
             <input [(ngModel)]="diaSelecionadoInput" id="dias" type="date" class="form-control" [min]="hoy"
-                (change)="agregaDia()" />
+                [max]="maxFecha" (change)="agregaDia()" />
         </div>
         <div class="col-md-8 mb-4">
             <label for="motivo" class="form-label">Días seleccionados</label>
@@ -26,12 +27,12 @@
     <!-- Motivo -->
     <div class="row mb-4">
         <div class="col-12">
-            <label for="motivo" class="form-label">Motivo</label>
-            <textarea id="motivo" class="form-control" style="text-align: justify;" maxlength="715" rows="5"
-                [(ngModel)]="motivo" [ngClass]="{'is-invalid': motivo.length === 715}" (keydown)="bloquearEnter($event)"
+            <label for="motivo" class="form-label">Descripción</label>
+            <textarea id="motivo" class="form-control" style="text-align: justify;" maxlength="700" rows="5"
+                [(ngModel)]="motivo" [ngClass]="{'is-invalid': motivo.length === 700}" (keydown)="bloquearEnter($event)"
                 (ngModelChange)="motivo = capitalWords(motivo)"></textarea>
             <div class="text-end text-muted mt-1">
-                {{ motivo.length || 0 }}/715 caracteres
+                {{ motivo.length || 0 }}/700 caracteres
             </div>
         </div>
     </div>
@@ -78,7 +79,7 @@
             <button class="btn-cerrar" (click)="cerrarVistaPrevia()"><i class="bi bi-x-lg"></i></button>
         </div>
         <h4 class="mb-3 titulo-modal-solicitud">Verifica los datos antes de enviar tu solicitud.</h4>
-        <p class="texto-modal-secundario">Esta acción no se puede deshacer.</p>
+        <p class="texto-modal-secundario" style="color: red; font-size: 1.2rem;">Esta acción no se puede deshacer.</p>
         <div class="hoja" [innerHTML]="verPlantilla | sanitizeHtmlPipe"></div>
         <button class="btn-enviar" (click)="enviarSolicitud()">Enviar</button>
     </div>

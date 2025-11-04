@@ -1,23 +1,38 @@
+/* Titulo */
+h2 {
+  color: #041423;
+  margin-top: 20px;
+  margin-bottom: 25px;
+  font-size: 30px;
+  border-left: 4px solid #07A59B;
+  padding-left: 10px;
+  font-weight: 600;
+}
+
 .festivo-card {
   border: 1px solid #e0e0e0;
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
+
 .festivo-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }
+
 .card-header-fijo {
   background-color: #618c35;
   color: white;
   border-radius: 10px 10px 0 0;
 }
+
 .card-header-nofijo {
   background-color: #03a696;
   color: white;
   border-radius: 10px 10px 0 0;
 }
+
 .btn-eliminar {
   background-color: #5a1f73;
   color: white;
@@ -26,10 +41,12 @@
   padding: 6px 8px;
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
+
 .btn-eliminar:hover {
   background-color: #4b1761;
   transform: scale(1.1);
 }
+
 .btn-agregar-festivo {
   background-color: #03a696;
   color: white;
@@ -38,6 +55,7 @@
   padding: 0.6rem 1.2rem;
   transition: background-color 0.3s ease;
 }
+
 .btn-agregar-festivo:hover {
   background-color: #028c81;
 }
@@ -73,23 +91,25 @@
   color: #a9cb54;
   text-align: center;
 }
+
 .modal-box label {
   font-weight: 500;
   margin-bottom: 0.25rem;
   color: #a9cb54;
 }
+
 .modal-box input.form-control,
 .modal-box input.form-control,
 .modal-box input.form-control.ng-untouched,
 .modal-box input.form-control.ng-pristine,
 .modal-box input.form-control.ng-valid,
 .modal-box input.form-control.ng-invalid {
-    background-color: #213449;
-    color: #F0F4F8;
-    border-radius: 8px;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.95rem;
-    border: none;
+  background-color: #213449;
+  color: #F0F4F8;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.95rem;
+  border: none;
 }
 
 .modal-box input.form-control:focus,
@@ -98,44 +118,53 @@
   box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
   outline: none;
 }
+
 input.form-control.is-valid {
   border-color: #a9cb54 !important;
   box-shadow: 0 0 0 0.2rem rgba(169, 203, 84, 0.25);
 }
+
 input.form-control.is-invalid {
   border-color: #e76f51 !important;
   box-shadow: 0 0 0 0.2rem rgba(231, 111, 81, 0.25);
 }
+
 .modal-box .btn {
   min-width: 100px;
   font-weight: 500;
   border-radius: 8px;
   transition: background-color 0.3s ease;
 }
+
 .btn-guardar-festivo {
   background-color: #a9cb54;
   border-color: #a9cb54;
   color: #041423;
 }
+
 .btn-guardar-festivo:hover {
   background-color: #07a59b;
   border-color: #07a59b;
   color: #F0F4F8;
 }
+
 .btn-cancelar {
   background-color: #444351;
   border-color: #444351;
   color: #F0F4F8;
 }
+
 .btn-cancelar:hover {
   background-color: #237354;
   border-color: #237354;
 }
+
 .card {
   height: 100%;
   display: flex;
   flex-direction: column;
 }
+
 .card-body {
   flex-grow: 1;
   color: #333;

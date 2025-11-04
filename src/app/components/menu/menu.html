@@ -108,32 +108,29 @@
 
             <div class="text-center mb-3">
                 <div class="card">
-                    <div class="card-header badge bg-warning text-dark">Vacaciones disponibles</div>
+                    <div class="card-header badge bg-warning text-dark">Vacaciones por disfrutar</div>
                     <div class="card-body">{{vacacionesDisponiblesUsuario}} días</div>
                 </div>
             </div>
 
             <div class="text-center mb-3">
                 <div class="card">
-                    <div class="card-header badge bg-danger text-dark">Vacaciones no disfrutadas</div>
+                    <div class="card-header badge bg-danger text-dark">Dias no tomados (Ciclos anteriores)</div>
                     <div class="card-body-scroll">{{vacacionesNoDisfrutadas}} días</div>
                 </div>
             </div>
         </div>
     </div>
 
-
     <div class="col-9">
         <!--MODIFICADO POR ÁNGEL-->
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="!mostrarSolicitud && !mostrarHistorial &&!mostrarCumples &&!team">
             <!--FIN MODIFICADO-->
-            <h2>Fechas importantes</h2>
             <app-festivos *ngIf="mostrarFestivos" [tipoUsuario]="id_tipoUsuario"></app-festivos>
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="mostrarSolicitud">
-            <h2>Nueva solicitud</h2>
             <app-nuevasolicitud [idUsuario]="id_usuario" [diasDiponibles]="vacacionesDisponiblesUsuario"
                 [firmaPerfil]="firmaUsuario" [arrayUsuarioSoli]="arrayPerfil"
                 (vacacionesActualizadas)="actualizarVacaciones($event)"></app-nuevasolicitud>
@@ -144,7 +141,6 @@
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="mostrarCumples">
-            <h2>Cumpleaños</h2>
             <app-cumples [usuActual]="arrayPerfil"></app-cumples>
         </div>
         <div class="perfil-modal" *ngIf="mostrarPerfil">

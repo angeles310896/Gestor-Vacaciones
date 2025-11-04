@@ -10,7 +10,9 @@
         <label for="apellidos">Apellidos</label>
         <input id="apellidos" type="text" class="form-control mb-3" [(ngModel)]="apellidos"
             (keypress)="soloLetras($event)" (ngModelChange)="apellidos = capitalWords(apellidos)"
-            [ngClass]="{'is-invalid': apellidos.trim() === '', 'is-valid': apellidos.trim() !== ''}">
+            [ngClass]="{'is-invalid': apellidos.trim() === '' || !tieneDosApellidos(apellidos), 'is-valid': apellidos.trim() !== '' && tieneDosApellidos(apellidos)}">
+        <div *ngIf="apellidos.trim() !== '' && !tieneDosApellidos(apellidos)" class="invalid-feedback">Escribe ambos
+            apellidos separados por espacio.</div>
 
         <label for="correo">Correo</label>
         <input id="correo" type="email" class="form-control mb-3" disabled [(ngModel)]="correo"

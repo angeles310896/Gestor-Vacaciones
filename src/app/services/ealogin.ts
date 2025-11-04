@@ -98,6 +98,7 @@ export class EAlogin {
     return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?totalNoDisfrutados",{params:params}))
   }
 
-
-
+  getFestivos(year: number) {  
+    return this.server.get(this.url + `AMconsultas.php?getFestivos&year=${year}`);      
+  }
 }

@@ -35,9 +35,9 @@ export class Nuevasolicitud implements OnInit{
   tiposSolicitud: any[] = [];
   motivo = "";
 
-  @Input() arrayDiasFestivos: { mes: number; nombre: string; fecha: Date }[] = [];
   contDiasSolicitados = 0;
 
+  maxFecha = ";"
   moment = moment;
   arrayDiasSelec: string[] = [];
   diaSelecionadoInput: any = '';
@@ -45,6 +45,8 @@ export class Nuevasolicitud implements OnInit{
   arrayDiasSolicitados:any [] = [];
 
   hoy = "";
+  fechaActual = new Date();
+  arrayDiasFestivos: string[] = [];
 
   firmaCargadaManual = false;
   firmaUsuario: string | ArrayBuffer | null = null;
@@ -62,13 +64,15 @@ export class Nuevasolicitud implements OnInit{
   @Output() vacacionesActualizadas = new EventEmitter<number>();
 
   ngOnInit(): void {
+    this.hoy = new Date().toISOString().split('T')[0];
+    this.maxFecha = moment().add(1, 'years').format('YYYY-MM-DD');
     this.cargarTiposSolicitud();
+    this.cargarFestivos();
     this.firmaUsuario = this.firmaPerfil;
     this.firmaCargadaManual = false;
     this.nombreUsuSoli = this.arrayUsuarioSoli[0]?.nombre;
     this.apellidosUsuSoli = this.arrayUsuarioSoli[0]?.apellidos;
     this.puestoUsuSoli = this.arrayUsuarioSoli[0]?.puesto;
-    this.hoy = new Date().toISOString().split('T')[0];
     this.verificarDiaSeleccionado();
   }
 
@@ -237,9 +241,31 @@ export class Nuevasolicitud implements OnInit{
         if (input) input.value = '';
       }, 0);
       return;
-    }else if(this.arrayDiasSolicitados.includes(this.diaSelecionadoInput)){
+    } else if(this.arrayDiasSolicitados.includes(this.diaSelecionadoInput)){
       Swal.fire({
-        title: 'Esta fecha ya está registrada en una solicitud anterior.',          
+        title: 'Esta fecha ya está registrada en una solicitud anterior.',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+          hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      this.diaSelecionadoInput = null;
+      setTimeout(() => {
+        const input = document.getElementById('dias') as HTMLInputElement;
+        if (input) input.value = '';
+      }, 0);
+      return;
+    } else if(this.arrayDiasFestivos.includes(this.diaSelecionadoInput)){
+      Swal.fire({
+        title: 'Este día es un feriado oficial.',
+        text: 'No es posible seleccionarlo para una solicitud.',
         icon: 'warning',
         color: '#fff',
         confirmButtonColor: '#A1C63A',
@@ -343,6 +369,32 @@ export class Nuevasolicitud implements OnInit{
     this.arrayDiasSelec.splice(i,1)
   }
 
+  async cargarFestivos() {
+    const añoActual = this.fechaActual.getFullYear();
+    const añoSiguiente = añoActual + 1;
+
+    const respuestas = await Promise.all([
+      this.server.getFestivos(añoActual).toPromise(),
+      this.server.getFestivos(añoSiguiente).toPromise()
+    ]);
+
+    const [resActual, resSiguiente] = respuestas as [any[], any[]];
+
+    const todosFestivos = [...resActual, ...resSiguiente]
+      .filter((d: any) => d.fijo === '0' || d.fijo === '1')
+      .map((d: any) => ({
+        nombre: d.nombre,
+        fecha: new Date(`${d.fecha}T00:00:00`),
+        fijo: d.fijo
+      }))
+      .sort((a: { fecha: Date }, b: { fecha: Date }) => a.fecha.getTime() - b.fecha.getTime());
+
+    this.arrayDiasFestivos = todosFestivos.map((f: { fecha: Date }) =>
+      moment(f.fecha).format('YYYY-MM-DD')
+    );
+    console.log(this.arrayDiasFestivos)
+  }
+
   async verificarDiaSeleccionado(){
     let resp: any = await this.server.validaSolicitudes(this.idUsuario)
     let dias: string[] = [];
@@ -354,6 +406,7 @@ export class Nuevasolicitud implements OnInit{
         }
       }
     }
+    console.log(this.arrayDiasSolicitados)
   }
 
   firmaCargada(event: Event) {
@@ -459,8 +512,8 @@ export class Nuevasolicitud implements OnInit{
       } else if ((this.idTipoSolicitud[0] == 3 || this.idTipoSolicitud[0] == 4) && this.motivo == "") {
         const tipo = this.idTipoSolicitud[0] == 3 ? 'Permiso Especial' : 'Emergencia';
         Swal.fire({
-          title: 'Motivo requerido',
-          text: `Para solicitudes tipo ${tipo}, el motivo es obligatorio.`,
+          title: 'Descripción requerida',
+          text: `Para solicitudes tipo ${tipo}, la descripción es obligatoria.`,
           icon: 'warning',
           color: '#fff',
           confirmButtonColor: '#A1C63A',
@@ -556,7 +609,7 @@ export class Nuevasolicitud implements OnInit{
         }
         text = text.replace("$firma$", firmaHtml);  
         
-        const firmaDirectorBase64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAIACAYAAAAczR65AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsQAAA7EAZUrDhsAAAyeSURBVHhe7dixAYAwDMCwlP9/hg5cEUuLf/B5rwEAAABWe/4CAAAAixkAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAMB6Mx8rwwf8c6+fWwAAAABJRU5ErkJggg==';
+        const firmaDirectorBase64 = ''
         text = text.replace("$firma_director$", firmaDirectorBase64);
         this.verPlantilla = text;
       }
