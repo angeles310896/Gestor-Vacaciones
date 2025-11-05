@@ -20,7 +20,7 @@ export class Login  implements OnInit{
   correovalidado: any = null;
   passwordvalidado: any = null;
   ingresando = false
-  listaUsuario = [];
+  listaUsuario: any[] = [];
   mostrarMenu = false  //cambiar a false para ocultar menu al iniciar;
 
   mostrarRecuperar = false;
@@ -32,6 +32,15 @@ export class Login  implements OnInit{
   constructor(private server : EAlogin, private server2: amservicio ){}
 
   ngOnInit(): void {
+    const usuarioGuardado = localStorage.getItem('usuarioActual');
+    if (usuarioGuardado) {
+      const usuario = JSON.parse(usuarioGuardado);
+      this.listaUsuario = [usuario];
+      this.mostrarMenu = true;
+      this.server2.setUsuarioActual(usuario);
+    } else {
+      this.cerrarSesion()
+    }
   }
 
   validaCorreo() {
@@ -112,13 +121,14 @@ export class Login  implements OnInit{
   }
 
   cerrarSesion() {
-    this.listaUsuario = [];  
-    this.mostrarMenu = false;  
+    this.listaUsuario = [];
+    this.mostrarMenu = false;
     this.correo = "";  
     this.password = "";
     this.correovalidado = null;
     this.passwordvalidado = null;
     this.ingresando = false;
+    localStorage.clear();
   }
 
   async enviarCorreoRecuperacion(event: Event) {

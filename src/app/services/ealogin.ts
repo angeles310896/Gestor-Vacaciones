@@ -9,7 +9,6 @@ import { lastValueFrom } from 'rxjs';
 export class EAlogin {
 
   url = "http://localhost/";
-  //id_usuario: any;
 
   constructor(private server : HttpClient){}   
 
@@ -54,7 +53,7 @@ export class EAlogin {
     let params = new HttpParams();
     params = params
     .append('id_usuario', id_usuario)
-    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?solicitudesUsuario",{params:params}))
+    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?diaEnSolicitud",{params:params}))
   }
 
     async guardarImagen(base64: string, id_usuario: number) {

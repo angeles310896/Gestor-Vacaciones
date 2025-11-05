@@ -396,7 +396,7 @@ export class Nuevasolicitud implements OnInit{
   }
 
   async verificarDiaSeleccionado(){
-    let resp: any = await this.server.validaSolicitudes(this.idUsuario)
+    let resp: any = await this.server.validaDiaSolicitud(this.idUsuario)
     let dias: string[] = [];
     for (let index = 0; index < resp.length; index++) {
       if (resp[index].dias_solicitados) {

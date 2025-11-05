@@ -59,6 +59,15 @@ export class Menu implements OnInit {
   team = false;
   //
   ngOnInit(): void {
+    if (!this.arrayUsuario || this.arrayUsuario.length === 0) {
+      const usuarioGuardado = localStorage.getItem('usuarioActual');
+      if (usuarioGuardado) {
+        this.arrayUsuario = [JSON.parse(usuarioGuardado)];
+      } else {
+        this.cerrar.emit();
+        return;
+      }
+    }
     this.arrayPerfil = this.arrayUsuario;
     this.cargarDatosUsuario();
     
@@ -66,9 +75,9 @@ export class Menu implements OnInit {
     this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
     this.getAntiguedad = `${this.rangoTrabajo.years} años, ${this.rangoTrabajo.months} meses, ${this.rangoTrabajo.days} días`;
 
-    this.felicitarUsuario();
     this.verificarVacacioneTotales();
     this.verificarVacacionesDisponibles();
+    this.felicitarUsuario();
     this.registrarNoDisfrutadosAnual();
     this.cargarNoDisfrutados();
 
