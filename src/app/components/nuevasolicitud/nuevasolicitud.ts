@@ -37,7 +37,6 @@ export class Nuevasolicitud implements OnInit{
 
   contDiasSolicitados = 0;
 
-  maxFecha = ";"
   moment = moment;
   arrayDiasSelec: string[] = [];
   diaSelecionadoInput: any = '';
@@ -45,6 +44,8 @@ export class Nuevasolicitud implements OnInit{
   arrayDiasSolicitados:any [] = [];
 
   hoy = "";
+  minFecha = "";
+  maxFecha = "";
   fechaActual = new Date();
   arrayDiasFestivos: string[] = [];
 
@@ -65,6 +66,7 @@ export class Nuevasolicitud implements OnInit{
 
   ngOnInit(): void {
     this.hoy = new Date().toISOString().split('T')[0];
+    this.minFecha = moment().add(3, 'days').format('YYYY-MM-DD');
     this.maxFecha = moment().add(1, 'years').format('YYYY-MM-DD');
     this.cargarTiposSolicitud();
     this.cargarFestivos();
@@ -199,9 +201,51 @@ export class Nuevasolicitud implements OnInit{
   agregaDia(){
     this.verificarDiaSeleccionado();
     const diaSemana = new Date(this.diaSelecionadoInput).getDay();
-    if (this.diaSelecionadoInput === this.hoy) {
+    if (this.idTipoSolicitud[0] == null) {
        Swal.fire({
-        title: 'No está permitido solicitar vacaciones para el mismo día.',          
+        title: 'Debes seleccionar el tipo de solicitud para continuar',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+          hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      this.diaSelecionadoInput = null;
+      setTimeout(() => {
+        const input = document.getElementById('dias') as HTMLInputElement;
+        if (input) input.value = '';
+      }, 0);
+      return;
+    } else if ((this.diaSelecionadoInput <= this.hoy) && this.idTipoSolicitud[0] == 1) {
+       Swal.fire({
+        title: 'No está permitido solicitar vacaciones para el mismo día.',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+          hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      this.diaSelecionadoInput = null;
+      setTimeout(() => {
+        const input = document.getElementById('dias') as HTMLInputElement;
+        if (input) input.value = '';
+      }, 0);
+      return;
+    } else if ((this.diaSelecionadoInput < this.hoy) && this.idTipoSolicitud[0] != 1) {
+       Swal.fire({
+        title: 'No puedes seleccionar una fecha anterior al día de hoy.',
         icon: 'warning',
         color: '#fff',
         confirmButtonColor: '#A1C63A',
@@ -367,6 +411,14 @@ export class Nuevasolicitud implements OnInit{
 
   quitarDia(i:number){
     this.arrayDiasSelec.splice(i,1)
+  }
+
+  resetDiaInput() {
+    this.diaSelecionadoInput = null;
+    setTimeout(() => {
+      const input = document.getElementById('dias') as HTMLInputElement;
+      if (input) input.value = '';
+    }, 0);
   }
 
   async cargarFestivos() {

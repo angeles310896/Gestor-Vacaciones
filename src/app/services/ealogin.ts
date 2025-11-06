@@ -32,7 +32,7 @@ export class EAlogin {
     return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?solicitudesUsuario",{params:params}))
   }
 
-  async nuevaSolicitud(motivo:string, diasSolicitados: string, contadorDias: number, id_usuario: number, id_tipo_soli: string, firma: string | ArrayBuffer | null) {
+  async nuevaSolicitud(motivo:string, diasSolicitados: string, contadorDias: number, id_usuario: number, id_tipo_soli: number, firma: string | ArrayBuffer | null) {
     let params = new HttpParams()
     .append('motivo', motivo)
     .append('dias_solicitados', diasSolicitados)

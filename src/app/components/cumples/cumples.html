@@ -1,5 +1,8 @@
 <h2>Cumpleaños</h2>
-<div class="scroll">
+<div *ngIf="isLoading && ArrayCumples.length === 0" class="text-center text-muted">
+    <div class="spinner-border" role="status" aria-hidden="true"></div>
+</div>
+<div class="scroll" *ngIf="!isLoading">
     <div class="container-fluid">
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5">
             <div class="col mb-4" *ngFor="let cumple of ArrayCumples">

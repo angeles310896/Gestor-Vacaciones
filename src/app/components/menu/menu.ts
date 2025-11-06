@@ -68,8 +68,8 @@ export class Menu implements OnInit {
         return;
       }
     }
-    this.arrayPerfil = this.arrayUsuario;
     this.cargarDatosUsuario();
+    this.arrayPerfil = this.arrayUsuario;
     
     var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso + "T00:00:00");
     this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
@@ -114,7 +114,7 @@ export class Menu implements OnInit {
     this.vacacionesDisponiblesUsuario -= diasUsados;
   }
 
-  //MODIFICADOR POR ÁNGEL
+  
   verNuevaSolicitud() {
     this.mostrarFestivos = false;
     this.mostrarHistorial = false;
@@ -144,6 +144,18 @@ export class Menu implements OnInit {
     this.team = false;
     this.activo = 'festivos';
   }
+  
+  verCumples() {
+    this.mostrarCumples = true;
+    this.mostrarFestivos = false;
+    this.mostrarSolicitud = false;
+    this.mostrarHistorial = false;
+    this.mostrarPerfil = false;
+    this.team = false;
+    this.activo = 'cumples';
+  }
+
+//MODIFICADOR POR ÁNGEL
 
   Equipo(){
     this.team = true;
@@ -153,16 +165,6 @@ export class Menu implements OnInit {
     this.mostrarCumples = false;
     this.mostrarPerfil = false;
     this.activo = 'equipo';
-  }
-
-  verCumples() {
-    this.mostrarCumples = true;
-    this.mostrarFestivos = false;
-    this.mostrarSolicitud = false;
-    this.mostrarHistorial = false;
-    this.mostrarPerfil = false;
-    this.team = false;
-    this.activo = 'cumples';
   }
 
   permiso(): boolean {

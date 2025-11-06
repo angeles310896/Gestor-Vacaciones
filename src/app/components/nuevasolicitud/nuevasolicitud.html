@@ -1,4 +1,15 @@
+<h2>Nueva Solicitud</h2>
 <div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <label for="tipoSolicitud" class="form-label d-block">Tipo de Solicitud</label>
+            <select class="form-select" id="tipoSolicitud" [(ngModel)]="idTipoSolicitud">
+                <option value="">Seleccione una opción</option>
+                <option *ngFor="let tipo of tiposSolicitud" [value]="tipo.id_tipo_solicitud"> {{ tipo.tipo_solicitud }}
+                </option>
+            </select>
+        </div>
+    </div>
     <!-- Selección de días -->
     <div class="row">
         <div class="col-md-4 mb-4">
@@ -38,14 +49,6 @@
 
     <!-- Tipo de solicitud y firma -->
     <div class="row mb-4">
-        <div class="col-md-4">
-            <label for="tipoSolicitud" class="form-label d-block">Tipo de Solicitud</label>
-            <select class="form-select" id="tipoSolicitud" [(ngModel)]="idTipoSolicitud">
-                <option value="">Seleccione una opción</option>
-                <option *ngFor="let tipo of tiposSolicitud" [value]="tipo.id_tipo_solicitud"> {{ tipo.tipo_solicitud }}
-                </option>
-            </select>
-        </div>
         <div class="col-md-4" *ngIf="firmaPerfil === null">
             <label class="form-label d-block">Firma</label>
             <label class="btn btn-primary">

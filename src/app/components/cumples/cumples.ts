@@ -16,7 +16,7 @@ export class Cumples implements OnInit {
 
   constructor(private server: EAlogin) {}
 
-  //@Output() notificarCumple = new EventEmitter<string>();
+  isLoading = true;
   @Input() usuActual: any[] = [];
 
   moment = moment;
@@ -33,16 +33,16 @@ export class Cumples implements OnInit {
   async cargarCumples() {
     let resp: any = await this.server.cargaCumples();
     const hoy = moment();
-
+    if (resp.length > 0) {
+      this.isLoading = false;
+    }
     this.ArrayCumples = resp.sort((a: any, b: any) => {
       const fechaA = moment(a.fecha_nacimiento);
       const fechaB = moment(b.fecha_nacimiento);
-      // Crear fechas con el año actual para comparar proximidad
       const cumpleA = moment({ year: hoy.year(), month: fechaA.month(), date: fechaA.date() });
       const cumpleB = moment({ year: hoy.year(), month: fechaB.month(), date: fechaB.date() });
       return cumpleA.diff(cumpleB);
     });
-
     this.notificarCumple();
   }
 
@@ -65,11 +65,10 @@ export class Cumples implements OnInit {
     });
 
     if (cumplesHoy.length === 0) return;
-
-    const esCumpleDelUsuario = cumplesHoy.find(c =>
-      c.nombre === this.usuActual[0].nombre &&
-      c.apellidos === this.usuActual[0].apellidos
-    );
+      const esCumpleDelUsuario = cumplesHoy.find(c =>
+        c.nombre === this.usuActual[0].nombre &&
+        c.apellidos === this.usuActual[0].apellidos
+      );
 
     if (esCumpleDelUsuario && cumplesHoy.length > 1) {
       //El usuario y alguien más cumplen años

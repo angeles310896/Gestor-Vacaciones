@@ -69,7 +69,7 @@ h2 {
 
 .scroll {
     overflow-y: auto;
-    height: 80vh;
+    height: 78vh;
     padding: 20px;
 }
 
@@ -77,6 +77,15 @@ html,
 body {
     height: 100%;
     overflow: none;
+}
+
+/* --- SPINNER --- */
+.spinner-border {
+    display: block;
+    margin: 40px auto;
+    width: 4rem;
+    height: 4rem;
+    color: #07A59B;
 }
 
 /* ============================
