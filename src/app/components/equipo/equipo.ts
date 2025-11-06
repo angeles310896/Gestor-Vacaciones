@@ -293,7 +293,7 @@ export class Equipo implements OnInit {
     }
   }
  async guardar() {
-  if (!this.camposValidos()) {
+  if (!this.camposValidos() || !this.tieneDosApellidos(this.usuario.apellidos)) {
     Swal.fire({ title: 'Faltan datos por llenar', icon: 'warning', color: '#fff', confirmButtonColor: '#A1C63A', background: '#041620' });
     return;
   }
