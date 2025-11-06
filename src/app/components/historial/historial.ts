@@ -10,6 +10,7 @@ import html2canvas from 'html2canvas';
 import jsPDF  from 'jspdf';
 import { saveAs } from 'file-saver';
 import Swal from 'sweetalert2';
+import DataTable from 'datatables.net';
 
 
 moment.locale('es');
@@ -25,6 +26,7 @@ export class Historial implements OnInit{
   historialUsuario: any[] = [];
   mensajeHistorial: string = '';
   Vortex: string = '';
+    dataTable: any = null;
   constructor(private server: amservicio) {}
 
   ngOnInit(): void {
@@ -32,38 +34,64 @@ export class Historial implements OnInit{
       this.cargarHistorial(this.usuario.id_usuario);
     }
   }
+
+async cargarHistorial(idUsuario: number) {
+  try {
+    const resp: any = await this.server.obtenerHistorial(idUsuario);
+
+    // Filtra solo solicitudes válidas (por ejemplo, que tengan id_solicitud)
+    this.historialUsuario = Array.isArray(resp)
+      ? resp
+          .filter(s => s.id_solicitud)  // 👈 solo si tiene ID, se considera real
+          .map(solicitud => ({
+            ...solicitud,
+            dias_solicitados: solicitud.dias_solicitados || '',
+          }))
+      : [];
+
+    if (this.historialUsuario.length === 0) {
+      this.mensajeHistorial = 'No tienes solicitudes registradas.';
+      // Limpia residuos de DataTable si los hubiera
+      const tablaWrapper = document.querySelector('#tablaHistorial_wrapper');
+      if (tablaWrapper) tablaWrapper.remove();
+      if (this.dataTable) {
+        this.dataTable.destroy(true);
+        this.dataTable = null;
+      }
+      return;
+    }
+
+    this.mensajeHistorial = '';
+
+    setTimeout(() => {
+      const tabla = document.querySelector('#tablaHistorial') as HTMLTableElement;
+      if (tabla && !this.dataTable) {
+        this.dataTable = new DataTable(tabla, {
+          searching: true,
+          paging: true,
+          info: true,
+          destroy: true
+        });
+      }
+    }, 0);
+  } catch (error) {
+    console.error(error);
+    this.mensajeHistorial = 'Error al cargar el historial.';
+  }
+}
+
+
   closeModal(): void {
     this.Vortex = '';
   }
+
   @HostListener('document:keydown.escape', ['$event'])
   onEscKey(event: Event) {
-    const keyboardEvent = event as KeyboardEvent;
-    if (keyboardEvent.key === 'Escape') {
+    if ((event as KeyboardEvent).key === 'Escape') {
       this.Vortex = '';
     }
   }
 
-  async cargarHistorial(idUsuario: number) {
-    try {
-      const resp: any = await this.server.obtenerHistorial(idUsuario);
-
-      this.historialUsuario = Array.isArray(resp)
-        ? resp.map(solicitud => ({
-            ...solicitud,
-            dias_solicitados: solicitud.dias_solicitados || '',
-          }))
-        : [];
-
-      if (this.historialUsuario.length === 0) {
-        this.mensajeHistorial = 'No tienes solicitudes registradas.';
-      } else {
-        this.mensajeHistorial = '';
-      }
-    } catch (error) {
-      console.error(error);
-      this.mensajeHistorial = 'Error al cargar el historial.';
-    }
-  }
  async FormatoVortex(obj: any, mostrarModal: boolean = true): Promise<string> {
   const pipe = new MomentFormatPipe();
   let text = await (await fetch("http://localhost:4200/Vortex.html")).text();
