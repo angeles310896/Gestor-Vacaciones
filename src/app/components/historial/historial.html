@@ -1,11 +1,14 @@
 <div class="historial-wrapper">
   <h2>Historial de solicitudes</h2>
-  <div *ngIf="mensajeHistorial" class="alert alert-info">{{ mensajeHistorial }}</div>
-  <div class="table-container">
-    <div class="spinner-border" role="status" *ngIf="historialUsuario.length == 0">
-      <span class="visually-hidden">Cargando</span>
-    </div>
-    <table *ngIf="historialUsuario.length > 0" class="table table-striped">
+
+  <!-- Mensaje cuando no hay historial o hay error -->
+  <div *ngIf="mensajeHistorial && historialUsuario.length === 0" class="alert alert-info">
+    {{ mensajeHistorial }}
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-container" *ngIf="historialUsuario.length > 0">
+    <table class="table table-striped" id="tablaHistorial">
       <thead>
         <tr>
           <th>Fecha de solicitud</th>
@@ -27,20 +30,26 @@
             <div class="alert d-inline-block py-1 mb-0 text-center" [ngClass]="{
               'alert-warning': h.proceso?.includes('Enviada'),
               'alert-success': h.proceso?.includes('Aprobada') || h.proceso?.includes('Autorizada'),
-              'alert-danger': h.proceso?.includes('Rechazada')}">
+              'alert-danger': h.proceso?.includes('Rechazada')
+            }">
               {{ h.proceso }}
             </div>
           </td>
           <td>{{ h.observaciones }}</td>
-          <td>            
-            <button class="btn-ver" (click)="FormatoVortex(h)" *ngIf="historialUsuario.length > 0"><i class="bi bi-filetype-pdf"></i></button>
-            <button class="btn-eliminar" (click)="eliminarSolicitud(h)" *ngIf="historialUsuario.length > 0"><i class="bi bi-trash3"></i></button>
+          <td>
+            <button class="btn-ver" (click)="FormatoVortex(h)">
+              <i class="bi bi-filetype-pdf"></i>
+            </button>
+            <button class="btn-eliminar" (click)="eliminarSolicitud(h)">
+              <i class="bi bi-trash3"></i>
+            </button>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
 </div>
+
 
 <div class="modal-overlay" *ngIf="Vortex" (click)="closeModal()">
   <div class="modal-box animate__animated animate__bounceIn modal-historial" (click)="$event.stopPropagation()">

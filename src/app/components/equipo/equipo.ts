@@ -8,6 +8,8 @@ import moment from 'moment';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { HtmlSanitizerPipe } from '../../pipes/html-pipe';
+import DataTable from 'datatables.net';
+
 
 @Component({
   selector: 'app-equipo',
@@ -41,6 +43,10 @@ export class Equipo implements OnInit {
   historialUsuario: any[] = [];
   solicitudesPendientes: any[] = [];
   loadingHistorial: boolean = false;
+  mensajeHistorial: string = '';
+  mensajePendientes: string = '';
+  dataTableHistorial: any = null;
+  dataTablePendientes: any = null;
   observacionesForm = false;
   observacionesModalTexto: string = '';
   solicitudSeleccionada: any = null;
@@ -70,13 +76,57 @@ export class Equipo implements OnInit {
       this.areasAgrupadas = [];
     }
   }
-  async cargarSolicitudesPendientes() {
+ async cargarSolicitudesPendientes() {
     if (!this.usuarioActual) return;
-    this.solicitudesPendientes = (await this.server.getSolicitudesPendientes(
-      this.usuarioActual.id_usuario,
-      this.usuarioActual.fk_id_tipo_usuario
-    )) as any[];
+
+    // Limpia wrapper / DataTable previo
+    const wrapper = document.querySelector('#tablaPendientes_wrapper');
+    if (wrapper) wrapper.remove();
+    if (this.dataTablePendientes) {
+      try { this.dataTablePendientes.destroy(true); } catch(e) {}
+      this.dataTablePendientes = null;
+    }
+
+    // Reset mensajes / estado
+    this.mensajePendientes = '';
+    this.solicitudesPendientes = [];
+    try {
+      const resp: any = await this.server.getSolicitudesPendientes(
+        this.usuarioActual.id_usuario,
+        this.usuarioActual.fk_id_tipo_usuario
+      );
+
+      this.solicitudesPendientes = Array.isArray(resp)
+        ? resp.filter(s => s.id_solicitud)
+        : [];
+
+      if (this.solicitudesPendientes.length === 0) {
+        this.mensajePendientes = 'No hay solicitudes pendientes para revisar';
+        return;
+      }
+
+      // si hay registros, limpiar mensaje
+      this.mensajePendientes = '';
+
+      setTimeout(() => {
+        const tabla = document.querySelector('#tablaPendientes') as HTMLTableElement;
+        if (tabla) {
+          // guarda la instancia para luego destruirla
+          this.dataTablePendientes = new DataTable(tabla, {
+            searching: true,
+            paging: true,
+            info: true,
+            destroy: true
+          });
+        }
+      }, 0);
+
+    } catch (error) {
+      console.error('Error al cargar pendientes:', error);
+      this.mensajePendientes = 'Error al cargar solicitudes pendientes.';
+    }
   }
+
   // ================= Modal Observaciones =================
   abrirFormularioObservaciones(solicitud: any, accion: 'aprobar' | 'rechazar') {
     this.solicitudSeleccionada = solicitud;
@@ -243,7 +293,7 @@ export class Equipo implements OnInit {
     }
   }
  async guardar() {
-  if (!this.camposValidos()) {
+  if (!this.camposValidos() || !this.tieneDosApellidos(this.usuario.apellidos)) {
     Swal.fire({ title: 'Faltan datos por llenar', icon: 'warning', color: '#fff', confirmButtonColor: '#A1C63A', background: '#041620' });
     return;
   }
@@ -282,22 +332,58 @@ export class Equipo implements OnInit {
   this.jerarquia = jerarquia;
   this.areasAgrupadas = this.agruparPorArea(jerarquia);
 }
-
-  async verHistorial(id_usuario: number) {  
-    this.Formulario = false;  
-    this.usuarioSeleccionado = this.jerarquia.find(u => u.id_usuario == id_usuario);    
-    this.historialUsuario = [];
+async verHistorial(id_usuario: number) {
     this.loadingHistorial = true;
-    try {  
-      const res: unknown = await this.server.obtenerHistorial(id_usuario);  
-      this.historialUsuario = Array.isArray(res) ? res : [];  
-    } catch (error) {  
-      console.error('Error al obtener historial:', error);  
-      this.historialUsuario = [];  
-    } finally {  
+    this.usuarioSeleccionado = this.jerarquia.find(u => u.id_usuario === id_usuario);
+    this.historialUsuario = [];
+
+    // Limpia wrapper / DataTable previo
+    const wrapper = document.querySelector('#tablaHistorial_wrapper');
+    if (wrapper) wrapper.remove();
+    if (this.dataTableHistorial) {
+      try { this.dataTableHistorial.destroy(true); } catch(e) {}
+      this.dataTableHistorial = null;
+    }
+
+    // reset mensajes
+    this.mensajeHistorial = '';
+
+    try {
+      const resp: any = await this.server.obtenerHistorial(id_usuario);
+
+      this.historialUsuario = Array.isArray(resp)
+        ? resp.filter(s => s.id_solicitud)
+        : [];
+
+      if (this.historialUsuario.length === 0) {
+        this.mensajeHistorial = 'No tienes solicitudes registradas.';
+        this.loadingHistorial = false;
+        return;
+      }
+
+      // limpia mensaje si hay registros
+      this.mensajeHistorial = '';
+
+      setTimeout(() => {
+        const tabla = document.querySelector('#tablaHistorial') as HTMLTableElement;
+        if (tabla) {
+          this.dataTableHistorial = new DataTable(tabla, {
+            searching: true,
+            paging: true,
+            info: true,
+            destroy: true
+          });
+        }
+      }, 0);
+
+    } catch (error) {
+      console.error('Error al cargar historial:', error);
+      this.mensajeHistorial = 'Error al cargar el historial.';
+    } finally {
       this.loadingHistorial = false;
     }
   }
+
   editarUsuario(usuario: any) {
     this.usuario = { ...usuario };
     this.Formulario = true;
@@ -409,6 +495,26 @@ export class Equipo implements OnInit {
     .toLowerCase()
     .replace(/(^|\s)([a-záéíóúñü])/gu, (_, sep, char) => sep + char.toUpperCase());
   }
+  soloLetras(event: KeyboardEvent) {
+  const regex = /^[a-zA-ZÁÉÍÓÚÑñ\s]$/;
+  if (!regex.test(event.key)) {
+    event.preventDefault();
+  }
+}
+
+capitalWords(text: string): string {
+  return text
+    .toLowerCase()
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+tieneDosApellidos(apellidos: string): boolean {
+  const partes = apellidos.trim().split(/\s+/);
+  return partes.length >= 2;
+}
+
   closeModal(): void {
     this.Vortex = '';
     this.observacionesForm = false;
