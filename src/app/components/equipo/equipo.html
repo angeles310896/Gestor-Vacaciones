@@ -74,11 +74,24 @@
           <input class="form-control" name="nombre" type="text" [(ngModel)]="usuario.nombre"
             (ngModelChange)="usuario.nombre = capitalWord($event); generarContrasena()">
         </div>
-        <div class="col-12 col-md-6">
-          <label>Apellidos</label>
-          <input class="form-control" name="apellidos" type="text" [(ngModel)]="usuario.apellidos"
-            (ngModelChange)="usuario.apellidos = capitalWord($event); generarContrasena()" />
-        </div>
+<div class="col-12 col-md-6">
+  <label>Apellidos</label>
+  <input
+    class="form-control"
+    name="apellidos"
+    type="text"
+    [(ngModel)]="usuario.apellidos"
+    (keypress)="soloLetras($event)"
+    (ngModelChange)="usuario.apellidos = capitalWords($event); generarContrasena()"
+    [ngClass]="{
+      'is-invalid': usuario.apellidos.trim() === '' || !tieneDosApellidos(usuario.apellidos),
+      'is-valid': usuario.apellidos.trim() !== '' && tieneDosApellidos(usuario.apellidos)
+    }"
+  >
+  <div *ngIf="usuario.apellidos.trim() !== '' && !tieneDosApellidos(usuario.apellidos)" class="invalid-feedback">
+    Escribe ambos apellidos separados por espacio.
+  </div>
+</div>
 
         <div class="col-12 col-md-6">
           <label>Fecha de nacimiento</label>

@@ -495,6 +495,26 @@ async verHistorial(id_usuario: number) {
     .toLowerCase()
     .replace(/(^|\s)([a-záéíóúñü])/gu, (_, sep, char) => sep + char.toUpperCase());
   }
+  soloLetras(event: KeyboardEvent) {
+  const regex = /^[a-zA-ZÁÉÍÓÚÑñ\s]$/;
+  if (!regex.test(event.key)) {
+    event.preventDefault();
+  }
+}
+
+capitalWords(text: string): string {
+  return text
+    .toLowerCase()
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+tieneDosApellidos(apellidos: string): boolean {
+  const partes = apellidos.trim().split(/\s+/);
+  return partes.length >= 2;
+}
+
   closeModal(): void {
     this.Vortex = '';
     this.observacionesForm = false;
