@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
+import { environment } from '../environment';
 
 @Injectable({
   providedIn: 'root'
@@ -8,7 +9,8 @@ import { lastValueFrom } from 'rxjs';
 
 export class EAlogin {
 
-  url = "http://localhost/";
+  //url = "http://localhost/";
+  url = environment.server;
 
   constructor(private server : HttpClient){}   
 

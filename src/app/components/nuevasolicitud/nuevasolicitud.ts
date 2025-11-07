@@ -1,13 +1,20 @@
 import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from "@angular/forms";
+import { MatCardModule } from '@angular/material/card';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
 import { EAlogin } from '../../services/ealogin';
 import { CommonModule } from '@angular/common';
 import { HtmlSanitizerPipe } from "../../pipes/html-pipe";
+import { DatePipe } from '@angular/common';
+import { LOCALE_ID, NgModule } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
+registerLocaleData(localeEs);
 import { MomentFormatPipe } from '../../moment-format.pipe';
 import moment from 'moment';
 import "moment/locale/es";
 import Swal from 'sweetalert2'
-import jsPDF  from 'jspdf';
 
 import * as pdfjsLib from 'pdfjs-dist';
 //pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.min.js';
@@ -17,14 +24,15 @@ import 'pdfjs-dist/build/pdf.worker';
 
 @Component({
   selector: 'app-nuevasolicitud',
-  imports: [FormsModule, CommonModule, HtmlSanitizerPipe],
+  imports: [FormsModule, MatCardModule, MatDatepickerModule, MatNativeDateModule, CommonModule, HtmlSanitizerPipe],
   templateUrl: './nuevasolicitud.html',
   styleUrl: './nuevasolicitud.scss',
+  providers: [DatePipe, { provide: LOCALE_ID, useValue: 'es-MX' }]
 })
 
 export class Nuevasolicitud implements OnInit{
 
-  constructor(private server: EAlogin) {}
+  constructor(private server: EAlogin, private datePipe: DatePipe) {}
 
   @Input() arrayUsuarioSoli: any[] = [];
   @Input() idUsuario = 0;
@@ -38,16 +46,16 @@ export class Nuevasolicitud implements OnInit{
   contDiasSolicitados = 0;
 
   moment = moment;
-  arrayDiasSelec: string[] = [];
+  arrayDiasSelec: any[] = [];
   diaSelecionadoInput: any = '';
   diasSolicitados = "";
   arrayDiasSolicitados:any [] = [];
 
-  hoy = "";
+  hoy: Date = new Date();
   minFecha = "";
-  maxFecha = "";
-  fechaActual = new Date();
-  arrayDiasFestivos: string[] = [];
+  maxFecha: Date = new Date();
+  fechaActual: Date = new Date();
+  arrayDiasFestivos: any[] = [];
 
   firmaCargadaManual = false;
   firmaUsuario: string | ArrayBuffer | null = null;
@@ -65,9 +73,10 @@ export class Nuevasolicitud implements OnInit{
   @Output() vacacionesActualizadas = new EventEmitter<number>();
 
   ngOnInit(): void {
-    this.hoy = new Date().toISOString().split('T')[0];
+    //this.hoy = new Date().toISOString().split('T')[0];
     this.minFecha = moment().add(3, 'days').format('YYYY-MM-DD');
-    this.maxFecha = moment().add(1, 'years').format('YYYY-MM-DD');
+    //this.maxFecha = moment().add(1, 'years').format('YYYY-MM-DD');
+    this.maxFecha.setFullYear(this.maxFecha.getFullYear() + 1);
     this.cargarTiposSolicitud();
     this.cargarFestivos();
     this.firmaUsuario = this.firmaPerfil;
@@ -78,9 +87,270 @@ export class Nuevasolicitud implements OnInit{
     this.verificarDiaSeleccionado();
   }
 
-  async cargarTiposSolicitud() {
-    let resp: any = await this.server.cargaTipoSoli();
-    this.tiposSolicitud = resp;
+  agregaDia(fecha: Date) {
+  this.verificarDiaSeleccionado(); // Si depende de estado interno, podrías pasarle fecha también
+
+  const diaSemana = fecha.getDay();
+  const fechaFormateada = this.datePipe.transform(fecha, 'yyyy-MM-dd');
+
+  const mostrarAlerta = (titulo: string, texto?: string) => {
+    Swal.fire({
+      title: titulo,
+      text: texto || '',
+      icon: 'warning',
+      color: '#fff',
+      confirmButtonColor: '#A1C63A',
+      background: '#041620',
+      showConfirmButton: true,
+      showClass: {
+        popup: `animate__animated animate__shakeX`
+      },
+      hideClass: {
+        popup: `animate__animated animate__bounceOut`
+      },
+    });
+    this.resetDiaInput();
+  };
+
+  if (this.idTipoSolicitud[0] == null) {
+    mostrarAlerta('Debes seleccionar el tipo de solicitud para continuar');
+    return;
+  }
+
+  if ((fecha <= this.hoy) && this.idTipoSolicitud[0] == 1) {
+    mostrarAlerta('No está permitido solicitar vacaciones para el mismo día.');
+    return;
+  }
+
+  if ((fecha < this.hoy) && this.idTipoSolicitud[0] != 1) {
+    mostrarAlerta('No puedes seleccionar una fecha anterior al día de hoy.');
+    return;
+  }
+
+  if (this.arrayDiasSelec.includes(fechaFormateada)) {
+    mostrarAlerta('Esta fecha ya está registrada en la solicitud actual.');
+    return;
+  }
+
+  if (this.arrayDiasSolicitados.includes(fechaFormateada)) {
+    mostrarAlerta('Esta fecha ya está registrada en una solicitud anterior.');
+    return;
+  }
+
+  if (this.arrayDiasFestivos.includes(fechaFormateada)) {
+    mostrarAlerta('Este día es un feriado oficial.', 'No es posible seleccionarlo para una solicitud.');
+    return;
+  }
+
+  if (diaSemana === 5 || diaSemana === 6) {
+    mostrarAlerta('No se permiten días no laborables (sábado o domingo) en la solicitud.');
+    return;
+  }
+
+  if (this.arrayDiasSelec.length >= this.diasDiponibles) {
+    mostrarAlerta(
+      'Has alcanzado el límite de días disponibles para solicitar vacaciones',
+      this.diasDiponibles === 0
+        ? 'Actualmente no cuentas con días disponibles para solicitar.'
+        : `Solo tienes ${this.diasDiponibles} día(s) disponible(s) y ya los has seleccionado.`
+    );
+    return;
+  }
+
+  if (this.arrayDiasSelec.length === 12) {
+    mostrarAlerta('El máximo permitido es de 12 días por solicitud.');
+    return;
+  }
+
+  this.arrayDiasSelec.push(fechaFormateada);
+  this.arrayDiasSelec.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+  this.resetDiaInput();
+}
+
+
+  /* agregaDia(){
+    this.verificarDiaSeleccionado();
+    const diaSemana = new Date(this.diaSelecionadoInput).getDay();
+
+    if (!this.diaSelecionadoInput) return;
+
+    if (this.idTipoSolicitud[0] == null) {
+       Swal.fire({
+        title: 'Debes seleccionar el tipo de solicitud para continuar',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+          hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      return;
+    } else if ((this.diaSelecionadoInput <= this.hoy) && this.idTipoSolicitud[0] == 1) {
+       Swal.fire({
+        title: 'No está permitido solicitar vacaciones para el mismo día.',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+          hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      this.resetDiaInput();
+      return;
+    } else if ((this.diaSelecionadoInput < this.hoy) && this.idTipoSolicitud[0] != 1) {
+       Swal.fire({
+        title: 'No puedes seleccionar una fecha anterior al día de hoy.',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+          hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      this.resetDiaInput();
+      return;
+    } else if(this.arrayDiasSelec.includes(this.diaSelecionadoInput)){
+      Swal.fire({
+        title: 'Esta fecha ya está registrada en la solicitud actual.',          
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+          hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      this.resetDiaInput();
+      return;
+    } else if(this.arrayDiasSolicitados.includes(this.diaSelecionadoInput)){
+      Swal.fire({
+        title: 'Esta fecha ya está registrada en una solicitud anterior.',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+          hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      this.resetDiaInput();
+      return;
+    } else if(this.arrayDiasFestivos.includes(this.diaSelecionadoInput)){
+      Swal.fire({
+        title: 'Este día es un feriado oficial.',
+        text: 'No es posible seleccionarlo para una solicitud.',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+          hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      this.resetDiaInput();
+      return;
+    } else if(diaSemana === 5 || diaSemana === 6){
+      Swal.fire({
+        title: 'No se permiten días no laborables (sábado o domingo) en la solicitud.',          
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`
+        },
+          hideClass: {
+          popup: `animate__animated animate__bounceOut`
+        },
+      });
+      this.resetDiaInput();
+      return;
+    }
+    else{
+      if (this.arrayDiasSelec.length >= this.diasDiponibles) {
+        Swal.fire({
+          title: 'Has alcanzado el límite de días disponibles para solicitar vacaciones',
+          text: this.diasDiponibles === 0
+            ? 'Actualmente no cuentas con días disponibles para solicitar.'
+            : `Solo tienes ${this.diasDiponibles} día(s) disponible(s) y ya los has seleccionado.`,
+          icon: 'warning',
+          color: '#fff',
+          confirmButtonColor: '#A1C63A',
+          background: '#041620',
+          showConfirmButton: true,
+          showClass: {
+            popup: `animate__animated animate__shakeX`
+          },
+          hideClass: {
+            popup: `animate__animated animate__bounceOut`
+          },
+        });
+        this.resetDiaInput();
+        return;
+      } else if (this.arrayDiasSelec.length == 12) {
+        this.diaSelecionadoInput = "";
+        Swal.fire({
+          title: 'El máximo permitido es de 12 días por solicitud.',          
+          icon: 'warning',
+          color: '#fff',
+          confirmButtonColor: '#A1C63A',
+          background: '#041620',
+          showConfirmButton: true,
+          showClass: {
+            popup: `animate__animated animate__shakeX`
+          },
+            hideClass: {
+            popup: `animate__animated animate__bounceOut`,
+          },
+        });
+        this.resetDiaInput();
+        return;
+      } else {
+        this.arrayDiasSelec.push(this.diaSelecionadoInput);
+        this.arrayDiasSelec.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+        this.resetDiaInput();
+      }
+    }
+  } */
+
+  quitarDia(i:number){
+    this.arrayDiasSelec.splice(i,1)
+  }
+
+  resetDiaInput() {
+    this.diaSelecionadoInput = null;
+    setTimeout(() => {
+      const input = document.getElementById('dias') as HTMLInputElement;
+      if (input) input.value = '';
+    }, 0);
   }
 
   async enviarSolicitud() {
@@ -198,227 +468,9 @@ export class Nuevasolicitud implements OnInit{
     }
   }
 
-  agregaDia(){
-    this.verificarDiaSeleccionado();
-    const diaSemana = new Date(this.diaSelecionadoInput).getDay();
-    if (this.idTipoSolicitud[0] == null) {
-       Swal.fire({
-        title: 'Debes seleccionar el tipo de solicitud para continuar',
-        icon: 'warning',
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        showConfirmButton: true,
-        showClass: {
-          popup: `animate__animated animate__shakeX`
-        },
-          hideClass: {
-          popup: `animate__animated animate__bounceOut`
-        },
-      });
-      this.diaSelecionadoInput = null;
-      setTimeout(() => {
-        const input = document.getElementById('dias') as HTMLInputElement;
-        if (input) input.value = '';
-      }, 0);
-      return;
-    } else if ((this.diaSelecionadoInput <= this.hoy) && this.idTipoSolicitud[0] == 1) {
-       Swal.fire({
-        title: 'No está permitido solicitar vacaciones para el mismo día.',
-        icon: 'warning',
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        showConfirmButton: true,
-        showClass: {
-          popup: `animate__animated animate__shakeX`
-        },
-          hideClass: {
-          popup: `animate__animated animate__bounceOut`
-        },
-      });
-      this.diaSelecionadoInput = null;
-      setTimeout(() => {
-        const input = document.getElementById('dias') as HTMLInputElement;
-        if (input) input.value = '';
-      }, 0);
-      return;
-    } else if ((this.diaSelecionadoInput < this.hoy) && this.idTipoSolicitud[0] != 1) {
-       Swal.fire({
-        title: 'No puedes seleccionar una fecha anterior al día de hoy.',
-        icon: 'warning',
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        showConfirmButton: true,
-        showClass: {
-          popup: `animate__animated animate__shakeX`
-        },
-          hideClass: {
-          popup: `animate__animated animate__bounceOut`
-        },
-      });
-      this.diaSelecionadoInput = null;
-      setTimeout(() => {
-        const input = document.getElementById('dias') as HTMLInputElement;
-        if (input) input.value = '';
-      }, 0);
-      return;
-    } else if(this.arrayDiasSelec.includes(this.diaSelecionadoInput)){
-      Swal.fire({
-        title: 'Esta fecha ya está registrada en la solicitud actual.',          
-        icon: 'warning',
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        showConfirmButton: true,
-        showClass: {
-          popup: `animate__animated animate__shakeX`
-        },
-          hideClass: {
-          popup: `animate__animated animate__bounceOut`
-        },
-      });
-      this.diaSelecionadoInput = null;
-      setTimeout(() => {
-        const input = document.getElementById('dias') as HTMLInputElement;
-        if (input) input.value = '';
-      }, 0);
-      return;
-    } else if(this.arrayDiasSolicitados.includes(this.diaSelecionadoInput)){
-      Swal.fire({
-        title: 'Esta fecha ya está registrada en una solicitud anterior.',
-        icon: 'warning',
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        showConfirmButton: true,
-        showClass: {
-          popup: `animate__animated animate__shakeX`
-        },
-          hideClass: {
-          popup: `animate__animated animate__bounceOut`
-        },
-      });
-      this.diaSelecionadoInput = null;
-      setTimeout(() => {
-        const input = document.getElementById('dias') as HTMLInputElement;
-        if (input) input.value = '';
-      }, 0);
-      return;
-    } else if(this.arrayDiasFestivos.includes(this.diaSelecionadoInput)){
-      Swal.fire({
-        title: 'Este día es un feriado oficial.',
-        text: 'No es posible seleccionarlo para una solicitud.',
-        icon: 'warning',
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        showConfirmButton: true,
-        showClass: {
-          popup: `animate__animated animate__shakeX`
-        },
-          hideClass: {
-          popup: `animate__animated animate__bounceOut`
-        },
-      });
-      this.diaSelecionadoInput = null;
-      setTimeout(() => {
-        const input = document.getElementById('dias') as HTMLInputElement;
-        if (input) input.value = '';
-      }, 0);
-      return;
-    } else if(diaSemana === 5 || diaSemana === 6){
-      Swal.fire({
-        title: 'No se permiten días no laborables (sábado o domingo) en la solicitud.',          
-        icon: 'warning',
-        color: '#fff',
-        confirmButtonColor: '#A1C63A',
-        background: '#041620',
-        showConfirmButton: true,
-        showClass: {
-          popup: `animate__animated animate__shakeX`
-        },
-          hideClass: {
-          popup: `animate__animated animate__bounceOut`
-        },
-      });
-      this.diaSelecionadoInput = null;
-      setTimeout(() => {
-        const input = document.getElementById('dias') as HTMLInputElement;
-        if (input) input.value = '';
-      }, 0);
-      return;
-    }
-    else{
-      if (this.arrayDiasSelec.length >= this.diasDiponibles) {
-        Swal.fire({
-          title: 'Has alcanzado el límite de días disponibles para solicitar vacaciones',
-          text: this.diasDiponibles === 0
-            ? 'Actualmente no cuentas con días disponibles para solicitar.'
-            : `Solo tienes ${this.diasDiponibles} día(s) disponible(s) y ya los has seleccionado.`,
-          icon: 'warning',
-          color: '#fff',
-          confirmButtonColor: '#A1C63A',
-          background: '#041620',
-          showConfirmButton: true,
-          showClass: {
-            popup: `animate__animated animate__shakeX`
-          },
-          hideClass: {
-            popup: `animate__animated animate__bounceOut`
-          },
-        });
-        this.diaSelecionadoInput = null;
-        setTimeout(() => {
-          const input = document.getElementById('dias') as HTMLInputElement;
-          if (input) input.value = '';
-        }, 0);
-        return;
-      } else if (this.arrayDiasSelec.length == 12) {
-        this.diaSelecionadoInput = "";
-        Swal.fire({
-          title: 'El máximo permitido es de 12 días por solicitud.',          
-          icon: 'warning',
-          color: '#fff',
-          confirmButtonColor: '#A1C63A',
-          background: '#041620',
-          showConfirmButton: true,
-          showClass: {
-            popup: `animate__animated animate__shakeX`
-          },
-            hideClass: {
-            popup: `animate__animated animate__bounceOut`,
-          },
-        });
-        this.diaSelecionadoInput = null;
-        setTimeout(() => {
-          const input = document.getElementById('dias') as HTMLInputElement;
-          if (input) input.value = '';
-        }, 0);
-        return;
-      } else {
-        this.arrayDiasSelec.push(this.diaSelecionadoInput);
-        this.arrayDiasSelec.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
-        this.diaSelecionadoInput = null;
-        setTimeout(() => {
-          const input = document.getElementById('dias') as HTMLInputElement;
-          if (input) input.value = '';
-        }, 0);
-      }
-    }
-  }
-
-  quitarDia(i:number){
-    this.arrayDiasSelec.splice(i,1)
-  }
-
-  resetDiaInput() {
-    this.diaSelecionadoInput = null;
-    setTimeout(() => {
-      const input = document.getElementById('dias') as HTMLInputElement;
-      if (input) input.value = '';
-    }, 0);
+  async cargarTiposSolicitud() {
+    let resp: any = await this.server.cargaTipoSoli();
+    this.tiposSolicitud = resp;
   }
 
   async cargarFestivos() {

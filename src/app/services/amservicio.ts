@@ -3,13 +3,15 @@ import { Injectable } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import * as moment from 'moment';
 import 'moment/locale/es';
+import { environment } from '../environment';
 moment.locale('es');
 
 @Injectable({
   providedIn: 'root'
 })
 export class amservicio {
-  url = "http://localhost/";    
+  //url = "http://localhost/";    
+  url = environment.server;
   //AGREGADO POR ÁNGEL    
   private usuarioActual: any = null;    
   //    
