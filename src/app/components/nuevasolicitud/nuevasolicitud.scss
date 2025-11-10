@@ -54,8 +54,19 @@ textarea.form-control.is-invalid {
 }
 
 //Calendario
-.demo-inline-calendar-card {
-    max-width: 200px;
+.calendario-agregar-dia {
+    width: 220px;
+    height: 275px;
+    border: 1px solid #444351;
+    color: #213449;
+    border-radius: 10px;
+    background-color: white;
+}
+
+.calendario-agregar-dia:focus {
+    border-color: #07a59b;
+    box-shadow: 0 0 0 0.2rem rgba(7, 165, 155, 0.25);
+    outline: none;
 }
 
 
@@ -87,7 +98,6 @@ textarea.form-control.is-invalid {
 }
 
 /*icono eliminar badge */
-
 .icono-eliminar {
     background-color: #5a1f73;
     color: white;
@@ -125,7 +135,7 @@ textarea.form-control.is-invalid {
     font-weight: bold;
     padding: 0.6rem 1rem;
     font-size: 1rem;
-    margin-top: 3rem;
+    margin-top: 1rem;
 }
 
 .btn.btn-success:hover {
@@ -300,4 +310,11 @@ textarea.form-control.is-invalid {
     color: #fff;
     transform: scale(1.05);
     box-shadow: 0 6px 15px rgba(7, 165, 155, 0.6);
+}
+
+//scroll solo el componente Nueva Solicitud
+.scroll {
+    overflow-y: auto;
+    height: 78vh;
+    padding: 20px;
 }

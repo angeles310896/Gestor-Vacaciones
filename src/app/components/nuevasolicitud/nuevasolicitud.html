@@ -1,81 +1,83 @@
 <h2>Nueva Solicitud</h2>
-<div class="container mt-5">
-    <div class="row mb-4">
-        <div class="col-md-4">
-            <label for="tipoSolicitud" class="form-label d-block">Tipo de Solicitud</label>
-            <select class="form-select" id="tipoSolicitud" [(ngModel)]="idTipoSolicitud">
-                <option value="">Seleccione una opción</option>
-                <option *ngFor="let tipo of tiposSolicitud" [value]="tipo.id_tipo_solicitud"> {{ tipo.tipo_solicitud }}
-                </option>
-            </select>
+<div class="scroll">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <label for="tipoSolicitud" class="form-label d-block">Tipo de Solicitud</label>
+                <select class="form-select" id="tipoSolicitud" [(ngModel)]="idTipoSolicitud">
+                    <option value="">Seleccione una opción</option>
+                    <option *ngFor="let tipo of tiposSolicitud" [value]="tipo.id_tipo_solicitud"> {{ tipo.tipo_solicitud
+                        }}
+                    </option>
+                </select>
+            </div>
         </div>
-    </div>
-    <!-- Selección de días -->
-    <div class="row">
-        <div class="col-md-4 mb-4">
-            <label for="dias" class="form-label">Seleccionar días</label>
-            <!-- <input [(ngModel)]="diaSelecionadoInput" id="dias" type="date" class="form-control" [min]="hoy"
+        <!-- Selección de días -->
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <label for="dias" class="form-label">Seleccionar días</label>
+                <!-- <input [(ngModel)]="diaSelecionadoInput" id="dias" type="date" class="form-control" [min]="hoy"
                 [max]="maxFecha" (change)="agregaDia()" /> -->
-            <mat-card class="demo-inline-calendar-card">
-                <mat-calendar (selectedChange)="agregaDia($event)" [minDate]="fechaActual"
-                    [maxDate]="maxFecha"></mat-calendar>
-            </mat-card>
-
-        </div>
-        <div class="col-md-8 mb-4">
-            <label for="motivo" class="form-label">Días seleccionados {{arrayDiasSelec.length}}</label>
-            <div class="card shadow-sm border-0">
-                <!--<div class="card-header">Días seleccionados</div>-->
-                <div class="card-body p-3">
-                    <div class="d-flex flex-wrap gap-2">
-                        <div class="badge d-flex align-items-center justify-content-between px-3 py-2"
-                            *ngFor="let item of arrayDiasSelec; let i = index">
-                            <span>{{ moment(item).format('LL') }}</span>
-                            <i class="bi bi-trash3 btn icono-eliminar" (click)="quitarDia(i)" title="Eliminar"></i>
+                <mat-card class="calendario-agregar-dia">
+                    <mat-calendar (selectedChange)="agregaDia($event)" [minDate]="fechaMinima"
+                        [maxDate]="maxFecha"></mat-calendar>
+                </mat-card>
+            </div>
+            <div class="col-md-8 mb-4">
+                <label for="motivo" class="form-label">Días seleccionados {{arrayDiasSelec.length}}</label>
+                <div class="card shadow-sm border-0">
+                    <!--<div class="card-header">Días seleccionados</div>-->
+                    <div class="card-body p-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="badge d-flex align-items-center justify-content-between px-3 py-2"
+                                *ngFor="let item of arrayDiasSelec; let i = index">
+                                <span>{{ moment(item).format('LL') }}</span>
+                                <i class="bi bi-trash3 btn icono-eliminar" (click)="quitarDia(i)" title="Eliminar"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- Motivo -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <label for="motivo" class="form-label">Descripción</label>
-            <textarea id="motivo" class="form-control" style="text-align: justify;" maxlength="700" rows="5"
-                [(ngModel)]="motivo" [ngClass]="{'is-invalid': motivo.length === 700}" (keydown)="bloquearEnter($event)"
-                (ngModelChange)="motivo = capitalWords(motivo)"></textarea>
-            <div class="text-end text-muted mt-1">
-                {{ motivo.length || 0 }}/700 caracteres
+        <!-- Motivo -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <label for="motivo" class="form-label">Descripción</label>
+                <textarea id="motivo" class="form-control" style="text-align: justify;" maxlength="700" rows="5"
+                    [(ngModel)]="motivo" [ngClass]="{'is-invalid': motivo.length === 700}"
+                    (keydown)="bloquearEnter($event)" (ngModelChange)="motivo = capitalWords(motivo)"></textarea>
+                <div class="text-end text-muted mt-1">
+                    {{ motivo.length || 0 }}/700 caracteres
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Tipo de solicitud y firma -->
-    <div class="row mb-4">
-        <div class="col-md-4" *ngIf="firmaPerfil === null">
-            <label class="form-label d-block">Firma</label>
-            <label class="btn btn-primary">
-                <i class="bi bi-pen"></i> Subir
-                <input type="file" (change)="firmaCargada($event)" accept="image/*" hidden />
-            </label>
-            {{nombreFirma}}
+        <!-- Tipo de solicitud y firma -->
+        <div class="row mb-4">
+            <div class="col-md-4" *ngIf="firmaPerfil === null || firmaPerfil === ''">
+                <label class="form-label d-block">Firma</label>
+                <label class="btn btn-primary">
+                    <i class="bi bi-pen"></i> Subir
+                    <input type="file" (change)="firmaCargada($event)" accept="image/*" hidden />
+                </label>
+                {{nombreFirma}}
+            </div>
+            <div class="col-md-4" *ngIf="idTipoSolicitud[0] == 3 || idTipoSolicitud[0] == 4">
+                <label class="form-label d-block">Comprobante</label>
+                <label class="btn btn-primary">
+                    <i class="bi bi-paperclip"></i> Adjuntar
+                    <input type="file" (change)="cargarComprobante($event)" accept="image/*,.pdf" hidden />
+                </label>
+                {{nombreComprobante}}
+            </div>
         </div>
-        <div class="col-md-4" *ngIf="idTipoSolicitud[0] == 3 || idTipoSolicitud[0] == 4">
-            <label class="form-label d-block">Comprobante</label>
-            <label class="btn btn-primary">
-                <i class="bi bi-paperclip"></i> Adjuntar
-                <input type="file" (change)="cargarComprobante($event)" accept="image/*,.pdf" hidden />
-            </label>
-            {{nombreComprobante}}
-        </div>
-    </div>
 
-    <!-- Botón enviar -->
-    <div class="row mb-2">
-        <div class="col-12 d-flex justify-content-center">
-            <button class="btn btn-success" (click)="FormatoVortex()">Siguiente</button>
+        <!-- Botón enviar -->
+        <div class="row mb-2">
+            <div class="col-12 d-flex justify-content-center">
+                <button class="btn btn-success" (click)="FormatoVortex()">Siguiente</button>
+            </div>
         </div>
     </div>
 </div>

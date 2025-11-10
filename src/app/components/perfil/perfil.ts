@@ -94,6 +94,7 @@ copiarPassword() {
   }
 
   async editarPerfil(){
+    console.log(this.firma)
     if (this.nombre.trim() ==="" || !this.tieneDosApellidos(this.apellidos) || this.correo.trim() === "" || this.password.trim() === "") {
       Swal.fire({
         title: 'Todos los campos son obligatorios',
@@ -110,7 +111,7 @@ copiarPassword() {
         },
       });
         return;
-    }else {
+    } else {
       Swal.fire({
         title: '¿Deseas guardar los cambios en tu perfil?',
         icon: 'question',
@@ -129,14 +130,7 @@ copiarPassword() {
         },
       }).then(async (result) => {
         if (result.isConfirmed) {
-          const update: any = await this.server.guardarPerfil(
-            this.nombre,
-            this.apellidos,
-            this.correo,
-            this.password,
-            this.firma,
-            this.idUsuario
-          );
+          const update: any = await this.server.guardarPerfil(this.nombre, this.apellidos, this.correo, this.password, this.firma, this.idUsuario);
           if (update && update[0]?.RESPONSE === '1') {
             Swal.fire({
               title: 'Perfil actualizado correctamente',
@@ -162,6 +156,7 @@ copiarPassword() {
               firma: this.firma
             });
             this.cerrarModal();
+            window.location.reload();
           } else {
             Swal.fire({
               title: 'Error al actualizar el perfil',
@@ -184,9 +179,9 @@ copiarPassword() {
     }
   }
 
-  
   eliminarFirma(){
      this.firma = null;
+     this.nombreFirma = "";
   }
 
   firmaCargada(event: Event) {
