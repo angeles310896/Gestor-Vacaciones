@@ -99,7 +99,7 @@ async cargarHistorial(idUsuario: number) {
   const nombre = `${obj.nombre || ''} ${obj.apellidos || ''}`.trim();
   const puesto = `${obj.puesto || ''}`;
   const fecha_solicitud = pipe.transform(obj.fecha_solicitud, 'LL');
-  const dias = pipe.transform(obj.dias_solicitados, 'L');
+  const dias = pipe.transform(obj.dias_solicitados, 'DAYS');
   const descripcion = obj.motivo || '';
 
   text = text.replace("$fecha$", fecha_solicitud);
