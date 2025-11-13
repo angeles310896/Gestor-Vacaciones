@@ -1,53 +1,61 @@
 import { CommonModule } from '@angular/common';
-import { Component, Output,EventEmitter, Input, OnInit} from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Festivos } from "../festivos/festivos";
-import { Nuevasolicitud } from "../nuevasolicitud/nuevasolicitud";
-import { Historial } from "../historial/historial";
+import { Festivos } from '../festivos/festivos';
+import { Nuevasolicitud } from '../nuevasolicitud/nuevasolicitud';
+import { Historial } from '../historial/historial';
 import { Equipo } from '../equipo/equipo';
 import { Cumples } from '../cumples/cumples';
-import  moment from "moment"
-import "moment/locale/es";
-import { Perfil } from "../perfil/perfil";
+import moment from 'moment';
+import 'moment/locale/es';
+import { Perfil } from '../perfil/perfil';
 import Swal from 'sweetalert2';
 import { EAlogin } from '../../services/ealogin';
 import 'animate.css';
 
-
 @Component({
   selector: 'app-menu',
-  imports: [CommonModule, FormsModule, Historial, Nuevasolicitud, Festivos, Equipo, Cumples, Perfil],
+  imports: [
+    CommonModule,
+    FormsModule,
+    Historial,
+    Nuevasolicitud,
+    Festivos,
+    Equipo,
+    Cumples,
+    Perfil,
+  ],
   templateUrl: './menu.html',
-  styleUrl: './menu.scss'
+  styleUrl: './menu.scss',
 })
-
 export class Menu implements OnInit {
-
   constructor(private server: EAlogin) {}
 
-  @Input() arrayUsuario: any[] = [];
-  arrayPerfil: any[] = [];
+  @Input() arrayUsuarioLogueado: any[] = [];
+  arrayUsuarioMenu: any[] = [];
+  arrayToPerfil: any[] = [];
   @Output() cerrar = new EventEmitter<void>();
 
-  nombreUsuario = "";
-  apellidosUsuario = "";
-  puestoUsuario = "";
-  departamentoUsuario = "";
-  fechaIngresoUsuario  = "";
-  fechaCumpleUsuario  = "";
+  nombreUsuario = '';
+  apellidosUsuario = '';
+  puestoUsuario = '';
+  departamentoUsuario = '';
+  fechaIngresoUsuario = '';
+  fechaCumpleUsuario = '';
   vacacionesCicloAnterior = 0;
   vacacionesTotalesUsuario = 0;
   vacacionesDisfrutadasUsuario = 0;
   vacacionesDisponiblesUsuario = 0;
-  vacacionesNoDisfrutadas = 0
+  vacacionesNoDisfrutadas = 0;
   id_usuario = 0;
   id_tipoUsuario = 0;
-  fotoUsuario: string = "";
+  fotoUsuario: string = '';
   firmaUsuario: string | ArrayBuffer | null = null;
-  
+  tiempoLaborando = '';
+
   fechaActual = new Date();
   rangoTrabajo: any = 0;
-  getAntiguedad = "";
+  getAntiguedad = '';
 
   activo: string = '';
   mostrarSolicitud = false;
@@ -58,53 +66,60 @@ export class Menu implements OnInit {
   //AGREGADO POR ÁNGEL
   team = false;
   //
-  ngOnInit(): void {
-    if (!this.arrayUsuario || this.arrayUsuario.length === 0) {
+  async ngOnInit(): Promise<void> {
+    if (!this.arrayUsuarioLogueado || this.arrayUsuarioLogueado.length === 0) {
       const usuarioGuardado = localStorage.getItem('usuarioActual');
       if (usuarioGuardado) {
-        this.arrayUsuario = [JSON.parse(usuarioGuardado)];
+        this.arrayUsuarioLogueado = [JSON.parse(usuarioGuardado)];
       } else {
         this.cerrar.emit();
         return;
       }
     }
-    this.cargarDatosUsuario();
-    this.arrayPerfil = this.arrayUsuario;
-    
-    var ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso + "T00:00:00");
-    this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
-    this.getAntiguedad = `${this.rangoTrabajo.years} años, ${this.rangoTrabajo.months} meses, ${this.rangoTrabajo.days} días`;
+    console.log(this.arrayUsuarioLogueado);
+    this.id_usuario = this.arrayUsuarioLogueado[0]?.id_usuario;
+    await this.cargarDatosUsuario();
 
-    this.verificarVacacioneTotales();
-    this.verificarVacacionesDisponibles();
+    //var ingreso = new Date(this.arrayUsuarioMenu[0]?.fecha_ingreso + "T00:00:00");
+    //this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
+    //this.getAntiguedad = `${this.rangoTrabajo.years} años, ${this.rangoTrabajo.months} meses, ${this.rangoTrabajo.days} días`;
+
     this.felicitarUsuario();
+
+    await this.verificarVacacionesTotales();
+    this.verificarVacacionesDisponibles();
     this.registrarNoDisfrutadosAnual();
     this.cargarNoDisfrutados();
 
     //AGREGADO POR ÁNGEL
-    this.id_tipoUsuario = Number(this.arrayUsuario[0]?.fk_id_tipo_usuario || 0);//
+    this.id_tipoUsuario = Number(this.arrayUsuarioLogueado[0]?.fk_id_tipo_usuario || 0); //
   }
 
-  cargarDatosUsuario(usuarioActualizado?: any) {
+  async cargarDatosUsuario(usuarioActualizado?: any) {
+    let resp: any = await this.server.infoUsuario(this.id_usuario);
+    this.arrayUsuarioMenu = resp;
+    this.arrayToPerfil = resp;
+    console.log(resp);
     if (usuarioActualizado) {
       // 🔹 Sobrescribe los valores en memoria con los nuevos
-      this.arrayUsuario[0].nombre = usuarioActualizado.nombre;
-      this.arrayUsuario[0].apellidos = usuarioActualizado.apellidos;
-      this.arrayUsuario[0].correo = usuarioActualizado.correo;
-      this.arrayUsuario[0].firma = usuarioActualizado.firma;
+      this.arrayUsuarioMenu[0].nombre = usuarioActualizado.nombre;
+      this.arrayUsuarioMenu[0].apellidos = usuarioActualizado.apellidos;
+      this.arrayUsuarioMenu[0].correo = usuarioActualizado.correo;
+      this.arrayUsuarioMenu[0].firma = usuarioActualizado.firma;
     }
 
     // 🔹 Actualiza las variables que se muestran en el HTML
-    this.id_usuario = this.arrayUsuario[0]?.id_usuario;
-    this.nombreUsuario = this.arrayUsuario[0]?.nombre;
-    this.apellidosUsuario = this.arrayUsuario[0]?.apellidos;
-    this.puestoUsuario = this.arrayUsuario[0]?.puesto;
-    this.departamentoUsuario = this.arrayUsuario[0]?.area;
-    this.fechaIngresoUsuario = moment(this.arrayUsuario[0]?.fecha_ingreso).format('LL');
-    this.fechaCumpleUsuario = this.arrayUsuario[0]?.fecha_nacimiento + "T00:00:00";
+    this.id_usuario = this.arrayUsuarioMenu[0]?.id_usuario;
+    this.nombreUsuario = this.arrayUsuarioMenu[0]?.nombre;
+    this.apellidosUsuario = this.arrayUsuarioMenu[0]?.apellidos;
+    this.puestoUsuario = this.arrayUsuarioMenu[0]?.puesto;
+    this.departamentoUsuario = this.arrayUsuarioMenu[0]?.area;
+    this.fechaIngresoUsuario = moment(this.arrayUsuarioMenu[0]?.fecha_ingreso).format('LL');
+    this.fechaCumpleUsuario = this.arrayUsuarioMenu[0]?.fecha_nacimiento + 'T00:00:00';
     this.vacacionesTotalesUsuario = 0;
-    this.fotoUsuario = this.arrayUsuario[0]?.foto;
-    this.firmaUsuario = this.arrayUsuario[0]?.firma;
+    this.fotoUsuario = this.arrayUsuarioMenu[0]?.foto;
+    this.firmaUsuario = this.arrayUsuarioMenu[0]?.firma;
+    this.tiempoLaborando = this.arrayUsuarioMenu[0]?.tiempo_laborado;
   }
 
   actualizarVacaciones(diasUsados: number) {
@@ -114,7 +129,6 @@ export class Menu implements OnInit {
     this.vacacionesDisponiblesUsuario -= diasUsados;
   }
 
-  
   verNuevaSolicitud() {
     this.mostrarFestivos = false;
     this.mostrarHistorial = false;
@@ -144,7 +158,7 @@ export class Menu implements OnInit {
     this.team = false;
     this.activo = 'festivos';
   }
-  
+
   verCumples() {
     this.mostrarCumples = true;
     this.mostrarFestivos = false;
@@ -155,9 +169,9 @@ export class Menu implements OnInit {
     this.activo = 'cumples';
   }
 
-//MODIFICADOR POR ÁNGEL
+  //MODIFICADOR POR ÁNGEL
 
-  Equipo(){
+  Equipo() {
     this.team = true;
     this.mostrarSolicitud = false;
     this.mostrarHistorial = false;
@@ -176,8 +190,9 @@ export class Menu implements OnInit {
   }
   //////////
 
-  verificarVacacioneTotales() {
-    const match = this.getAntiguedad.match(/(\d+)\s*años?/);
+  verificarVacacionesTotales() {
+    //const match = this.getAntiguedad.match(/(\d+)\s*años?/);
+    const match = this.tiempoLaborando.match(/(\d+)\s*años?/);
     const años = match ? parseInt(match[1]) : 0;
     // Calcula las vacaciones del ciclo anterior
     const añosAnteriores = años > 0 ? años - 1 : 0;
@@ -204,15 +219,16 @@ export class Menu implements OnInit {
     }
   }
 
-  async verificarVacacionesDisponibles(){
-    let resp: any = await this.server.validaSolicitudes(this.id_usuario)
+  async verificarVacacionesDisponibles() {
+    let resp: any = await this.server.validaSolicitudes(this.id_usuario);
     let sumaDias: number = 0;
     for (let index = 0; index < resp.length; index++) {
       const dias = Number(resp[index].contador_dias) || 0;
       sumaDias += dias;
     }
     this.vacacionesDisfrutadasUsuario = sumaDias || 0;
-    this.vacacionesDisponiblesUsuario = (this.vacacionesTotalesUsuario - this.vacacionesDisfrutadasUsuario) || 0;
+    this.vacacionesDisponiblesUsuario =
+      this.vacacionesTotalesUsuario - this.vacacionesDisfrutadasUsuario || 0;
   }
 
   crearAvatarIniciales(nombre: string, apellidos: string): string {
@@ -233,17 +249,17 @@ export class Menu implements OnInit {
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
         Swal.fire({
-          title: "Imagen muy grande. El tamaño máximo permitido es 2 MB.",          
+          title: 'Imagen muy grande. El tamaño máximo permitido es 2 MB.',
           icon: 'warning',
           color: '#fff',
           confirmButtonColor: '#A1C63A',
           background: '#041620',
           showConfirmButton: true,
           showClass: {
-            popup: `animate__animated animate__shakeX`
+            popup: `animate__animated animate__shakeX`,
           },
           hideClass: {
-            popup: `animate__animated animate__bounceOut`
+            popup: `animate__animated animate__bounceOut`,
           },
         });
         return;
@@ -252,7 +268,7 @@ export class Menu implements OnInit {
       reader.onload = () => {
         this.fotoUsuario = reader.result as string;
         const base64String = reader.result as string;
-        this.server.guardarImagen(base64String, this.id_usuario)
+        this.server.guardarImagen(base64String, this.id_usuario);
       };
       reader.readAsDataURL(file);
     }
@@ -261,9 +277,7 @@ export class Menu implements OnInit {
   felicitarUsuario() {
     const hoy = new Date();
     const cumple = new Date(this.fechaCumpleUsuario);
-    const esCumpleHoy =
-    hoy.getDate() === cumple.getDate() &&
-    hoy.getMonth() === cumple.getMonth();
+    const esCumpleHoy = hoy.getDate() === cumple.getDate() && hoy.getMonth() === cumple.getMonth();
 
     if (esCumpleHoy) {
       Swal.fire({
@@ -276,17 +290,17 @@ export class Menu implements OnInit {
         padding: '1.5rem',
         showConfirmButton: true,
         showClass: {
-          popup: 'animate__animated animate__heartBeat'
+          popup: 'animate__animated animate__heartBeat',
         },
         hideClass: {
-          popup: 'animate__animated animate__bounceOut'
-        }
+          popup: 'animate__animated animate__bounceOut',
+        },
       });
     }
   }
 
   async registrarNoDisfrutadosAnual() {
-    const ingreso = new Date(this.arrayUsuario[0]?.fecha_ingreso + "T00:00:00");
+    const ingreso = new Date(this.arrayUsuarioLogueado[0]?.fecha_ingreso + 'T00:00:00');
     const hoy = new Date();
     const añosCumplidos = intervaloDuracion({ start: ingreso, end: hoy }).years;
 
@@ -299,30 +313,30 @@ export class Menu implements OnInit {
     finCiclo.setFullYear(ingreso.getFullYear() + añosCumplidos);
     finCiclo.setDate(finCiclo.getDate() - 1);
 
-    const inicioStr = inicioCiclo.toISOString().split("T")[0];
-    const finStr = finCiclo.toISOString().split("T")[0];
+    const inicioStr = inicioCiclo.toISOString().split('T')[0];
+    const finStr = finCiclo.toISOString().split('T')[0];
 
     const resultado = await this.server.noDisfrutadosAnual(
       this.id_usuario,
       inicioStr,
       finStr,
       this.vacacionesCicloAnterior,
-      "Registro automático por aniversario laboral"
+      'Registro automático por aniversario laboral'
     );
-    console.log(resultado)
+    console.log(resultado);
     console.log(resultado[0].MESSAGE);
   }
 
-  async cargarNoDisfrutados(){
-    let resp: any = await this.server.totalNoDisfrutados(this.id_usuario)
+  async cargarNoDisfrutados() {
+    let resp: any = await this.server.totalNoDisfrutados(this.id_usuario);
     this.vacacionesNoDisfrutadas = resp.total;
-    console.log(resp)
-    console.log(resp.total)
-    console.log(resp.historial)
+    console.log(resp);
+    console.log(resp.total);
+    console.log(resp.historial);
   }
 }
 
-function intervaloDuracion({ start, end }: { start: Date; end: Date; }) {
+function intervaloDuracion({ start, end }: { start: Date; end: Date }) {
   let years = end.getFullYear() - start.getFullYear();
   let months = end.getMonth() - start.getMonth();
   let days = end.getDate() - start.getDate();
@@ -337,5 +351,3 @@ function intervaloDuracion({ start, end }: { start: Date; end: Date; }) {
   }
   return { years, months, days };
 }
-
-
