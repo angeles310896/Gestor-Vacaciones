@@ -12,14 +12,21 @@ export class EAlogin {
   //url = "http://localhost/";
   url = environment.server;
 
-  constructor(private server : HttpClient){}   
+  constructor(private server : HttpClient){}
 
   async validaLogin(usuario:string , pass : string){
     let params = new HttpParams();
     params = params
     .append('usuario', usuario)
     .append("pass",pass)
-    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?login",{params:params}))
+    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?login",{params:params}));
+  }
+
+  async infoUsuario(id_usuario: number){
+    let params = new HttpParams();
+    params = params
+    .append('id_usuario', id_usuario)
+    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?usuarioLogueado",{params:params}));
   }
 
   async enviaPassword(correoEnvio: string) {
@@ -31,7 +38,7 @@ export class EAlogin {
     let params = new HttpParams();
     params = params
     .append('id_usuario', id_usuario)
-    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?solicitudesUsuario",{params:params}))
+    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?solicitudesUsuario",{params:params}));
   }
 
   async nuevaSolicitud(motivo:string, diasSolicitados: string, contadorDias: number, id_usuario: number, id_tipo_soli: number, firma: string | ArrayBuffer | null) {
@@ -48,14 +55,14 @@ export class EAlogin {
   async cargaTipoSoli(){
     let params = new HttpParams();
     params = params
-    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?tipoSolicitud",{params:params}))
+    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?tipoSolicitud",{params:params}));
   }
 
   async validaDiaSolicitud(id_usuario: number){
     let params = new HttpParams();
     params = params
     .append('id_usuario', id_usuario)
-    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?diaEnSolicitud",{params:params}))
+    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?diaEnSolicitud",{params:params}));
   }
 
     async guardarImagen(base64: string, id_usuario: number) {
@@ -70,16 +77,16 @@ export class EAlogin {
       .append("nombre", nombre)
       .append("apellidos", apellidos)
       .append("correo",  correo)
-      .append("contrasena", pass)
+      .append("pass", pass)
       .append("firma", firma?.toString() || '')
       .append('id_usuario', id_usuario);
-      return await lastValueFrom(this.server.post(this.url+"EAconsultas.php?editarPerfil", params))
+      return await lastValueFrom(this.server.post(this.url+"EAconsultas.php?editarPerfil", params));
     }
 
     async cargaCumples(){
        let params = new HttpParams();
         params = params
-      return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?cumples",{params:params}))
+      return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?cumples",{params:params}));
     }
   
   async noDisfrutadosAnual(id_usuario: number, inicio_ciclo: string, fin_ciclo: string, dias_totales: number,  observaciones: string) {
@@ -96,10 +103,10 @@ export class EAlogin {
     let params = new HttpParams();
     params = params
     .append('id_usuario', id_usuario)
-    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?totalNoDisfrutados",{params:params}))
+    return await lastValueFrom(this.server.get(this.url+"EAconsultas.php?totalNoDisfrutados",{params:params}));
   }
 
   getFestivos(year: number) {  
-    return this.server.get(this.url + `AMconsultas.php?getFestivos&year=${year}`);      
+    return this.server.get(this.url + `AMconsultas.php?getFestivos&year=${year}`);
   }
 }

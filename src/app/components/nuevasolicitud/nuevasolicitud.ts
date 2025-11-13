@@ -440,7 +440,7 @@ export class Nuevasolicitud implements OnInit{
     } 
     
       const pipe = new MomentFormatPipe(); 
-      let text = await (await fetch(`${environment.server}/Vortex.html`)).text();  
+      let text = await (await fetch(`${environment.server2}:4200/Vortex.html`)).text();  
       const nombre = `${this.nombreUsuSoli} ${this.apellidosUsuSoli}`;  
       const puesto = `${this.puestoUsuSoli}`;  
       const fecha_solicitud = pipe.transform(this.fechaActual, 'LL');  

@@ -88,7 +88,7 @@
             <div class="text-center mb-3">
                 <div class="card">
                     <div class="card-header badge bg-primary">Tiempo en la empresa</div>
-                    <div class="card-body">{{getAntiguedad}}</div>
+                    <div class="card-body">{{tiempoLaborando}}</div>
                 </div>
             </div>
 
@@ -132,19 +132,19 @@
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="mostrarSolicitud">
             <app-nuevasolicitud [idUsuario]="id_usuario" [diasDiponibles]="vacacionesDisponiblesUsuario"
-                [firmaPerfil]="firmaUsuario" [arrayUsuarioSoli]="arrayPerfil"
+                [firmaPerfil]="firmaUsuario" [arrayUsuarioSoli]="arrayToPerfil"
                 (vacacionesActualizadas)="actualizarVacaciones($event)"></app-nuevasolicitud>
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="mostrarHistorial">
-            <app-historial [usuario]="arrayUsuario[0]"></app-historial>
+            <app-historial [usuario]="arrayUsuarioMenu[0]"></app-historial>
         </div>
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="mostrarCumples">
-            <app-cumples [usuActual]="arrayPerfil"></app-cumples>
+            <app-cumples [usuActual]="arrayToPerfil"></app-cumples>
         </div>
         <div class="perfil-modal" *ngIf="mostrarPerfil">
-            <app-perfil (cerrar)="mostrarPerfil = false" [arrayPerfil]="arrayPerfil"
+            <app-perfil (cerrar)="mostrarPerfil = false" [arrayPerfil]="arrayToPerfil"
                 (perfilActualizado)="cargarDatosUsuario($event)"></app-perfil>
         </div>
     </div>

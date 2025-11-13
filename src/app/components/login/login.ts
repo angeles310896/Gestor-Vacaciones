@@ -20,7 +20,7 @@ export class Login  implements OnInit{
   correovalidado: any = null;
   passwordvalidado: any = null;
   ingresando = false
-  listaUsuario: any[] = [];
+  arrayUsuarioLogin: any[] = [];
   mostrarMenu = false  //cambiar a false para ocultar menu al iniciar;
 
   mostrarRecuperar = false;
@@ -35,7 +35,7 @@ export class Login  implements OnInit{
     const usuarioGuardado = localStorage.getItem('usuarioActual');
     if (usuarioGuardado) {
       const usuario = JSON.parse(usuarioGuardado);
-      this.listaUsuario = [usuario];
+      this.arrayUsuarioLogin = [usuario];
       this.mostrarMenu = true;
       this.server2.setUsuarioActual(usuario);
     } else {
@@ -49,7 +49,7 @@ export class Login  implements OnInit{
   }
 
   validaPass(){
-    if(this.password.length >= 3){
+    if(this.password.length >= 8){
       this.passwordvalidado = true;
     }else{
       this.passwordvalidado = false;
@@ -90,7 +90,7 @@ export class Login  implements OnInit{
         this.ingresando = false;
       return;
       } else {          
-        this.listaUsuario = resp;
+        this.arrayUsuarioLogin = resp;
         this.mostrarMenu = true;
         //AGREGADO POR ÁNGEL
         this.server2.setUsuarioActual(resp[0]);
@@ -121,7 +121,7 @@ export class Login  implements OnInit{
   }
 
   cerrarSesion() {
-    this.listaUsuario = [];
+    this.arrayUsuarioLogin = [];
     this.mostrarMenu = false;
     this.correo = "";  
     this.password = "";
@@ -139,7 +139,6 @@ export class Login  implements OnInit{
     this.enviandoCorreo = true;
 
     let resp: any = await this.server.enviaPassword(this.correoRecuperar);
-    console.log(resp);
 
       if (resp.status === "success") {
         Swal.fire({

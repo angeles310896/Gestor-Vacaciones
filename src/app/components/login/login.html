@@ -68,5 +68,5 @@
 </div>
 
 <div id="menu" *ngIf="mostrarMenu">
-  <app-menu [arrayUsuario]="listaUsuario" (cerrar)="cerrarSesion()"></app-menu>
+  <app-menu [arrayUsuarioLogueado]="arrayUsuarioLogin" (cerrar)="cerrarSesion()"></app-menu>
 </div>

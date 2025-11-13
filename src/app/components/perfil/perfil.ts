@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { EAlogin } from '../../services/ealogin';
 import Swal from 'sweetalert2';
+import  moment from "moment"
+import "moment/locale/es";
 
 @Component({
   selector: 'app-perfil',
@@ -22,6 +24,7 @@ export class Perfil implements OnInit {
   idUsuario = 0;
   nombre = "";
   apellidos = "";
+  nacimiento = ""
   correo = "";
   password = "";
   mostrarPassword = false;
@@ -29,11 +32,13 @@ export class Perfil implements OnInit {
   efectoCopiar = false;
 
   ngOnInit(): void {
+    console.log(this.arrayPerfil)
     this.idUsuario = this.arrayPerfil[0].id_usuario
     this.nombre = this.arrayPerfil[0].nombre
     this.apellidos = this.arrayPerfil[0].apellidos
+    this.nacimiento = moment(this.arrayPerfil[0]?.fecha_nacimiento).format('LL');
     this.correo = this.arrayPerfil[0].correo
-    this.password = this.arrayPerfil[0].contrasena
+    this.password = this.arrayPerfil[0].pass
     this.firma = this.arrayPerfil[0].firma;
   }
 
@@ -95,7 +100,7 @@ copiarPassword() {
 
   async editarPerfil(){
     console.log(this.firma)
-    if (this.nombre.trim() ==="" || !this.tieneDosApellidos(this.apellidos) || this.correo.trim() === "" || this.password.trim() === "") {
+    if (this.nombre.trim() ==="" || !this.tieneDosApellidos(this.apellidos) || this.correo.trim() === "" || this.password.trim().length < 8) {
       Swal.fire({
         title: 'Todos los campos son obligatorios',
         icon: 'warning',
@@ -156,7 +161,7 @@ copiarPassword() {
               firma: this.firma
             });
             this.cerrarModal();
-            window.location.reload();
+            //window.location.reload();
           } else {
             Swal.fire({
               title: 'Error al actualizar el perfil',
