@@ -53,7 +53,7 @@ export class Menu implements OnInit {
   firmaUsuario: string | ArrayBuffer | null = null;
   tiempoLaborando = '';
 
-  fechaActual = new Date();
+  //fechaActual = new Date();
   rangoTrabajo: any = 0;
   getAntiguedad = '';
 
@@ -76,7 +76,6 @@ export class Menu implements OnInit {
         return;
       }
     }
-    console.log(this.arrayUsuarioLogueado);
     this.id_usuario = this.arrayUsuarioLogueado[0]?.id_usuario;
     await this.cargarDatosUsuario();
 
@@ -300,9 +299,10 @@ export class Menu implements OnInit {
   }
 
   async registrarNoDisfrutadosAnual() {
-    const ingreso = new Date(this.arrayUsuarioLogueado[0]?.fecha_ingreso + 'T00:00:00');
-    const hoy = new Date();
-    const añosCumplidos = intervaloDuracion({ start: ingreso, end: hoy }).years;
+    const ingreso = new Date(this.arrayUsuarioMenu[0]?.fecha_ingreso + 'T00:00:00');
+
+    const calculaAños = this.tiempoLaborando.match(/(\d+)\s*años?/);
+    const añosCumplidos = calculaAños ? Number(calculaAños[1]) : 0;
 
     if (añosCumplidos < 1) return;
 
@@ -313,26 +313,19 @@ export class Menu implements OnInit {
     finCiclo.setFullYear(ingreso.getFullYear() + añosCumplidos);
     finCiclo.setDate(finCiclo.getDate() - 1);
 
-    const inicioStr = inicioCiclo.toISOString().split('T')[0];
-    const finStr = finCiclo.toISOString().split('T')[0];
-
     const resultado = await this.server.noDisfrutadosAnual(
       this.id_usuario,
-      inicioStr,
-      finStr,
+      inicioCiclo,
+      finCiclo,
       this.vacacionesCicloAnterior,
       'Registro automático por aniversario laboral'
     );
-    console.log(resultado);
     console.log(resultado[0].MESSAGE);
   }
 
   async cargarNoDisfrutados() {
     let resp: any = await this.server.totalNoDisfrutados(this.id_usuario);
     this.vacacionesNoDisfrutadas = resp.total;
-    console.log(resp);
-    console.log(resp.total);
-    console.log(resp.historial);
   }
 }
 

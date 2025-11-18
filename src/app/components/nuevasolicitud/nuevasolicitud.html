@@ -4,10 +4,10 @@
         <div class="row mb-4">
             <div class="col-md-4">
                 <label for="tipoSolicitud" class="form-label d-block">Tipo de Solicitud</label>
-                <select class="form-select" id="tipoSolicitud" [(ngModel)]="idTipoSolicitud">
+                <select class="form-select" id="tipoSolicitud" [(ngModel)]="idTipoSolicitud" (ngModelChange)="onTipoSolicitudChange($event)">
                     <option value="">Seleccione una opción</option>
-                    <option *ngFor="let tipo of tiposSolicitud" [value]="tipo.id_tipo_solicitud"> {{ tipo.tipo_solicitud
-                        }}
+                    <option *ngFor="let tipo of tiposSolicitud" [value]="tipo.id_tipo_solicitud"> 
+                        {{ tipo.tipo_solicitud}}
                     </option>
                 </select>
             </div>
@@ -63,7 +63,7 @@
                 </label>
                 {{nombreFirma}}
             </div>
-            <div class="col-md-4" *ngIf="idTipoSolicitud[0] == 3 || idTipoSolicitud[0] == 4">
+            <div class="col-md-4" *ngIf="idTipoSolicitud == 3 || idTipoSolicitud == 4">
                 <label class="form-label d-block">Comprobante</label>
                 <label class="btn btn-primary">
                     <i class="bi bi-paperclip"></i> Adjuntar
