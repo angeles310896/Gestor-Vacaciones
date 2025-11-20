@@ -83,6 +83,7 @@ export class Menu implements OnInit {
     //this.rangoTrabajo = intervaloDuracion({ start: ingreso, end: this.fechaActual});
     //this.getAntiguedad = `${this.rangoTrabajo.years} años, ${this.rangoTrabajo.months} meses, ${this.rangoTrabajo.days} días`;
 
+    //this.verificarFechaDispositivo();
     this.felicitarUsuario();
 
     await this.verificarVacacionesTotales();
@@ -326,6 +327,36 @@ export class Menu implements OnInit {
   async cargarNoDisfrutados() {
     let resp: any = await this.server.totalNoDisfrutados(this.id_usuario);
     this.vacacionesNoDisfrutadas = resp.total;
+  }
+
+  verificarFechaDispositivo() {
+    const mostrarAlerta = (titulo: string, texto?: string) => {
+      Swal.fire({
+        title: titulo,
+        text: texto || '',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`,
+        },
+        hideClass: {
+          popup: `animate__animated animate__bounceOut`,
+        },
+      });
+    };
+
+    const hoy = new Date();
+    const fechaBack = new Date(this.arrayUsuarioMenu[0]?.fecha_actual + 'T00:00:00');
+
+    if (hoy !== fechaBack) {
+      mostrarAlerta(
+        'Detectamos que la fecha de tu dispositivo está desconfigurada. Verifica la configuración de tu reloj.'
+      );
+      return;
+    }
   }
 }
 

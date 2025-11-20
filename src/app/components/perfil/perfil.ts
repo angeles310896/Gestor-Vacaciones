@@ -3,42 +3,39 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { EAlogin } from '../../services/ealogin';
 import Swal from 'sweetalert2';
-import  moment from "moment"
-import "moment/locale/es";
+import moment from 'moment';
+import 'moment/locale/es';
 
 @Component({
   selector: 'app-perfil',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './perfil.html',
-  styleUrl: './perfil.scss'
+  styleUrl: './perfil.scss',
 })
-
 export class Perfil implements OnInit {
-
   constructor(private server: EAlogin) {}
 
   firma: string | ArrayBuffer | null = null;
   nombreFirma: string = '';
   @Input() arrayPerfil: any[] = [];
   idUsuario = 0;
-  nombre = "";
-  apellidos = "";
-  nacimiento = ""
-  correo = "";
-  password = "";
+  nombre = '';
+  apellidos = '';
+  nacimiento = '';
+  correo = '';
+  password = '';
   mostrarPassword = false;
   efectoGenerar = false;
   efectoCopiar = false;
 
   ngOnInit(): void {
-    console.log(this.arrayPerfil)
-    this.idUsuario = this.arrayPerfil[0].id_usuario
-    this.nombre = this.arrayPerfil[0].nombre
-    this.apellidos = this.arrayPerfil[0].apellidos
+    this.idUsuario = this.arrayPerfil[0].id_usuario;
+    this.nombre = this.arrayPerfil[0].nombre;
+    this.apellidos = this.arrayPerfil[0].apellidos;
     this.nacimiento = moment(this.arrayPerfil[0]?.fecha_nacimiento).format('LL');
-    this.correo = this.arrayPerfil[0].correo
-    this.password = this.arrayPerfil[0].pass
+    this.correo = this.arrayPerfil[0].correo;
+    this.password = this.arrayPerfil[0].pass;
     this.firma = this.arrayPerfil[0].firma;
   }
 
@@ -55,32 +52,33 @@ export class Perfil implements OnInit {
   }
 
   generarPassword() {
-  const longitud = 12;
-  //const userHash = btoa(this.idUsuario.toString()).slice(0, 4);
-  const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{}|;:,.<>?';
-  let nuevaPassword = '';
+    const longitud = 12;
+    //const userHash = btoa(this.idUsuario.toString()).slice(0, 4);
+    const caracteres =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{}|;:,.<>?';
+    let nuevaPassword = '';
 
-  for (let i = 0; i < longitud; i++) {
-    const randomIndex = Math.floor(Math.random() * caracteres.length);
-    nuevaPassword += caracteres[randomIndex];
+    for (let i = 0; i < longitud; i++) {
+      const randomIndex = Math.floor(Math.random() * caracteres.length);
+      nuevaPassword += caracteres[randomIndex];
+    }
+    //nuevaPassword = userHash + '-' + nuevaPassword;
+    this.password = nuevaPassword;
+
+    this.efectoGenerar = true;
+    setTimeout(() => (this.efectoGenerar = false), 300);
   }
-  //nuevaPassword = userHash + '-' + nuevaPassword;
-  this.password = nuevaPassword;
 
-  this.efectoGenerar = true;
-  setTimeout(() => this.efectoGenerar = false, 300);
-}
-
-copiarPassword() {
-  navigator.clipboard.writeText(this.password).then(() => {
-    this.efectoCopiar = true;
-    setTimeout(() => this.efectoCopiar = false, 300);
-  });
-}
+  copiarPassword() {
+    navigator.clipboard.writeText(this.password).then(() => {
+      this.efectoCopiar = true;
+      setTimeout(() => (this.efectoCopiar = false), 300);
+    });
+  }
 
   esCorreoValido(correo: string): boolean {
-  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return regex.test(correo.trim());
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return regex.test(correo.trim());
   }
 
   soloLetras(event: KeyboardEvent) {
@@ -92,15 +90,19 @@ copiarPassword() {
 
   capitalWords(text: string): string {
     return text
-    .toLowerCase()
-    .split(' ')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+      .toLowerCase()
+      .split(' ')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
   }
 
-  async editarPerfil(){
-    console.log(this.firma)
-    if (this.nombre.trim() ==="" || !this.tieneDosApellidos(this.apellidos) || this.correo.trim() === "" || this.password.trim().length < 8) {
+  async editarPerfil() {
+    if (
+      this.nombre.trim() === '' ||
+      !this.tieneDosApellidos(this.apellidos) ||
+      this.correo.trim() === '' ||
+      this.password.trim().length < 8
+    ) {
       Swal.fire({
         title: 'Todos los campos son obligatorios',
         icon: 'warning',
@@ -109,13 +111,13 @@ copiarPassword() {
         background: '#041620',
         showConfirmButton: true,
         showClass: {
-          popup: `animate__animated animate__shakeX`
+          popup: `animate__animated animate__shakeX`,
         },
         hideClass: {
-          popup: `animate__animated animate__bounceOut`
+          popup: `animate__animated animate__bounceOut`,
         },
       });
-        return;
+      return;
     } else {
       Swal.fire({
         title: '¿Deseas guardar los cambios en tu perfil?',
@@ -128,14 +130,21 @@ copiarPassword() {
         confirmButtonText: 'Sí, guardar',
         cancelButtonText: 'Cancelar',
         showClass: {
-          popup: `animate__animated animate__shakeX`
+          popup: `animate__animated animate__shakeX`,
         },
         hideClass: {
-          popup: `animate__animated animate__bounceOut`
+          popup: `animate__animated animate__bounceOut`,
         },
       }).then(async (result) => {
         if (result.isConfirmed) {
-          const update: any = await this.server.guardarPerfil(this.nombre, this.apellidos, this.correo, this.password, this.firma, this.idUsuario);
+          const update: any = await this.server.guardarPerfil(
+            this.nombre,
+            this.apellidos,
+            this.correo,
+            this.password,
+            this.firma,
+            this.idUsuario
+          );
           if (update && update[0]?.RESPONSE === '1') {
             Swal.fire({
               title: 'Perfil actualizado correctamente',
@@ -146,10 +155,10 @@ copiarPassword() {
               background: '#041620',
               showConfirmButton: true,
               showClass: {
-                popup: `animate__animated animate__shakeX`
+                popup: `animate__animated animate__shakeX`,
               },
               hideClass: {
-                popup: `animate__animated animate__bounceOut`
+                popup: `animate__animated animate__bounceOut`,
               },
             });
             this.perfilActualizado.emit({
@@ -158,7 +167,7 @@ copiarPassword() {
               apellidos: this.apellidos,
               correo: this.correo,
               password: this.password,
-              firma: this.firma
+              firma: this.firma,
             });
             this.cerrarModal();
             //window.location.reload();
@@ -172,10 +181,10 @@ copiarPassword() {
               background: '#041620',
               showConfirmButton: true,
               showClass: {
-                popup: `animate__animated animate__shakeX`
+                popup: `animate__animated animate__shakeX`,
               },
               hideClass: {
-                popup: `animate__animated animate__bounceOut`
+                popup: `animate__animated animate__bounceOut`,
               },
             });
           }
@@ -184,9 +193,9 @@ copiarPassword() {
     }
   }
 
-  eliminarFirma(){
-     this.firma = null;
-     this.nombreFirma = "";
+  eliminarFirma() {
+    this.firma = null;
+    this.nombreFirma = '';
   }
 
   firmaCargada(event: Event) {
@@ -205,5 +214,4 @@ copiarPassword() {
     const partes = apellidos.trim().split(/\s+/);
     return partes.length >= 2;
   }
-
 }

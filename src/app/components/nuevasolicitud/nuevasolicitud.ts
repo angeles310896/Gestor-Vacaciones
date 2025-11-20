@@ -70,7 +70,7 @@ export class Nuevasolicitud implements OnInit {
   nombreUsuSoli = '';
   apellidosUsuSoli = '';
   puestoUsuSoli = '';
-  laborandoUsuSoli = 0;
+  tiempoLaborandoSoli = 0;
 
   comprobanteArchivo: File | null = null;
   comprobanteContenido: string | ArrayBuffer | null = null;
@@ -80,7 +80,7 @@ export class Nuevasolicitud implements OnInit {
 
   @Output() vacacionesActualizadas = new EventEmitter<number>();
 
-  ngOnInit(): void {
+  async ngOnInit() {
     this.dateAdapter.setLocale('es-mx');
     const fechaBack = new Date(this.arrayUsuarioSoli[0]?.fecha_actual + 'T00:00:00');
     this.fechaActual = fechaBack;
@@ -98,11 +98,10 @@ export class Nuevasolicitud implements OnInit {
     this.nombreUsuSoli = this.arrayUsuarioSoli[0]?.nombre;
     this.apellidosUsuSoli = this.arrayUsuarioSoli[0]?.apellidos;
     this.puestoUsuSoli = this.arrayUsuarioSoli[0]?.puesto;
-    this.laborandoUsuSoli = parseInt(
+    this.tiempoLaborandoSoli = parseInt(
       this.arrayUsuarioSoli[0]?.tiempo_laborado.match(/(\d+)\s*años/)?.[1] || '0'
     );
     this.verificarDiaSeleccionado();
-    console.log(this.laborandoUsuSoli);
   }
 
   async cargarTiposSolicitud() {
@@ -119,6 +118,8 @@ export class Nuevasolicitud implements OnInit {
 
     const diaSemana = fecha.getDay();
     const fechaFormateada = this.datePipe.transform(fecha, 'yyyy-MM-dd');
+    //const hoy = new Date();
+    //hoy.setHours(0, 0, 0, 0);
 
     const mostrarAlerta = (titulo: string, texto?: string) => {
       Swal.fire({
@@ -138,10 +139,17 @@ export class Nuevasolicitud implements OnInit {
       });
     };
 
-    if (this.idTipoSolicitud == null) {
+    if (this.idTipoSolicitud == 0) {
       mostrarAlerta('Debes seleccionar el tipo de solicitud para continuar');
       return;
     }
+
+    /* if (hoy.getTime() !== this.fechaActual.getTime()) {
+      mostrarAlerta(
+        'Detectamos que la fecha de tu dispositivo está desconfigurada. Ajusta tu reloj para continuar.'
+      );
+      return;
+    } */
 
     if (fecha <= this.fechaActual && this.idTipoSolicitud == 1) {
       mostrarAlerta('No puedes seleccionar una fecha anterior o igual al día de hoy.');
@@ -149,7 +157,7 @@ export class Nuevasolicitud implements OnInit {
     }
 
     if (fecha < this.minFecha && this.idTipoSolicitud != 1) {
-      mostrarAlerta('No puedes seleccionar una fecha anterior al día de hoy.');
+      mostrarAlerta('No puedes seleccionar una fecha anterior a hace 7 días.');
       return;
     }
 
@@ -181,8 +189,8 @@ export class Nuevasolicitud implements OnInit {
       return;
     }
 
-    console.log(this.laborandoUsuSoli);
-    if (this.idTipoSolicitud == 1 && this.laborandoUsuSoli == 0) {
+    console.log(this.tiempoLaborandoSoli);
+    if (this.idTipoSolicitud == 1 && this.tiempoLaborandoSoli == 0) {
       mostrarAlerta(
         '¡Recién salido del horno!.',
         'Todavía no tienes días disponibles. Pero ánimo, cada jornada te acerca a tu primer merecido descanso.'
@@ -329,32 +337,6 @@ export class Nuevasolicitud implements OnInit {
     });
 
     return reincorporaciones;
-  }
-
-  calcularProximoDiaHabil(): string {
-    if (this.arrayDiasSelec.length === 0) return '';
-
-    // Tomamos el último día seleccionado
-    const ultimaFecha = new Date(this.arrayDiasSelec[this.arrayDiasSelec.length - 1] + 'T00:00:00');
-    console.log(ultimaFecha);
-
-    let siguiente = new Date(ultimaFecha);
-    console.log(siguiente);
-    siguiente.setDate(siguiente.getDate() + 1);
-    console.log(siguiente);
-
-    // Mientras sea sábado, domingo o festivo, avanzamos un día
-    while (
-      siguiente.getDay() === 0 || // domingo
-      siguiente.getDay() === 6 || // sábado
-      this.arrayDiasFestivos.includes(moment(siguiente).format('YYYY-MM-DD'))
-    ) {
-      siguiente.setDate(siguiente.getDate() + 1);
-      console.log(siguiente);
-    }
-
-    // Formateamos la fecha
-    return moment(siguiente).format('LL') || '';
   }
 
   async enviarSolicitud() {
@@ -614,7 +596,7 @@ export class Nuevasolicitud implements OnInit {
       return;
     }
 
-    if (this.idTipoSolicitud == 1 && this.laborandoUsuSoli == 0) {
+    if (this.idTipoSolicitud == 1 && this.tiempoLaborandoSoli == 0) {
       mostrarAlerta(
         '¡No te quieras pasar de listo!.',
         'Elige otro tipo de solicitud para continuar.'
@@ -648,16 +630,18 @@ export class Nuevasolicitud implements OnInit {
 
     const pipe = new MomentFormatPipe();
     let text = await (await fetch(`${environment.server2}:4200/Vortex.html`)).text();
+    //let text = await (await fetch(`${environment.server2}:4200/Vortex.html`)).text();
     const nombre = `${this.nombreUsuSoli} ${this.apellidosUsuSoli}`;
     const puesto = `${this.puestoUsuSoli}`;
     const fecha_solicitud = pipe.transform(this.fechaActual, 'LL');
     const dias = pipe.transform(this.arrayDiasSelec.join(), 'L');
+    const diasAgrupados = this.pipe.transform(dias, 'DAYS');
     const descripcion = this.motivo || '';
 
     text = text.replace('$fecha$', fecha_solicitud);
     text = text.replace(/\$nombre\$/g, nombre);
     text = text.replace('$puesto$', puesto);
-    text = text.replace('$dias$', dias);
+    text = text.replace('$dias$', diasAgrupados);
     text = text.replace('$descripcion$', descripcion);
 
     let segundaHoja = '';

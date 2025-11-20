@@ -5,7 +5,7 @@
             <div class="col-md-4">
                 <label for="tipoSolicitud" class="form-label d-block">Tipo de Solicitud</label>
                 <select class="form-select" id="tipoSolicitud" [(ngModel)]="idTipoSolicitud" (ngModelChange)="onTipoSolicitudChange($event)">
-                    <option value="">Seleccione una opción</option>
+                    <option value="0">Seleccione una opción</option>
                     <option *ngFor="let tipo of tiposSolicitud" [value]="tipo.id_tipo_solicitud"> 
                         {{ tipo.tipo_solicitud}}
                     </option>
@@ -19,7 +19,7 @@
                 <!-- <input [(ngModel)]="diaSelecionadoInput" id="dias" type="date" class="form-control" [min]="hoy"
                 [max]="maxFecha" (change)="agregaDia()" /> -->
                 <mat-card class="calendario-agregar-dia">
-                    <mat-calendar (selectedChange)="agregaDia($event)" [minDate]="fechaMinima"
+                    <mat-calendar (selected)="fechaActual" (selectedChange)="agregaDia($event)" [startAt]="fechaActual" [minDate]="fechaMinima"
                         [maxDate]="maxFecha"></mat-calendar>
                 </mat-card>
             </div>

@@ -7,18 +7,12 @@
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5">
             <div class="col mb-4" *ngFor="let cumple of ArrayCumples">
                 <div class="card cumple-card h-100">
-                    <div class="card-header text-center" [ngClass]="{
-                    'card-header-hoy': moment(cumple.fecha_nacimiento).date() === hoy.date() &&
-                                        moment(cumple.fecha_nacimiento).month() === hoy.month(),
-
-                    'card-header-pasado': moment(cumple.fecha_nacimiento).month() < hoy.month() ||
-                                            (moment(cumple.fecha_nacimiento).month() === hoy.month() &&
-                                            moment(cumple.fecha_nacimiento).date() < hoy.date()),
-
-                    'card-header-futuro': moment(cumple.fecha_nacimiento).month() > hoy.month() ||
-                                            (moment(cumple.fecha_nacimiento).month() === hoy.month() &&
-                                            moment(cumple.fecha_nacimiento).date() > hoy.date())
-                     }">
+                    <div class="card-header text-center"
+                        [ngClass]="{
+                        'card-header-hoy': cumple.estado === 'hoy',
+                        'card-header-pasado': cumple.estado === 'pasado',
+                        'card-header-futuro': cumple.estado === 'futuro'
+                        }">
                         <h6 class="card-title">
                             <i class="bi bi-cake2-fill"></i> {{ cumple.nombre }} {{ cumple.apellidos }}
                         </h6>
@@ -29,9 +23,7 @@
 
                         <p class="card-text">
                             <i class="bi bi-calendar-date-fill"></i>
-                            {{ moment(cumple.fecha_nacimiento).year(moment().year()).format('dddd, D [de] MMMM')
-                            }}
-                        </p>
+                            {{ moment(cumple.cumple_actual).format('dddd, D [de] MMMM') }}
                     </div>
                 </div>
             </div>
