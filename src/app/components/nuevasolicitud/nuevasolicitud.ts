@@ -78,6 +78,8 @@ export class Nuevasolicitud implements OnInit {
 
   verPlantilla: string = '';
 
+  Vortex: string = '';
+
   @Output() vacacionesActualizadas = new EventEmitter<number>();
 
   async ngOnInit() {
@@ -560,7 +562,173 @@ export class Nuevasolicitud implements OnInit {
     this.verPlantilla = '';
   }
 
-  async FormatoVortex() {
+  Plantilla(empresa: string, h: any): string {
+    const razon = empresa.toLowerCase().trim() as 'vortex' | 'ced';
+    const fecha = h.fecha_solicitud_raw || h.fecha_solicitud || '';
+    const year = fecha ? moment(fecha, ['DD/MM/YYYY', 'YYYY-MM-DD']).year() : 0;
+    const rutas = {
+      vortex: 'assets/formatos/vortex.html',
+      ced: 'assets/formatos/ced.html',
+      vortex2025: 'assets/formatos/v2ortex.html',
+    };
+    if (razon === 'vortex' && year === 2025) {
+      return rutas.vortex2025;
+    }
+    return rutas[razon];
+  }
+
+  Formato(h: any) {
+    const mostrarAlerta = (titulo: string, texto?: string) => {
+      Swal.fire({
+        title: titulo,
+        text: texto || '',
+        icon: 'warning',
+        color: '#fff',
+        confirmButtonColor: '#A1C63A',
+        background: '#041620',
+        showConfirmButton: true,
+        showClass: {
+          popup: `animate__animated animate__shakeX`,
+        },
+        hideClass: {
+          popup: `animate__animated animate__bounceOut`,
+        },
+      });
+    };
+
+    const hoyFormateado = this.datePipe.transform(this.fechaActual, 'yyyy-MM-dd');
+    const minFechaFormateada = this.datePipe.transform(this.minFecha, 'yyyy-MM-dd');
+
+    const fechasInvalidas = this.arrayDiasSelec.filter((dia) => {
+      if (this.idTipoSolicitud == 1) {
+        // Vacaciones: no permitir hoy ni fechas anteriores
+        return dia <= hoyFormateado!;
+      } else {
+        // Otros tipos: no permitir fechas anteriores a minFecha
+        return dia < minFechaFormateada!;
+      }
+    });
+
+    if (fechasInvalidas.length > 0) {
+      const fechasMoment = fechasInvalidas.map((fecha) => moment(fecha).format('LL'));
+      mostrarAlerta(
+        'Fechas inválidas en la solicitud.',
+        `Las siguientes fechas no son válidas para este tipo de solicitud: ${fechasMoment.join(
+          ', '
+        )}. Eliminalas para continuar`
+      );
+      return;
+    }
+
+    if (this.idTipoSolicitud == 1 && this.tiempoLaborandoSoli == 0) {
+      mostrarAlerta(
+        '¡No te quieras pasar de listo!.',
+        'Elige otro tipo de solicitud para continuar.'
+      );
+      return;
+    }
+
+    if (this.idTipoSolicitud == 0) {
+      mostrarAlerta('Selecciona el tipo de solicitud.');
+      return;
+    }
+
+    if (this.arrayDiasSelec.length < 1) {
+      mostrarAlerta('Selecciona al menos un día en tu solicitud.');
+      return;
+    }
+
+    if ((this.idTipoSolicitud == 3 || this.idTipoSolicitud == 4) && this.motivo == '') {
+      const tipo = this.idTipoSolicitud == 3 ? 'Permiso Especial' : 'Emergencia';
+      mostrarAlerta(
+        'Descripción requerida.',
+        `Para solicitudes tipo ${tipo}, la descripción es obligatoria.`
+      );
+      return;
+    }
+
+    if (this.firmaUsuario == null) {
+      mostrarAlerta('Carga tu firma.');
+      return;
+    }
+
+    const rutaPlantilla = this.Plantilla(this.arrayUsuarioSoli[0]?.empresa, h);
+    fetch(rutaPlantilla)
+      .then((resp) => resp.text())
+      .then((html) => {
+        const pipe = new MomentFormatPipe();
+        const nombreCompleto = `${h.nombre || ''} ${h.apellidos || ''}`.trim();
+        const puesto = h.puesto || '';
+        const fechaFormateada = pipe.transform(h.fecha_solicitud, 'LL');
+        const diasFormateados = pipe.transform(h.dias_solicitados, 'DAYS');
+        html = html.replace(/\$nombre\$/g, nombreCompleto);
+        html = html.replace(/\$apellidos\$/g, h.apellidos || '');
+        html = html.replace(/\$puesto\$/g, puesto);
+        html = html.replace(/\$fecha\$/g, fechaFormateada);
+        html = html.replace(/\$dias\$/g, diasFormateados);
+        html = html.replace(/\$descripcion\$/g, h.motivo || '');
+        const firmaEmpleado = h.firma ? `<img src="${h.firma}" width="90">` : '';
+        html = html.replace(/\$firma\$/g, firmaEmpleado);
+        const firmaReal = 'data:image/png;base64,iVBORw0';
+        let firmaDirectorHtml = '';
+        const autorizado =
+          (h.proceso || '').toString().includes('Aprobada') ||
+          (h.proceso || '').toString().includes('Autorizada');
+        if (autorizado) {
+          firmaDirectorHtml = `<img src="${firmaReal}" width="90">`;
+        }
+        html = html.replace(/\$firma_director\$/g, firmaDirectorHtml);
+        const diasCorrespondientes = h.dias_correspondientes || 0;
+        const diasTomados = h.dias_tomados || 0;
+        const diasDisfrutar = h.contador_dias || h.dias_solicitados || 0;
+        const diasPendientes = h.dias_pendientes || 0;
+
+        html = html.replace(/\$dias_correspondientes\$/g, diasCorrespondientes.toString());
+        html = html.replace(/\$dias_tomados\$/g, diasTomados.toString());
+        html = html.replace(/\$dias_disfrutar\$/g, diasDisfrutar.toString());
+        html = html.replace(/\$dias_pendientes\$/g, diasPendientes.toString());
+        const motivos: any = {
+          1: 'Vacaciones',
+          2: 'Ausentismo',
+          3: 'Permisos Especiales',
+          4: 'Emergencia',
+          5: 'Otros',
+        };
+
+        const motivoSel = motivos[h.fk_id_tipo_solicitud] || 'Otros';
+
+        html = html.replace(
+          /<input type="radio"[^>]*> Vacaciones/,
+          `<input type="radio" disabled ${motivoSel === 'Vacaciones' ? 'checked' : ''}> Vacaciones`
+        );
+
+        html = html.replace(
+          /<input type="radio"[^>]*> Ausentismo/,
+          `<input type="radio" disabled ${motivoSel === 'Ausentismo' ? 'checked' : ''}> Ausentismo`
+        );
+
+        html = html.replace(
+          /<input type="radio"[^>]*> Permisos Especiales/,
+          `<input type="radio" disabled ${
+            motivoSel === 'Permisos Especiales' ? 'checked' : ''
+          }> Permisos Especiales`
+        );
+
+        html = html.replace(
+          /<input type="radio"[^>]*> Emergencia/,
+          `<input type="radio" disabled ${motivoSel === 'Emergencia' ? 'checked' : ''}> Emergencia`
+        );
+
+        html = html.replace(
+          /<input type="radio"[^>]*>Otros:/,
+          `<input type="radio" disabled ${motivoSel === 'Otros' ? 'checked' : ''}>Otros:`
+        );
+
+        this.Vortex = html;
+      });
+  }
+
+  /* async FormatoVortex() {
     const mostrarAlerta = (titulo: string, texto?: string) => {
       Swal.fire({
         title: titulo,
@@ -711,5 +879,5 @@ export class Nuevasolicitud implements OnInit {
     const firmaDirectorBase64 = '';
     text = text.replace('$firma_director$', firmaDirectorBase64);
     this.verPlantilla = text;
-  }
+  } */
 }
