@@ -35,6 +35,7 @@
         box-sizing: border-box;
       }
       .titulo {
+        margin-top: 40px;
         font-size: 16pt;
         text-align: center;
         font-weight: bold;
@@ -64,14 +65,14 @@
         text-align: justify;
       }
       .descripcion {
-        min-height: 220px;
+        min-height: 200px;
       }
       .empleado {
         align-items: flex-start;
       }
       .firmas {
         position: absolute;
-        bottom: 122px;
+        bottom: 110px;
         left: 0;
         right: 0;
         display: flex;
@@ -98,7 +99,7 @@
       }
       .director {
         position: absolute;
-        bottom: 5px;
+        bottom: 0px;
         left: 50%;
         transform: translateX(-50%);
         text-align: center;
@@ -139,12 +140,16 @@
           <p>&nbsp;&nbsp;&nbsp;Gravedad de la Falta (llenada por Recursos Humanos):</p>
         </div>
         <div class="campo1">
-          <p>&nbsp;&nbsp;&nbsp;Motivo de la Falta:</p>
-          <p>&nbsp;&nbsp;&nbsp;<input type="radio" /> Vacaciones</p>
-          <p>&nbsp;&nbsp;&nbsp;<input type="radio" /> Ausentismo</p>
-          <p>&nbsp;&nbsp;&nbsp;<input type="radio" /> Permisos Especiales</p>
-          <p>&nbsp;&nbsp;&nbsp;<input type="radio" /> Emergencia</p>
-          <p>&nbsp;&nbsp;&nbsp;<input type="radio" /> Otros: <span class="linea"></span></p>
+          <p>&nbsp;&nbsp;&nbsp;<input type="radio" $checked_vacaciones$ disabled /> Vacaciones</p>
+          <p>&nbsp;&nbsp;&nbsp;<input type="radio" $checked_ausentismo$ disabled /> Ausentismo</p>
+          <p>
+            &nbsp;&nbsp;&nbsp;<input type="radio" $checked_permisos$ disabled /> Permisos Especiales
+          </p>
+          <p>&nbsp;&nbsp;&nbsp;<input type="radio" $checked_emergencia$ disabled /> Emergencia</p>
+          <p>
+            &nbsp;&nbsp;&nbsp;<input type="radio" $checked_otros$ disabled /> Otros:
+            <span class="linea"></span>
+          </p>
         </div>
         <div class="campo1 descripcion">
           <p>&nbsp;&nbsp;&nbsp;Descripción:</p>

@@ -4,7 +4,7 @@ h2 {
   margin-top: 20px;
   margin-bottom: 25px;
   font-size: 30px;
-  border-left: 4px solid #07A59B;
+  border-left: 4px solid #07a59b;
   padding-left: 10px;
   font-weight: 600;
 }
@@ -28,7 +28,7 @@ h2 {
 
 /* --- BOTÓN VOLVER A PENDIENTES --- */
 .btn-volver {
-  background-color: #07A59B;  // verde más visible
+  background-color: #07a59b; // verde más visible
   color: white;
   border: none;
   border-radius: 6px;
@@ -44,14 +44,13 @@ h2 {
 
 /* --- USUARIO SELECCIONADO --- */
 .usuario-seleccionado {
-  
-  border-left: 4px solid #07A59B;
+  border-left: 4px solid #07a59b;
   border-radius: 6px;
 }
 
 .btn.text-start.bg-transparent.usuario-seleccionado {
   font-weight: 600;
-  color: #07A59B;
+  color: #07a59b;
 }
 
 .btn-copy {
@@ -124,7 +123,7 @@ h2 {
   max-height: 70vh;
   overflow-y: auto;
   background-color: #fff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 .table {
   width: 100%;
@@ -133,7 +132,7 @@ h2 {
   font-size: 0.9rem;
 }
 .table thead {
-  background-color: #03A696;
+  background-color: #03a696;
   color: white;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -164,7 +163,7 @@ h2 {
   border-radius: 10px;
 }
 .table-container::-webkit-scrollbar-thumb {
-  background-color: #07A59B;
+  background-color: #07a59b;
   border-radius: 10px;
 }
 .table-container::-webkit-scrollbar-thumb:hover {
@@ -220,7 +219,7 @@ h2 {
   box-shadow: 0 8px 24px rgba(7, 165, 155, 0.4);
   width: 100%;
   max-width: 600px;
-  color: #F0F4F8;
+  color: #f0f4f8;
 }
 .modal-overlay {
   position: fixed;
@@ -243,7 +242,7 @@ h2 {
   box-shadow: 0 8px 24px rgba(7, 165, 155, 0.4);
   width: 100%;
   max-width: 860px;
-  color: #F0F4F8;
+  color: #f0f4f8;
   overflow-y: auto;
   max-height: 90vh;
   display: flex;
@@ -262,7 +261,7 @@ h2 {
 .btn-cerrar {
   background-color: transparent;
   border: none;
-  color: #F0F4F8;
+  color: #f0f4f8;
   font-size: 1rem;
   padding: 0.25rem;
   cursor: pointer;
@@ -306,7 +305,7 @@ h2 {
   border-radius: 4px;
 }
 .hoja::-webkit-scrollbar-thumb {
-  background-color: #07A59B;
+  background-color: #07a59b;
   border-radius: 4px;
   border: 2px solid transparent;
   background-clip: content-box;
@@ -316,12 +315,12 @@ h2 {
 }
 .hoja {
   scrollbar-width: thin;
-  scrollbar-color: #07A59B #e0e0e0;
+  scrollbar-color: #07a59b #e0e0e0;
 }
 
 /* --- BOTÓN DE GENERAR PDF --- */
 .btn-generar-pdf {
-  background: linear-gradient(135deg, #07A59B, #a9cb54);
+  background: linear-gradient(135deg, #07a59b, #a9cb54);
   color: #041423;
   border: none;
   border-radius: 10px;
@@ -354,7 +353,7 @@ h2 {
   margin: 40px auto;
   width: 4rem;
   height: 4rem;
-  color: #07A59B;
+  color: #07a59b;
 }
 .btn-ver {
   background-color: #03a696;
@@ -366,7 +365,7 @@ h2 {
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
 .mi-spinner {
-  border-color: #07A59B transparent #07A59B transparent !important;
+  border-color: #07a59b transparent #07a59b transparent !important;
 }
 
 .btn-ver:hover {
@@ -376,7 +375,7 @@ h2 {
 
 /* --- BOTÓN ACTUALIZAR --- */
 .btn-actualizar {
-  background-color: #07A59B;
+  background-color: #07a59b;
   color: white;
   border: none;
   border-radius: 6px;
@@ -425,3 +424,7 @@ h2 {
   font-size: 1rem;
 }
 
+.input-invalid {
+  border: 2px solid #e53935 !important;
+  background: #ffebee !important;
+}

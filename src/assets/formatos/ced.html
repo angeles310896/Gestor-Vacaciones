@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Formato CED</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      body {
+        font-family: 'times new roman';
+        font-size: 11pt;
+        color: #000;
+        line-height: 1.5;
+        margin: 0;
+        padding: 0;
+        background-color: #fff;
+      }
+      .bg {
+        position: relative;
+        width: 100vw;
+        height: auto;
+        background-image: url(data:image/png;base64,iVCC);
+        background-size: 21cm 29.7cm;
+        background-repeat: no-repeat;
+        display: flex;
+      }
+      .hoja {
+        position: relative;
+        width: calc(21cm - 6cm);
+        height: calc(29.7cm - 5cm);
+        margin: 2.5cm 3cm;
+        box-sizing: border-box;
+      }
+      .fecha {
+        position: absolute;
+        top: 1cm;
+        right: 0cm;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+      .fecha label {
+        width: auto;
+        font-weight: bold;
+      }
+      .fecha .linea {
+        display: inline-block;
+        border-bottom: 1px solid #000;
+        width: 5cm;
+        text-align: left;
+        padding-left: 5px;
+      }
+      .titulo {
+        font-size: 12pt;
+        text-align: center;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-top: 90px;
+        margin-bottom: 20px;
+      }
+      .nombre .linea,
+      .puesto .linea {
+        display: inline-block;
+        border-bottom: 1px solid #000;
+        width: 10cm;
+        text-align: left;
+        padding-left: 5px;
+      }
+      .tabla-dias {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        margin-bottom: 20px;
+      }
+      .tabla-dias th,
+      .tabla-dias td {
+        border: 1px solid #000;
+        padding: 5px;
+        text-align: center;
+      }
+      .tabla-fechas {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        margin-bottom: 15px;
+      }
+      .tabla-fechas th,
+      .tabla-fechas td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      .tabla-fechas th {
+        width: 4.7cm;
+        font-weight: bold;
+      }
+      .tabla-descripcion {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        margin-bottom: 15px;
+      }
+      .tabla-descripcion th,
+      .tabla-descripcion td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: justify;
+        vertical-align: top;
+        word-wrap: break-word;
+        white-space: pre-wrap;
+      }
+      .tabla-descripcion th {
+        width: 4.7cm;
+        font-weight: bold;
+      }
+      .tabla-descripcion .descripcion-celda {
+        box-sizing: border-box;
+        min-height: 320px;
+        height: 100px;
+        padding: 10px;
+        vertical-align: top;
+        overflow: hidden;
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.2;
+        text-align: justify;
+      }
+      .firmas {
+        position: absolute;
+        bottom: 0%;
+        left: 0;
+        right: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .empleado {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .firmas-secundarias {
+        margin-top: 5px;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 20px;
+      }
+      .firmas-secundarias .director,
+      .firmas-secundarias .recursos {
+        width: 45%;
+      }
+      .firmas-secundarias .director {
+        text-align: left;
+      }
+      .firmas-secundarias .recursos {
+        text-align: right;
+      }
+      .firmas-secundarias .linea,
+      .firma-con-nombre .linea {
+        width: 200px;
+        border-bottom: 1px solid #000;
+        display: inline-block;
+        height: 20px;
+        margin-top: 0;
+        margin-bottom: 0;
+      }
+      .valor-nombre,
+      .director .valor-arriba {
+        margin: 0;
+        padding: 0;
+      }
+      .firma-con-nombre p,
+      .director p,
+      .recursos p {
+        margin-top: 2px;
+        padding-top: 0;
+      }
+      .empleado > p {
+        margin-top: 3px;
+      }
+      .recursos {
+        text-align: right;
+      }
+      .recursos p {
+        text-align: center;
+        margin: 2px 0 0 auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg">
+      <div class="hoja">
+        <div class="fecha"><label>Fecha:</label><span class="linea">$fecha$</span></div>
+
+        <p class="titulo">SOLICITUD DE PERMISO DE AUSENCIAS O FALTAS</p>
+        <div class="nombre"><label>Nombre:</label><span class="linea">$nombre$</span></div>
+
+        <div class="puesto"><label>Puesto:</label><span class="linea">$puesto$</span></div>
+        <br />
+        <table class="tabla-dias">
+          <tr>
+            <th>Días Correspondientes<br />(Según los años cumplidos)</th>
+            <th>Días ya tomados</th>
+            <th>Días a disfrutar</th>
+            <th>Días pendientes<br />por disfrutar</th>
+          </tr>
+          <tr>
+            <td>$dias_correspondientes$</td>
+            <td>$dias_tomados$</td>
+            <td>$dias_disfrutar$</td>
+            <td>$dias_pendientes$</td>
+          </tr>
+        </table>
+        <table class="tabla-fechas">
+          <tr>
+            <th>Fechas Solicitadas</th>
+            <td>$dias$</td>
+          </tr>
+        </table>
+        <table class="tabla-fechas">
+          <tr>
+            <th>Motivo de la falta</th>
+            <td>$Motivo$</td>
+          </tr>
+        </table>
+        <table class="tabla-descripcion">
+          <tr>
+            <th>Descripción</th>
+            <td class="descripcion-celda">$descripcion$</td>
+          </tr>
+          <tr>
+            <th>Observaciones<br />(llenada por Recursos Humanos)</th>
+            <td></td>
+          </tr>
+        </table>
+        <div class="firmas">
+          <div class="empleado">
+            <div class="firma-con-nombre">
+              $firma$
+              <p class="valor-nombre">$nombre$</p>
+              <span class="linea"></span>
+            </div>
+            <p>Nombre y firma del solicitante</p>
+          </div>
+          <div class="firmas-secundarias">
+            <div class="director">
+              <span class="valor-arriba">$firma_director$</span><br />
+              <span class="linea"></span>
+              <p>Ing. David Campuzano Juárez</p>
+            </div>
+            <div class="recursos">
+              <span class="linea"></span>
+              <p>Recursos Humanos</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -3,47 +3,86 @@
   <div class="col-12 col-md-3 order-1 order-md-1 mb-3 mb-md-0">
     <div class="list-group p-3 shadow-sm rounded bg-light" id="list-tab" role="tablist">
       <button class="btn btn-agregar mt-3 w-100" (click)="abrirFormulario()">Nuevo empleado</button>
+      <div class="mt-2 text-center badge bg-success fs-6">Total de plandis: {{ Plandis }}</div>
+
       <div class="mt-2">
-        <div *ngIf="usuarioActual?.fk_id_tipo_usuario == 3 || usuarioActual?.fk_id_tipo_usuario == 2">
+        <div
+          *ngIf="usuarioActual?.fk_id_tipo_usuario == 3 || usuarioActual?.fk_id_tipo_usuario == 2"
+        >
           <div *ngFor="let area of areasAgrupadas">
-            <button class="btn btn-area w-100 text-start mb-1" (click)="area.abierto = !area.abierto">
+            <button
+              class="btn btn-area w-100 text-start mb-1"
+              (click)="area.abierto = !area.abierto"
+            >
               {{ area.nombre }} ({{ area.empleados.length + (area.gerente ? 1 : 0) }})
             </button>
 
             <div *ngIf="area.abierto" class="ps-3">
               <!-- GERENTE -->
-              <div *ngIf="area.gerente" class="mb-2 p-2 rounded bg-light border d-flex align-items-center justify-content-between">
+              <div
+                *ngIf="area.gerente"
+                class="mb-2 p-2 rounded bg-light border d-flex align-items-center justify-content-between"
+              >
                 <div class="w-100">
-                  <button 
+                  <button
                     class="btn w-100 text-start p-0 border-0 bg-transparent"
-                    [ngClass]="{'usuario-seleccionado': usuarioSeleccionado?.id_usuario === area.gerente.id_usuario}"
-                    (click)="verHistorial(area.gerente.id_usuario)">
+                    [ngClass]="{
+                      'usuario-seleccionado':
+                        usuarioSeleccionado?.id_usuario === area.gerente.id_usuario
+                    }"
+                    (click)="verHistorial(area.gerente.id_usuario)"
+                  >
                     <strong>{{ area.gerente.nombre }} {{ area.gerente.apellidos }}</strong>
                   </button>
                 </div>
-                <div class="d-flex align-items-center" *ngIf="usuarioActual?.fk_id_tipo_usuario == 3">
-                  <button class="btn btn-sm btn-outline-secondary me-2" (click)="editarUsuario(area.gerente)" title="Editar gerente">
+                <div
+                  class="d-flex align-items-center"
+                  *ngIf="usuarioActual?.fk_id_tipo_usuario == 3"
+                >
+                  <button
+                    class="btn btn-sm btn-outline-secondary me-2"
+                    (click)="editarUsuario(area.gerente)"
+                    title="Editar gerente"
+                  >
                     <i class="bi bi-pencil-fill"></i>
                   </button>
-                  <button class="btn btn-sm btn-eliminar" (click)="eliminarUsuario(area.gerente)" title="Eliminar gerente">
+                  <button
+                    class="btn btn-sm btn-eliminar"
+                    (click)="eliminarUsuario(area.gerente)"
+                    title="Eliminar gerente"
+                  >
                     <i class="bi bi-trash3"></i>
                   </button>
                 </div>
               </div>
 
               <!-- EMPLEADOS -->
-              <div *ngFor="let e of area.empleados" class="d-flex align-items-center justify-content-between mb-1 p-2 rounded bg-light border">
-                <button 
+              <div
+                *ngFor="let e of area.empleados"
+                class="d-flex align-items-center justify-content-between mb-1 p-2 rounded bg-light border"
+              >
+                <button
                   class="btn text-start p-0 border-0 bg-transparent flex-grow-1"
-                  [ngClass]="{'usuario-seleccionado': usuarioSeleccionado?.id_usuario === e.id_usuario}"
-                  (click)="verHistorial(e.id_usuario)">
+                  [ngClass]="{
+                    'usuario-seleccionado': usuarioSeleccionado?.id_usuario === e.id_usuario
+                  }"
+                  (click)="verHistorial(e.id_usuario)"
+                >
                   {{ e.nombre }} {{ e.apellidos }}
                 </button>
                 <div class="d-flex align-items-center">
-                  <button class="btn btn-sm btn-outline-secondary me-2" (click)="editarUsuario(e)" title="Editar usuario">
+                  <button
+                    class="btn btn-sm btn-outline-secondary me-2"
+                    (click)="editarUsuario(e)"
+                    title="Editar usuario"
+                  >
                     <i class="bi bi-pencil-fill"></i>
                   </button>
-                  <button class="btn btn-sm btn-eliminar" (click)="eliminarUsuario(e)" title="Eliminar usuario">
+                  <button
+                    class="btn btn-sm btn-eliminar"
+                    (click)="eliminarUsuario(e)"
+                    title="Eliminar usuario"
+                  >
                     <i class="bi bi-trash3"></i>
                   </button>
                 </div>
@@ -58,7 +97,6 @@
   <!-- CONTENIDO PRINCIPAL -->
   <div class="col-12 col-md-9 order-2 order-md-2">
     <div class="tab-content shadow-sm rounded bg-light" id="nav-tabContent">
-
       <!-- FORMULARIO -->
       <div class="row g-3 p-3" *ngIf="Formulario">
         <div class="col-12 text-start">
@@ -69,80 +107,113 @@
 
         <div class="alert alert-info">Recuerda colocar el nombre completo del empleado</div>
 
-       <div class="col-12 col-md-6">
-  <label>Nombre(s)</label>
-  <input
-    class="form-control"
-    name="nombre"
-    type="text"
-    [(ngModel)]="usuario.nombre"
-    (keypress)="soloLetras($event)"
-    (ngModelChange)="usuario.nombre = capitalWords($event); generarContrasena()"
-  >
-</div>
+        <div class="col-12 col-md-6">
+          <label>Nombre(s)</label>
+          <input
+            class="form-control"
+            name="nombre"
+            type="text"
+            [(ngModel)]="usuario.nombre"
+            (keypress)="soloLetras($event)"
+            (ngModelChange)="usuario.nombre = capitalWords($event); generarContrasena()"
+          />
+        </div>
 
-<div class="col-12 col-md-6">
-  <label>Apellidos</label>
-  <input
-    class="form-control"
-    name="apellidos"
-    type="text"
-    [(ngModel)]="usuario.apellidos"
-    (keypress)="soloLetras($event)"
-    (ngModelChange)="usuario.apellidos = capitalWords($event); generarContrasena()"
-  >
-  <div
-    *ngIf="usuario.apellidos.trim() !== '' && !tieneDosApellidos(usuario.apellidos)"
-    class="text-danger mt-1"
-    style="font-size: 0.9rem;"
-  >
-    Escribe ambos apellidos separados por espacio.
-  </div>
-</div>
-
+        <div class="col-12 col-md-6">
+          <label>Apellidos</label>
+          <input
+            class="form-control"
+            name="apellidos"
+            type="text"
+            [(ngModel)]="usuario.apellidos"
+            (keypress)="soloLetras($event)"
+            (ngModelChange)="usuario.apellidos = capitalWords($event); generarContrasena()"
+          />
+          <div
+            *ngIf="usuario.apellidos.trim() !== '' && !tieneDosApellidos(usuario.apellidos)"
+            class="text-danger mt-1"
+            style="font-size: 0.9rem"
+          >
+            Escribe ambos apellidos separados por espacio.
+          </div>
+        </div>
 
         <div class="col-12 col-md-6">
           <label>Fecha de nacimiento</label>
-          <input class="form-control" name="fecha_nacimiento" type="date" [(ngModel)]="usuario.fecha_nacimiento"
-            [min]="minFecha" [max]="maxFecha">
+          <input
+            class="form-control"
+            name="fecha_nacimiento"
+            type="date"
+            [(ngModel)]="usuario.fecha_nacimiento"
+            [min]="minFecha"
+            [max]="maxFecha"
+          />
         </div>
         <div class="col-12 col-md-6">
           <label>Fecha de ingreso</label>
-          <input class="form-control" name="fecha_ingreso" type="date" [(ngModel)]="usuario.fecha_ingreso"
-            [min]="minFecha" [max]="hoy">
+          <input
+            class="form-control"
+            name="fecha_ingreso"
+            type="date"
+            [(ngModel)]="usuario.fecha_ingreso"
+            [min]="minFecha"
+            [max]="hoy"
+          />
         </div>
 
         <div class="col-12 col-md-6">
           <label>Correo</label>
-          <input class="form-control" name="correo" type="email" [(ngModel)]="usuario.correo">
+          <input class="form-control" name="correo" type="email" [(ngModel)]="usuario.correo" />
         </div>
 
         <ng-container *ngIf="usuarioActual?.fk_id_tipo_usuario != 2">
           <div class="col-12 col-md-6">
             <label>Tipo de usuario</label>
-            <select class="form-select" name="fk_id_tipo_usuario" [(ngModel)]="usuario.fk_id_tipo_usuario"
-              (change)="onTipoChange()">
-              <option *ngFor="let t of tipos" [value]="t.id_tipo_usuario">{{ t.tipo_usuario }}</option>
+            <select
+              class="form-select"
+              name="fk_id_tipo_usuario"
+              [(ngModel)]="usuario.fk_id_tipo_usuario"
+              (change)="onTipoChange()"
+            >
+              <option *ngFor="let t of tipos" [value]="t.id_tipo_usuario">
+                {{ t.tipo_usuario }}
+              </option>
             </select>
           </div>
 
-          <div class="col-12 col-md-6" *ngIf="usuario.fk_id_tipo_usuario == 1 || usuario.fk_id_tipo_usuario == 2">
+          <div
+            class="col-12 col-md-6"
+            *ngIf="usuario.fk_id_tipo_usuario == 1 || usuario.fk_id_tipo_usuario == 2"
+          >
             <label>Área</label>
-            <select class="form-select" name="fk_id_area" [(ngModel)]="usuario.fk_id_area" (change)="onAreaChange()">
+            <select
+              class="form-select"
+              name="fk_id_area"
+              [(ngModel)]="usuario.fk_id_area"
+              (change)="onAreaChange()"
+            >
               <option *ngFor="let a of areas" [value]="a.id_area">{{ a.area }}</option>
             </select>
           </div>
 
           <div class="col-12 col-md-6" *ngIf="usuario.fk_id_tipo_usuario == 1">
             <label>Puesto</label>
-            <input class="form-control" type="text" [value]="getNombrePuesto()" readonly>
+            <input class="form-control" type="text" [value]="getNombrePuesto()" readonly />
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label>Empresa</label>
+            <select class="form-select" name="empresa" [(ngModel)]="usuario.empresa">
+              <option value="VORTEX">VORTEX</option>
+              <option value="CED">CED</option>
+            </select>
           </div>
         </ng-container>
 
         <div class="col-12 col-md-6">
           <label>Contraseña</label>
           <div class="input-group">
-            <input class="form-control" type="text" [value]="usuario.pass" readonly>
+            <input class="form-control" type="text" [value]="usuario.pass" readonly />
             <button class="btn btn-copy" type="button" (click)="copiarContrasena()">
               <i class="bi bi-copy"></i>
             </button>
@@ -165,18 +236,29 @@
           </div>
 
           <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
-            <h2>Historial de {{ usuarioSeleccionado.nombre }} {{ usuarioSeleccionado.apellidos }}</h2>
-            <button class="btn-actualizar" (click)="verHistorial(usuarioSeleccionado.id_usuario)" title="Actualizar historial">
+            <h2>
+              Historial de {{ usuarioSeleccionado.nombre }} {{ usuarioSeleccionado.apellidos }}
+            </h2>
+            <button
+              class="btn-actualizar"
+              (click)="verHistorial(usuarioSeleccionado.id_usuario)"
+              title="Actualizar historial"
+            >
               <i class="bi bi-arrow-clockwise"></i>
             </button>
           </div>
 
           <div *ngIf="loadingHistorial" class="d-flex justify-content-center">
-            <div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div>
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
           </div>
 
           <!-- MENSAJE CUANDO NO HAY HISTORIAL -->
-          <div *ngIf="!loadingHistorial && mensajeHistorial && historialUsuario.length === 0" class="alert alert-info">
+          <div
+            *ngIf="!loadingHistorial && mensajeHistorial && historialUsuario.length === 0"
+            class="alert alert-info"
+          >
             {{ mensajeHistorial }}
           </div>
 
@@ -197,14 +279,22 @@
                   <td>{{ h.fecha_solicitud }}</td>
                   <td>{{ h.motivo }}</td>
                   <td class="fechas-celda">
-                    <div *ngFor="let dia of h.dias_solicitados?.split(',')">{{ dia | momentFormat }}</div>
+                    <div *ngFor="let dia of h.dias_solicitados?.split(',')">
+                      {{ dia | momentFormat }}
+                    </div>
                   </td>
                   <td>
-                    <div class="alert d-inline-block py-1 mb-0 text-center" [ngClass]="{
-                      'alert-warning': h.estatus === 'Pendiente' || h.estatus?.includes('Pre-aprobada'),
-                      'alert-success': h.estatus === 'Aprobada',
-                      'alert-danger': h.estatus === 'Rechazada'
-                    }">{{ h.estatus }}</div>
+                    <div
+                      class="alert d-inline-block py-1 mb-0 text-center"
+                      [ngClass]="{
+                        'alert-warning':
+                          h.estatus === 'Pendiente' || h.estatus?.includes('Pre-aprobada'),
+                        'alert-success': h.estatus === 'Aprobada',
+                        'alert-danger': h.estatus === 'Rechazada'
+                      }"
+                    >
+                      {{ h.estatus }}
+                    </div>
                   </td>
                   <td>
                     <button class="ms-2 btn-ver" (click)="FormatoVortex(h)">
@@ -227,16 +317,24 @@
           </div>
 
           <div *ngIf="loadingHistorial" class="d-flex justify-content-center">
-            <div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div>
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
           </div>
 
           <!-- MENSAJE CUANDO NO HAY PENDIENTES -->
-          <div *ngIf="!loadingHistorial && mensajePendientes && solicitudesPendientes.length === 0" class="alert alert-info mt-3">
+          <div
+            *ngIf="!loadingHistorial && mensajePendientes && solicitudesPendientes.length === 0"
+            class="alert alert-info mt-3"
+          >
             {{ mensajePendientes }}
           </div>
 
           <!-- TABLA PENDIENTES -->
-          <div *ngIf="!loadingHistorial && solicitudesPendientes.length > 0" class="table-container mt-3">
+          <div
+            *ngIf="!loadingHistorial && solicitudesPendientes.length > 0"
+            class="table-container mt-3"
+          >
             <table class="table table-striped mt-2" id="tablaPendientes">
               <thead>
                 <tr>
@@ -255,13 +353,21 @@
                   <td>{{ s.area }}</td>
                   <td>{{ s.motivo }}</td>
                   <td class="fechas-celda">
-                    <div *ngFor="let dia of s.dias_solicitados?.split(',')">{{ dia | momentFormat }}</div>
+                    <div *ngFor="let dia of s.dias_solicitados?.split(',')">
+                      {{ dia | momentFormat }}
+                    </div>
                   </td>
                   <td>
-                    <button class="btn btn-success btn-sm" (click)="abrirFormularioObservaciones(s, 'aprobar')">
+                    <button
+                      class="btn btn-success btn-sm"
+                      (click)="abrirFormularioObservaciones(s, 'aprobar')"
+                    >
                       <i class="bi bi-check2"></i>
                     </button>
-                    <button class="ms-2 btn btn-danger btn-sm" (click)="abrirFormularioObservaciones(s, 'rechazar')">
+                    <button
+                      class="ms-2 btn btn-danger btn-sm"
+                      (click)="abrirFormularioObservaciones(s, 'rechazar')"
+                    >
                       <i class="bi bi-x-lg"></i>
                     </button>
                   </td>
@@ -280,10 +386,16 @@
   <div class="modal-box animate__animated animate__bounceIn">
     <h5 class="mb-3">Observaciones</h5>
     <label>Escribe tus observaciones</label>
-    <textarea class="form-control mb-2" [(ngModel)]="observacionesModalTexto" rows="4"
-      placeholder="Escribe tus observaciones aquí..."></textarea>
+    <textarea
+      class="form-control mb-2"
+      [(ngModel)]="observacionesModalTexto"
+      rows="4"
+      placeholder="Escribe tus observaciones aquí..."
+    ></textarea>
     <div class="text-end">
-      <button class="btn btn-cancelar me-2" (click)="cerrarFormularioObservaciones()">Cancelar</button>
+      <button class="btn btn-cancelar me-2" (click)="cerrarFormularioObservaciones()">
+        Cancelar
+      </button>
       <button class="btn btn-guardar" (click)="enviarObservaciones()">Enviar</button>
     </div>
   </div>
@@ -291,7 +403,10 @@
 
 <!-- MODAL VORTEX -->
 <div class="modal-overlay" *ngIf="Vortex" (click)="closeModal()">
-  <div class="modal-box animate__animated animate__bounceIn modal-historial" (click)="$event.stopPropagation()">
+  <div
+    class="modal-box animate__animated animate__bounceIn modal-historial"
+    (click)="$event.stopPropagation()"
+  >
     <div class="text-end">
       <button class="btn-cerrar" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
     </div>

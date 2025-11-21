@@ -21,23 +21,30 @@
       </thead>
       <tbody>
         <tr *ngFor="let h of historialUsuario">
-          <td>{{ h.fecha_solicitud | momentFormat:'LL' }}</td>
+          <td [attr.data-order]="h.fecha_solicitud_raw || h.fecha_solicitud">
+            {{ h.fecha_solicitud | momentFormat : 'LL' }}
+          </td>
+
           <td>{{ h.motivo }}</td>
           <td class="fechas-celda">
             <div *ngFor="let dia of h.dias_solicitados?.split(',')">{{ dia | momentFormat }}</div>
           </td>
           <td>
-            <div class="alert d-inline-block py-1 mb-0 text-center" [ngClass]="{
-              'alert-warning': h.proceso?.includes('Enviada'),
-              'alert-success': h.proceso?.includes('Aprobada') || h.proceso?.includes('Autorizada'),
-              'alert-danger': h.proceso?.includes('Rechazada')
-            }">
+            <div
+              class="alert d-inline-block py-1 mb-0 text-center"
+              [ngClass]="{
+                'alert-warning': h.proceso?.includes('Enviada'),
+                'alert-success':
+                  h.proceso?.includes('Aprobada') || h.proceso?.includes('Autorizada'),
+                'alert-danger': h.proceso?.includes('Rechazada')
+              }"
+            >
               {{ h.proceso }}
             </div>
           </td>
           <td>{{ h.observaciones }}</td>
           <td>
-            <button class="btn-ver" (click)="FormatoVortex(h)">
+            <button class="btn-ver" (click)="Formato(h)">
               <i class="bi bi-filetype-pdf"></i>
             </button>
             <button class="btn-eliminar" (click)="eliminarSolicitud(h)">
@@ -50,14 +57,15 @@
   </div>
 </div>
 
-
 <div class="modal-overlay" *ngIf="Vortex" (click)="closeModal()">
-  <div class="modal-box animate__animated animate__bounceIn modal-historial" (click)="$event.stopPropagation()">
+  <div
+    class="modal-box animate__animated animate__bounceIn modal-historial"
+    (click)="$event.stopPropagation()"
+  >
     <div class="text-end">
       <button class="btn-cerrar" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <h5 class="mb-3 titulo-modal-historial">Vista previa de solicitud</h5>
-    
 
     <div class="hoja" [innerHTML]="Vortex | sanitizeHtmlPipe"></div>
     <button class="btn-generar-pdf" (click)="PDFvortex()">Descargar PDF</button>

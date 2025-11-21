@@ -1,8 +1,33 @@
 <div class="row">
-    <nav class="navbar navbar-expand-lg fixed-top custom-navbar" data-bs-theme="dark">
-        <div class="container-fluid">
-            <a class="navbar-brand">
-                <img src="img/iconPlandi.png" alt="Gestor" width="40" height="40" (click)="verFestivos()">
+  <nav class="navbar navbar-expand-lg fixed-top custom-navbar" data-bs-theme="dark">
+    <div class="container-fluid">
+      <a class="navbar-brand">
+        <img src="img/iconPlandi.png" alt="Gestor" width="40" height="40" (click)="verFestivos()" />
+      </a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarNavDropdown"
+        aria-controls="navbarNavDropdown"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNavDropdown">
+        <!--MODIFICADO POR ÁNGEL-->
+        <!-- Menú principal -->
+        <ul class="navbar-nav">
+          <li class="nav-item dropdown">
+            <a
+              class="nav-link dropdown-toggle"
+              role="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              [ngClass]="{ active: activo === 'solicitud' || activo === 'historial' }"
+            >
+              Solicitudes
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
                 aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,19 +63,21 @@
                     </li>
                 </ul>
 
-                <!-- Botón salir alineado a la derecha -->
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link text-danger fw-bold d-flex align-items-center gap-2"
-                            (click)="cerrarSesion()">
-                            <i class="bi bi-box-arrow-right"></i> Salir
-                        </a>
-                    </li>
-                </ul>
-                <!---->
-            </div>
-        </div>
-    </nav>
+        <!-- Botón salir alineado a la derecha -->
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a
+              class="nav-link text-danger fw-bold d-flex align-items-center gap-2"
+              (click)="cerrarSesion()"
+            >
+              <i class="bi bi-box-arrow-right"></i> Salir
+            </a>
+          </li>
+        </ul>
+        <!---->
+      </div>
+    </div>
+  </nav>
 </div>
 
 <div class="row" style="margin-top: 60px;">
@@ -124,7 +151,62 @@
                 </div>
             </div>
         </div>
+      </div>
+
+      <!-- Bienvenida -->
+      <div class="mb-3">
+        <h3 class="text-center fw-bold text-primary">
+          ¡Hola! {{ nombreUsuario }} {{ apellidosUsuario }}
+        </h3>
+      </div>
+
+      <!-- Datos del usuario -->
+      <div class="mb-4">
+        <p class="text-start mb-1">Puesto: {{ puestoUsuario }}</p>
+        <p class="text-start mb-1">Area: {{ departamentoUsuario }}</p>
+        <p class="text-start mb-1">Oficina: PLANDI</p>
+        <p class="text-start mb-1">Fecha ingreso: {{ fechaIngresoUsuario }}</p>
+      </div>
+
+      <!-- Métricas -->
+      <div class="text-center mb-3">
+        <div class="card">
+          <div class="card-header badge bg-primary">Tiempo en la empresa</div>
+          <div class="card-body">{{ tiempoLaborando }}</div>
+        </div>
+      </div>
+
+      <div class="text-center mb-3">
+        <div class="card">
+          <div class="card-header badge bg-success">Vacaciones correspondientes</div>
+          <div class="card-body">{{ vacacionesTotalesUsuario }} días</div>
+        </div>
+      </div>
+
+      <div class="text-center mb-3">
+        <div class="card">
+          <div class="card-header badge bg-secondary">Vacaciones solicitadas</div>
+          <div class="card-body">{{ vacacionesDisfrutadasUsuario }} días</div>
+        </div>
+      </div>
+
+      <div class="text-center mb-3">
+        <div class="card">
+          <div class="card-header badge bg-warning text-dark">Vacaciones por disfrutar</div>
+          <div class="card-body">{{ vacacionesDisponiblesUsuario }} días</div>
+        </div>
+      </div>
+
+      <div class="text-center mb-3">
+        <div class="card">
+          <div class="card-header badge bg-danger text-dark">
+            Dias no tomados (Ciclos anteriores)
+          </div>
+          <div class="card-body-scroll">{{ vacacionesNoDisfrutadas }} días</div>
+        </div>
+      </div>
     </div>
+  </div>
 
     <div class="col-9">
         <!--MODIFICADO POR ÁNGEL-->
@@ -156,6 +238,41 @@
                 (perfilActualizado)="cargarDatosUsuario($event)"></app-perfil>
         </div>
     </div>
-    <div class="tab-content p-3 shadow-sm rounded bg-light" style="height: 100%;"><app-equipo
-            *ngIf="team && permiso()"></app-equipo></div>
+    <div
+      class="tab-content p-3 shadow-sm rounded bg-light"
+      id="nav-tabContent"
+      style="height: 100%"
+      *ngIf="mostrarSolicitud"
+    >
+      <app-nuevasolicitud
+        [idUsuario]="id_usuario"
+        [diasDiponibles]="vacacionesDisponiblesUsuario"
+        [firmaPerfil]="firmaUsuario"
+        [arrayUsuarioSoli]="arrayToPerfil"
+        (vacacionesActualizadas)="actualizarVacaciones($event)"
+      ></app-nuevasolicitud>
+    </div>
+    <div
+      class="tab-content p-3 shadow-sm rounded bg-light"
+      id="nav-tabContent"
+      style="height: 100%"
+      *ngIf="mostrarHistorial"
+    >
+      id="nav-tabContent"
+      style="height: 100%"
+      *ngIf="mostrarCumples"
+    >
+      <app-cumples [usuActual]="arrayToPerfil"></app-cumples>
+    </div>
+    <div class="perfil-modal" *ngIf="mostrarPerfil">
+      <app-perfil
+        (cerrar)="mostrarPerfil = false"
+        [arrayPerfil]="arrayToPerfil"
+        (perfilActualizado)="cargarDatosUsuario($event)"
+      ></app-perfil>
+    </div>
+  </div>
+  <div class="tab-content p-3 shadow-sm rounded bg-light" style="height: 100%">
+    <app-equipo *ngIf="team && permiso()"></app-equipo>
+  </div>
 </div>
