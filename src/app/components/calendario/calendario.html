@@ -1,0 +1,52 @@
+<div class="calendar-container">
+  <div class="calendar-header">
+    <div class="nav-group">
+      <button (click)="prevYear()" >Año -</button>
+      <button (click)="prevMonth()">Mes -</button>
+    </div>
+    <div class="title">{{ monthNames[currentMonth] }} {{ currentYear }}</div>
+    <div class="nav-group">
+      <button (click)="nextMonth()">Mes +</button>
+      <button (click)="nextYear()">Año +</button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="badge cumple">Cumpleaños</span>
+    <span class="badge feriado">Feriado</span>
+    <span class="badge empresa">Empresa</span>
+    <span class="badge otro">Otro</span>
+  </div>
+
+  <div class="calendar">
+    <div class="weekday-row">
+      <div class="weekday" *ngFor="let w of weekdayNames">{{ w }}</div>
+    </div>
+    <div class="grid">
+      <div
+        class="cell"
+        *ngFor="let day of calendarDays"
+        [class.muted]="day.month !== currentMonth"
+      >
+        <div class="date-badge" [class.today]="day.isToday">
+          {{ day.date.getDate() }}
+        </div>
+
+        <div
+          class="event"
+          *ngFor="let ev of getEventsForDay(day.date)"
+          (click)="openEvent(ev)"
+        >
+          <img [src]="ev.imageUrl || iconForType(ev.type)" alt="foto" />
+          <div class="event-content">
+            <div class="title">
+              {{ ev.title }}
+              <span class="badge {{ ev.type }}">{{ labelForType(ev.type) }}</span>
+            </div>
+            <div class="meta">{{ ev.description }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

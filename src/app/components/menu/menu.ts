@@ -12,6 +12,7 @@ import { Perfil } from '../perfil/perfil';
 import Swal from 'sweetalert2';
 import { EAlogin } from '../../services/ealogin';
 import 'animate.css';
+import { Calendario } from '../calendario/calendario';
 
 @Component({
   selector: 'app-menu',
@@ -24,6 +25,7 @@ import 'animate.css';
     Equipo,
     Cumples,
     Perfil,
+    Calendario,
   ],
   templateUrl: './menu.html',
   styleUrl: './menu.scss',
@@ -63,6 +65,7 @@ export class Menu implements OnInit {
   mostrarPerfil = false;
   mostrarFestivos = true;
   mostrarCumples = false;
+  mostrarCalendario = false;
   //AGREGADO POR ÁNGEL
   team = false;
   //
@@ -99,7 +102,7 @@ export class Menu implements OnInit {
     let resp: any = await this.server.infoUsuario(this.id_usuario);
     this.arrayUsuarioMenu = resp;
     this.arrayToPerfil = resp;
-    console.log(resp);
+    //console.log(resp);
     if (usuarioActualizado) {
       // 🔹 Sobrescribe los valores en memoria con los nuevos
       this.arrayUsuarioMenu[0].nombre = usuarioActualizado.nombre;
@@ -131,6 +134,7 @@ export class Menu implements OnInit {
 
   verNuevaSolicitud() {
     this.mostrarFestivos = false;
+    this.mostrarCalendario = false;
     this.mostrarHistorial = false;
     this.mostrarSolicitud = true;
     this.mostrarCumples = false;
@@ -141,6 +145,7 @@ export class Menu implements OnInit {
 
   verHistorial() {
     this.mostrarFestivos = false;
+    this.mostrarCalendario = false;
     this.mostrarSolicitud = false;
     this.mostrarHistorial = true;
     this.mostrarCumples = false;
@@ -151,6 +156,7 @@ export class Menu implements OnInit {
 
   verFestivos() {
     this.mostrarFestivos = true;
+    this.mostrarCalendario = false;
     this.mostrarSolicitud = false;
     this.mostrarHistorial = false;
     this.mostrarPerfil = false;
@@ -161,6 +167,7 @@ export class Menu implements OnInit {
 
   verCumples() {
     this.mostrarCumples = true;
+    this.mostrarCalendario = false;
     this.mostrarFestivos = false;
     this.mostrarSolicitud = false;
     this.mostrarHistorial = false;
@@ -169,10 +176,22 @@ export class Menu implements OnInit {
     this.activo = 'cumples';
   }
 
+  verCalendario() {
+    this.mostrarCalendario = true;
+    this.mostrarCumples = false;
+    this.mostrarFestivos = false;
+    this.mostrarSolicitud = false;
+    this.mostrarHistorial = false;
+    this.mostrarPerfil = false;
+    this.team = false;
+    this.activo = 'calendario';
+  }
+
   //MODIFICADOR POR ÁNGEL
 
   Equipo() {
     this.team = true;
+    this.mostrarCalendario = false;
     this.mostrarSolicitud = false;
     this.mostrarHistorial = false;
     this.mostrarFestivos = false;
@@ -321,7 +340,7 @@ export class Menu implements OnInit {
       this.vacacionesCicloAnterior,
       'Registro automático por aniversario laboral'
     );
-    console.log(resultado[0].MESSAGE);
+    //console.log(resultado[0].MESSAGE);
   }
 
   async cargarNoDisfrutados() {

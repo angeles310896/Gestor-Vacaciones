@@ -189,7 +189,6 @@ export class Nuevasolicitud implements OnInit {
       return;
     }
 
-    console.log(this.tiempoLaborandoSoli);
     if (this.idTipoSolicitud == 1 && this.tiempoLaborandoSoli == 0) {
       mostrarAlerta(
         '¡Recién salido del horno!.',
@@ -211,22 +210,24 @@ export class Nuevasolicitud implements OnInit {
     this.arrayDiasSelec.push(fechaFormateada);
     this.arrayDiasSelec.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
 
-    if (this.idTipoSolicitud == 1) {
-      //const pipe = new MomentFormatPipe();
-      const tipo = this.tiposSolicitud.find((t) => t.id_tipo_solicitud == this.idTipoSolicitud);
-      const nombreTipo = tipo ? tipo.tipo_solicitud : 'Vacaciones';
-      const dias = this.arrayDiasSelec.join(', ');
-      const diasAgrupados = this.pipe.transform(dias, 'DAYS');
+    const dias = this.arrayDiasSelec.join(', ');
+    const diasAgrupados = this.pipe.transform(dias, 'DAYS');
 
-      //const reincorporacion = this.calcularProximoDiaHabil();
-      //this.motivo = `Por este medio solicito ${nombreTipo} en las fechas: ${diasAgrupados}. Incorporándome nuevamente a mis actividades laborales el día ${reincorporacion}.`;
+    if (this.idTipoSolicitud == 1) {
       const reincorporaciones = this.calcularReincorporaciones();
+
       if (reincorporaciones.length == 1) {
-        this.motivo = `Por este medio solicito ${nombreTipo} en las fechas: ${diasAgrupados}. Reincorporándome nuevamente el día ${reincorporaciones}.`;
+        this.motivo = `Por este medio solicito vacaciones en la fecha: ${diasAgrupados}. Reincorporándome nuevamente el día ${reincorporaciones}.`;
       } else {
-        this.motivo = `Por este medio solicito Vacaciones en las fechas: ${diasAgrupados}. Reincorporándome nuevamente los dias: ${reincorporaciones.join(
+        this.motivo = `Por este medio solicito vacaciones en las fechas: ${diasAgrupados}. Reincorporándome nuevamente los dias: ${reincorporaciones.join(
           ', '
         )}.`;
+      }
+    } else if (this.idTipoSolicitud == 2) {
+      if (this.arrayDiasSelec.length == 1) {
+        this.motivo = `Por este medio informo que tuve una ausencia el día ${diasAgrupados}, siendo consciente y aceptando que dicho día será descontado conforme a las políticas establecidas.`;
+      } else {
+        this.motivo = `Por este medio informo que tuve ausencias los días ${diasAgrupados}, siendo consciente y aceptando que dichos días será descontados conforme a las políticas establecidas.`;
       }
     } else {
       this.motivo = '';
@@ -235,20 +236,25 @@ export class Nuevasolicitud implements OnInit {
 
   quitarDia(i: number) {
     this.arrayDiasSelec.splice(i, 1);
+
+    const dias = this.arrayDiasSelec.join(', ');
+    const diasAgrupados = this.pipe.transform(dias, 'DAYS');
+
     if (this.idTipoSolicitud == 1 && this.arrayDiasSelec.length > 0) {
-      const dias = this.arrayDiasSelec.join(', ');
-      const diasAgrupados = this.pipe.transform(dias, 'DAYS');
-      //const reincorporacion = this.calcularProximoDiaHabil();
       const reincorporaciones = this.calcularReincorporaciones();
-      const tipo = this.tiposSolicitud.find((t) => t.id_tipo_solicitud == this.idTipoSolicitud);
-      const nombreTipo = tipo ? tipo.tipo_solicitud : 'Vacaciones';
-      //this.motivo = `Por este medio solicito ${nombreTipo} en las fechas: ${diasAgrupados}. Incorporándome nuevamente a mis actividades laborales el día ${reincorporacion}.`;
+
       if (reincorporaciones.length == 1) {
-        this.motivo = `Por este medio solicito ${nombreTipo} en las fechas: ${diasAgrupados}. Reincorporándome nuevamente el día ${reincorporaciones}.`;
+        this.motivo = `Por este medio solicito vacaciones en la fecha: ${diasAgrupados}. Reincorporándome nuevamente el día ${reincorporaciones}.`;
       } else {
-        this.motivo = `Por este medio solicito Vacaciones en las fechas: ${diasAgrupados}. Reincorporándome nuevamente los dias: ${reincorporaciones.join(
+        this.motivo = `Por este medio solicito vacaciones en las fechas: ${diasAgrupados}. Reincorporándome nuevamente los dias: ${reincorporaciones.join(
           ', '
         )}.`;
+      }
+    } else if (this.idTipoSolicitud == 2 && this.arrayDiasSelec.length > 0) {
+      if (this.arrayDiasSelec.length == 1) {
+        this.motivo = `Por este medio informo que tuve una ausencia el día ${diasAgrupados}, siendo consciente y aceptando que dicho día será descontado conforme a las políticas establecidas.`;
+      } else {
+        this.motivo = `Por este medio informo que tuve ausencias los días ${diasAgrupados}, siendo consciente y aceptando que dichos días será descontados conforme a las políticas establecidas.`;
       }
     } else {
       this.motivo = '';
@@ -256,19 +262,22 @@ export class Nuevasolicitud implements OnInit {
   }
 
   onTipoSolicitudChange(nuevoTipo: number) {
+    const dias = this.arrayDiasSelec.join(', ');
+    const diasAgrupados = this.pipe.transform(dias, 'DAYS');
+
     if (nuevoTipo == 1 && this.arrayDiasSelec.length > 0) {
-      const dias = this.arrayDiasSelec.join(', ');
-      const diasAgrupados = this.pipe.transform(dias, 'DAYS');
-      //const reincorporacion = this.calcularProximoDiaHabil();
       const reincorporaciones = this.calcularReincorporaciones();
-      const tipo = this.tiposSolicitud.find((t) => t.id_tipo_solicitud == nuevoTipo);
-      const nombreTipo = tipo ? tipo.tipo_solicitud : 'Vacaciones';
-      console.log(reincorporaciones.length);
       if (reincorporaciones.length == 1) {
-        this.motivo = `Por este medio solicito ${nombreTipo} en las fechas: ${diasAgrupados}. Reincorporándome nuevamente el día ${reincorporaciones}.`;
+        this.motivo = `Por este medio solicito vacaciones en la fecha: ${diasAgrupados}. Reincorporándome nuevamente el día ${reincorporaciones}.`;
       } else {
-        this.motivo = `Por este medio solicito Vacaciones en las fechas: ${diasAgrupados}. 
+        this.motivo = `Por este medio solicito vacaciones en las fechas: ${diasAgrupados}. 
         Reincorporándome nuevamente los dias: ${reincorporaciones.join(', ')}.`;
+      }
+    } else if (nuevoTipo == 2 && this.arrayDiasSelec.length > 0) {
+      if (this.arrayDiasSelec.length == 1) {
+        this.motivo = `Por este medio informo que tuve una ausencia el día ${diasAgrupados}, siendo consciente y aceptando que dicho día será descontado conforme a las políticas establecidas.`;
+      } else {
+        this.motivo = `Por este medio informo que tuve ausencias los días ${diasAgrupados}, siendo consciente y aceptando que dichos días será descontados conforme a las políticas establecidas.`;
       }
     } else {
       this.motivo = '';
@@ -469,7 +478,6 @@ export class Nuevasolicitud implements OnInit {
     this.arrayDiasFestivos = todosFestivos.map((f: { fecha: Date }) =>
       moment(f.fecha).format('YYYY-MM-DD')
     );
-    console.log(this.arrayDiasFestivos);
   }
 
   async verificarDiaSeleccionado() {
@@ -483,7 +491,6 @@ export class Nuevasolicitud implements OnInit {
         }
       }
     }
-    console.log(this.arrayDiasSolicitados);
   }
 
   firmaCargada(event: Event) {
@@ -628,9 +635,7 @@ export class Nuevasolicitud implements OnInit {
       return;
     }
 
-    //const pipe = new MomentFormatPipe();
-    let text = await (await fetch(`${environment.server2}:4200/Vortex.html`)).text();
-    //let text = await (await fetch(`${environment.server2}:4200/Vortex.html`)).text();
+    let text = await (await fetch(`${environment.server}Vortex.html`)).text();
     const nombre = `${this.nombreUsuSoli} ${this.apellidosUsuSoli}`;
     const puesto = `${this.puestoUsuSoli}`;
     const fecha_solicitud = this.pipe.transform(this.fechaActual, 'LL');

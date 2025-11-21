@@ -32,6 +32,10 @@
                         <a class="nav-link" [ngClass]="{'active': activo === 'cumples'}"
                             (click)="verCumples()">Cumpleaños</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" [ngClass]="{'active': activo === 'calendario'}"
+                            (click)="verCalendario()">Calendario</a>
+                    </li>
                 </ul>
 
                 <!-- Botón salir alineado a la derecha -->
@@ -51,7 +55,7 @@
 
 <div class="row" style="margin-top: 60px;">
     <div *ngIf="!team" class="col-3" [ngClass]="{
-    'menu-movil-oculto': mostrarSolicitud || mostrarHistorial || mostrarCumples}">
+    'menu-movil-oculto': mostrarSolicitud || mostrarHistorial || mostrarCumples || mostrarCalendario}">
         <div class="list-group p-3 shadow-sm rounded bg-light" id="list-tab" role="tablist">
 
             <!-- Perfil -->
@@ -125,7 +129,7 @@
     <div class="col-9">
         <!--MODIFICADO POR ÁNGEL-->
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
-            *ngIf="!mostrarSolicitud && !mostrarHistorial &&!mostrarCumples &&!team">
+            *ngIf="!mostrarSolicitud && !mostrarHistorial &&!mostrarCumples &&!mostrarCalendario &&!team">
             <!--FIN MODIFICADO-->
             <app-festivos *ngIf="mostrarFestivos" [tipoUsuario]="id_tipoUsuario"></app-festivos>
         </div>
@@ -142,6 +146,10 @@
         <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
             *ngIf="mostrarCumples">
             <app-cumples [usuActual]="arrayToPerfil"></app-cumples>
+        </div>
+        <div class="tab-content p-3 shadow-sm rounded bg-light" id="nav-tabContent" style="height: 100%;"
+            *ngIf="mostrarCalendario">
+            <app-calendario></app-calendario>
         </div>
         <div class="perfil-modal" *ngIf="mostrarPerfil">
             <app-perfil (cerrar)="mostrarPerfil = false" [arrayPerfil]="arrayToPerfil"
