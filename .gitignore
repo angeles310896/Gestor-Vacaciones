@@ -40,3 +40,6 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+public/plantillas/Vortex_20_A.html
+public/plantillas/20Aniversario.jpg
+package-lock.json

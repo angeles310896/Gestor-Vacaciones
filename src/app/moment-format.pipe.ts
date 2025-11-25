@@ -5,10 +5,9 @@ import 'moment/locale/es';
 moment.locale('es');
 
 @Pipe({
-  name: 'momentFormat'
+  name: 'momentFormat',
 })
 export class MomentFormatPipe implements PipeTransform {
-
   transform(value: string | Date | Array<string | Date>, format: string = 'L'): string {
     if (!value) return '';
 
@@ -18,7 +17,7 @@ export class MomentFormatPipe implements PipeTransform {
       if (fechas.length === 0) return '';
 
       const momentos = fechas
-        .map(f => this.parseMoment(f))
+        .map((f) => this.parseMoment(f))
         .filter((m): m is moment.Moment => !!m && m.isValid());
 
       if (momentos.length === 0) return '';
@@ -29,13 +28,13 @@ export class MomentFormatPipe implements PipeTransform {
       const grupos: { key: string; items: moment.Moment[] }[] = [];
       for (const m of momentos) {
         const key = m.format('MMMM YYYY');
-        const existente = grupos.find(g => g.key === key);
+        const existente = grupos.find((g) => g.key === key);
         if (existente) existente.items.push(m);
         else grupos.push({ key, items: [m] });
       }
 
-      const partes = grupos.map(g => {
-        const dias = g.items.map(i => i.format('DD')).join(',');
+      const partes = grupos.map((g) => {
+        const dias = g.items.map((i) => i.format('DD')).join(', ');
         const mes = g.items[0].format('MMMM');
         const anio = g.items[0].format('YYYY');
         return `${dias} de ${mes} de ${anio}`;
@@ -46,9 +45,9 @@ export class MomentFormatPipe implements PipeTransform {
 
     // === Caso normal: una o más fechas separadas por comas ===
     if (typeof value === 'string' && value.includes(',')) {
-      const fechas = value.split(',').map(f => f.trim());
-      const validas = fechas.filter(f => this.esFechaValida(f));
-      const formateadas = validas.map(f => this.formatearFecha(f, format));
+      const fechas = value.split(',').map((f) => f.trim());
+      const validas = fechas.filter((f) => this.esFechaValida(f));
+      const formateadas = validas.map((f) => this.formatearFecha(f, format));
       return formateadas.join(', ');
     }
 
@@ -67,7 +66,10 @@ export class MomentFormatPipe implements PipeTransform {
   private normalizarAArray(value: string | Date | Array<string | Date>): (string | Date)[] {
     if (Array.isArray(value)) return value;
     if (typeof value === 'string' && value.includes(',')) {
-      return value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+      return value
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
     }
     return [value];
   }

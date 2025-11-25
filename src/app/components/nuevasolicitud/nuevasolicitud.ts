@@ -104,6 +104,8 @@ export class Nuevasolicitud implements OnInit {
       this.arrayUsuarioSoli[0]?.tiempo_laborado.match(/(\d+)\s*años/)?.[1] || '0'
     );
     this.verificarDiaSeleccionado();
+    console.log(this.arrayUsuarioSoli);
+    console.log(this.arrayUsuarioSoli);
   }
 
   async cargarTiposSolicitud() {
@@ -213,6 +215,7 @@ export class Nuevasolicitud implements OnInit {
     this.arrayDiasSelec.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
 
     const dias = this.arrayDiasSelec.join(', ');
+    console.log(dias);
     const diasAgrupados = this.pipe.transform(dias, 'DAYS');
 
     if (this.idTipoSolicitud == 1) {
@@ -562,10 +565,13 @@ export class Nuevasolicitud implements OnInit {
     this.verPlantilla = '';
   }
 
-  Plantilla(empresa: string, h: any): string {
+  Plantilla(empresa: string) {
     const razon = empresa.toLowerCase().trim() as 'vortex' | 'ced';
-    const fecha = h.fecha_solicitud_raw || h.fecha_solicitud || '';
+    console.log(razon); //vortex
+    const fecha = this.datePipe.transform(this.fechaActual, 'yyyy-MM-dd') || '';
+    console.log(fecha); //2025-11-21
     const year = fecha ? moment(fecha, ['DD/MM/YYYY', 'YYYY-MM-DD']).year() : 0;
+    console.log(year); //2025
     const rutas = {
       vortex: 'assets/formatos/vortex.html',
       ced: 'assets/formatos/ced.html',
@@ -577,7 +583,7 @@ export class Nuevasolicitud implements OnInit {
     return rutas[razon];
   }
 
-  Formato(h: any) {
+  Formato() {
     const mostrarAlerta = (titulo: string, texto?: string) => {
       Swal.fire({
         title: titulo,
@@ -652,41 +658,50 @@ export class Nuevasolicitud implements OnInit {
       return;
     }
 
-    const rutaPlantilla = this.Plantilla(this.arrayUsuarioSoli[0]?.empresa, h);
+    const rutaPlantilla = this.Plantilla(this.arrayUsuarioSoli[0]?.empresa);
     fetch(rutaPlantilla)
       .then((resp) => resp.text())
       .then((html) => {
         const pipe = new MomentFormatPipe();
-        const nombreCompleto = `${h.nombre || ''} ${h.apellidos || ''}`.trim();
-        const puesto = h.puesto || '';
-        const fechaFormateada = pipe.transform(h.fecha_solicitud, 'LL');
-        const diasFormateados = pipe.transform(h.dias_solicitados, 'DAYS');
+        const nombreCompleto = `${this.nombreUsuSoli || ''} ${this.apellidosUsuSoli || ''}`.trim();
+        const fechaFormateada = pipe.transform(this.fechaActual, 'LL');
+        const dias = this.arrayDiasSelec.join(', ');
+
+        const diasFormateados = pipe.transform(dias, 'DAYS');
         html = html.replace(/\$nombre\$/g, nombreCompleto);
-        html = html.replace(/\$apellidos\$/g, h.apellidos || '');
-        html = html.replace(/\$puesto\$/g, puesto);
+        //html = html.replace(/\$apellidos\$/g, h.apellidos || '');
+        html = html.replace(/\$puesto\$/g, this.puestoUsuSoli);
         html = html.replace(/\$fecha\$/g, fechaFormateada);
         html = html.replace(/\$dias\$/g, diasFormateados);
-        html = html.replace(/\$descripcion\$/g, h.motivo || '');
-        const firmaEmpleado = h.firma ? `<img src="${h.firma}" width="90">` : '';
+        html = html.replace(/\$descripcion\$/g, this.motivo || '');
+        const firmaEmpleado = this.firmaUsuario
+          ? `<img src="${this.firmaUsuario}" width="90">`
+          : '';
         html = html.replace(/\$firma\$/g, firmaEmpleado);
         const firmaReal = 'data:image/png;base64,iVBORw0';
         let firmaDirectorHtml = '';
         const autorizado =
-          (h.proceso || '').toString().includes('Aprobada') ||
-          (h.proceso || '').toString().includes('Autorizada');
+          (this.arrayUsuarioSoli[0]?.proceso || '').toString().includes('Aprobada') ||
+          (this.arrayUsuarioSoli[0]?.proceso || '').toString().includes('Autorizada');
         if (autorizado) {
           firmaDirectorHtml = `<img src="${firmaReal}" width="90">`;
         }
         html = html.replace(/\$firma_director\$/g, firmaDirectorHtml);
-        const diasCorrespondientes = h.dias_correspondientes || 0;
-        const diasTomados = h.dias_tomados || 0;
-        const diasDisfrutar = h.contador_dias || h.dias_solicitados || 0;
-        const diasPendientes = h.dias_pendientes || 0;
+        //const diasCorrespondientes = h.dias_correspondientes || 0;
+        //const diasTomados = h.dias_tomados || 0;
+        //const diasDisfrutar = h.contador_dias || h.dias_solicitados || 0;
+        //const diasPendientes = h.dias_pendientes || 0;
+
+        const diasCorrespondientes = 0;
+        const diasTomados = 0;
+        const diasDisfrutar = 0;
+        const diasPendientes = 0;
 
         html = html.replace(/\$dias_correspondientes\$/g, diasCorrespondientes.toString());
         html = html.replace(/\$dias_tomados\$/g, diasTomados.toString());
         html = html.replace(/\$dias_disfrutar\$/g, diasDisfrutar.toString());
         html = html.replace(/\$dias_pendientes\$/g, diasPendientes.toString());
+
         const motivos: any = {
           1: 'Vacaciones',
           2: 'Ausentismo',
@@ -695,7 +710,9 @@ export class Nuevasolicitud implements OnInit {
           5: 'Otros',
         };
 
-        const motivoSel = motivos[h.fk_id_tipo_solicitud] || 'Otros';
+        const motivoSel = motivos[this.idTipoSolicitud] || 'Otros';
+        console.log();
+        console.log(motivoSel);
 
         html = html.replace(
           /<input type="radio"[^>]*> Vacaciones/,
@@ -721,10 +738,11 @@ export class Nuevasolicitud implements OnInit {
 
         html = html.replace(
           /<input type="radio"[^>]*>Otros:/,
-          `<input type="radio" disabled ${motivoSel === 'Otros' ? 'checked' : ''}>Otros:`
+          `<input type="radio" disabled ${motivoSel === 'Otros' ? 'checked' : ''}> Otros:`
         );
 
-        this.Vortex = html;
+        this.verPlantilla = html;
+        //this.Vortex = html;
       });
   }
 
