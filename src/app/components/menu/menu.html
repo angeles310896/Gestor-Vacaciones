@@ -103,7 +103,7 @@
       <!-- Datos del usuario -->
       <div class="mb-4">
         <p class="text-start mb-1">Puesto: {{ puestoUsuario }}</p>
-        <p class="text-start mb-1">Area: {{ departamentoUsuario }}</p>
+        <p class="text-start mb-1">Área: {{ departamentoUsuario }}</p>
         <p class="text-start mb-1">Oficina: PLANDI</p>
         <p class="text-start mb-1">Fecha ingreso: {{ fechaIngresoUsuario }}</p>
       </div>
@@ -139,7 +139,7 @@
 
       <div class="text-center mb-3">
         <div class="card">
-          <div class="card-header badge bg-danger text-dark">Dias no tomados (Ciclos anteriores)</div>
+          <div class="card-header badge bg-danger text-dark">Días no tomados (Ciclos anteriores)</div>
           <div class="card-body-scroll">{{ vacacionesNoDisfrutadas }} días</div>
         </div>
       </div>
@@ -176,10 +176,9 @@
     <div class="perfil-modal" *ngIf="mostrarPerfil">
       <app-perfil (cerrar)="mostrarPerfil = false" [arrayPerfil]="arrayToPerfil" (perfilActualizado)="cargarDatosUsuario($event)"></app-perfil>
     </div>
-
-    <!-- Equipo (fuera del flujo principal) -->
+  </div>
+  <!-- Equipo (fuera del flujo principal) -->
     <div class="tab-content p-3 shadow-sm rounded bg-light" style="height: 100%;">
       <app-equipo *ngIf="team && permiso()"></app-equipo>
     </div>
-  </div>
 </div>
